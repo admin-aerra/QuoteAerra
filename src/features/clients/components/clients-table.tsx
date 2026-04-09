@@ -1,17 +1,21 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
-  type SortingState,
+  type ColumnDef,
   type VisibilityState,
-  type ColumnFiltersState,
-  type PaginationState,
   flexRender,
   getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
-import type { Client } from '@/lib/types'
+import { MoreHorizontal, Pencil, Trash2, Eye } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
   TableBody,
@@ -21,57 +25,136 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
-import { columns } from '../data/columns'
-import { useClients } from './clients-provider'
-
-interface ClientsTableProps {
-  data: Client[]
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  search?: Record<string, any>
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  navigate?: any
-}
+import { getClientColumns } from '../data/columns'
+import { type ClientData, useClients } from '../hooks/use-clients'
+import { useClients as useClientsContext } from './clients-provider'
 
 const statusOptions = [
   { label: 'Active', value: 'active' },
   { label: 'Inactive', value: 'inactive' },
 ]
 
-export function ClientsTable({ data }: ClientsTableProps) {
-  const { setOpen, setCurrentClient } = useClients()
+// Actions column factory
+function getActionsColumn<T extends { id: string; name: string }>(
+  onView: (item: T) => void,
+  onEdit: (item: T) => void,
+  onDelete: (item: T) => void
+): ColumnDef<T> {
+  return {
+    id: 'actions',
+    header: 'Actions',
+    cell: ({ row }) => {
+      const item = row.original
+      return (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant='ghost' size='icon' className='h-8 w-8'>
+              <MoreHorizontal className='h-4 w-4' />
+              <span className='sr-only'>Open menu</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align='end'>
+            <DropdownMenuItem onClick={() => onView(item)}>
+              <Eye className='me-2 h-4 w-4' />
+              View Details
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onEdit(item)}>
+              <Pencil className='me-2 h-4 w-4' />
+              Edit
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => onDelete(item)}
+              className='text-destructive focus:text-destructive'
+            >
+              <Trash2 className='me-2 h-4 w-4' />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )
+    },
+    enableSorting: false,
+    enableHiding: false,
+  }
+}
 
-  // Table state
-  const [rowSelection, setRowSelection] = useState({})
+export function ClientsTable() {
+  const { setOpen, setCurrentClient, setDeleteOpen } = useClientsContext()
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [sorting, setSorting] = useState<SortingState>([])
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
+  const [rowSelection, setRowSelection] = useState({})
+  const [globalFilter, setGlobalFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState<string | null>(null)
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 })
+
+  const { data, isLoading, isFetching } = useClients({
+    page: pagination.pageIndex,
+    pageSize: pagination.pageSize,
+    search: globalFilter || undefined,
+    status: statusFilter,
   })
 
-  // eslint-disable-next-line react-hooks/incompatible-library
+  const clients = data?.data ?? []
+  const totalRows = data?.count ?? 0
+
+  const handleView = (item: ClientData) => {
+    setCurrentClient(item as import('@/lib/types').Client)
+    setOpen(true)
+  }
+
+  const handleEdit = (item: ClientData) => {
+    setCurrentClient(item as import('@/lib/types').Client)
+    setOpen(true)
+  }
+
+  const handleDelete = (item: ClientData) => {
+    setCurrentClient(item as import('@/lib/types').Client)
+    setDeleteOpen(true)
+  }
+
+  const columns = [
+    ...getClientColumns<ClientData>(),
+    getActionsColumn<ClientData>(handleView, handleEdit, handleDelete),
+  ]
+
   const table = useReactTable({
-    data,
+    data: clients,
     columns,
+    manualPagination: true,
+    manualFiltering: true,
+    pageCount: Math.ceil(totalRows / pagination.pageSize),
     state: {
-      sorting,
       columnVisibility,
       rowSelection,
-      columnFilters,
       pagination,
+      globalFilter,
     },
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
     onPaginationChange: setPagination,
+    onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
   })
+
+  // Sync table column filters to Supabase status filter
+  useEffect(() => {
+    const statusFilterValue = table.getColumn('status')?.getFilterValue() as
+      | string
+      | undefined
+    setStatusFilter(statusFilterValue ?? null)
+  }, [table.getState().columnFilters, table])
+
+  if (isLoading) {
+    return (
+      <div className='flex flex-1 flex-col gap-4'>
+        <Skeleton className='h-10 w-full' />
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Skeleton key={i} className='h-12 w-full' />
+        ))}
+      </div>
+    )
+  }
 
   return (
     <div className='flex flex-1 flex-col gap-4'>
@@ -105,16 +188,13 @@ export function ClientsTable({ data }: ClientsTableProps) {
               </TableRow>
             ))}
           </TableHeader>
-          <TableBody>
+          <TableBody className={isFetching ? 'w-screen' : ''}>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && 'selected'}
-                  onDoubleClick={() => {
-                    setCurrentClient(row.original)
-                    setOpen(true)
-                  }}
+                  onDoubleClick={() => handleEdit(row.original)}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>

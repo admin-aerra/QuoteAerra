@@ -1,5 +1,4 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useMemo } from 'react'
 import { format, isPast } from 'date-fns'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { ArrowLeft, Printer, Download } from 'lucide-react'
@@ -8,6 +7,7 @@ import { downloadInvoicePDF } from '@/lib/pdf/invoice-pdf'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { StatusBadge } from '@/components/ui/status-badge'
 import {
   Table,
@@ -17,13 +17,18 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { quotations } from '@/features/quotations/data/mock-data'
+import { useQuotation } from '@/features/quotations/hooks/use-quotations'
 
 function QuotationPreview({ id }: { id: string }) {
-  const quotation = useMemo(
-    () => quotations.find((q) => q.id === id) ?? null,
-    [id]
-  )
+  const { data: quotation, isLoading } = useQuotation(id)
+
+  if (isLoading) {
+    return (
+      <div className='flex min-h-screen items-center justify-center'>
+        <Skeleton className='h-96 w-full max-w-3xl' />
+      </div>
+    )
+  }
 
   if (!quotation) {
     throw notFound()
@@ -139,21 +144,27 @@ function QuotationPreview({ id }: { id: string }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {quotation.line_items.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className='font-medium'>
-                    {item.description}
-                  </TableCell>
-                  <TableCell className='text-right'>{item.quantity}</TableCell>
-                  <TableCell className='text-right'>
-                    {formatCurrency(item.unit_price)}
-                  </TableCell>
-                  <TableCell className='text-right'>{item.tax_rate}%</TableCell>
-                  <TableCell className='text-right font-medium'>
-                    {formatCurrency(item.amount)}
-                  </TableCell>
-                </TableRow>
-              ))}
+              {quotation.line_items.map(
+                (item: import('@/lib/types').QuotationItem) => (
+                  <TableRow key={item.id}>
+                    <TableCell className='font-medium'>
+                      {item.description}
+                    </TableCell>
+                    <TableCell className='text-right'>
+                      {item.quantity}
+                    </TableCell>
+                    <TableCell className='text-right'>
+                      {formatCurrency(item.unit_price)}
+                    </TableCell>
+                    <TableCell className='text-right'>
+                      {item.tax_rate}%
+                    </TableCell>
+                    <TableCell className='text-right font-medium'>
+                      {formatCurrency(item.amount)}
+                    </TableCell>
+                  </TableRow>
+                )
+              )}
             </TableBody>
           </Table>
           <div className='mt-6 flex justify-end'>

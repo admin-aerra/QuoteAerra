@@ -1,12 +1,9 @@
-import { useState, useMemo } from 'react'
 import { z } from 'zod'
 import { format, addDays } from 'date-fns'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
-import { toast } from 'sonner'
-import { generateDocumentNumber } from '@/lib/document-number'
 import { formatCurrency } from '@/lib/formatters'
 import { Button } from '@/components/ui/button'
 import {
@@ -26,6 +23,7 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { StatusBadge } from '@/components/ui/status-badge'
 import {
   Table,
@@ -37,7 +35,10 @@ import {
 } from '@/components/ui/table'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
-import { quotations } from '@/features/quotations/data/mock-data'
+import {
+  useQuotation,
+  useConvertToInvoice,
+} from '@/features/quotations/hooks/use-quotations'
 
 const convertSchema = z.object({
   issue_date: z.string().min(1, 'Issue date is required'),
@@ -49,12 +50,29 @@ type ConvertFormValues = z.infer<typeof convertSchema>
 function ConvertQuotationToInvoice() {
   const navigate = useNavigate()
   const { id } = Route.useParams()
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const { data: quotation, isLoading } = useQuotation(id)
+  const convertToInvoice = useConvertToInvoice()
 
-  const quotation = useMemo(
-    () => quotations.find((q) => q.id === id) ?? null,
-    [id]
-  )
+  if (isLoading) {
+    return (
+      <>
+        <Header fixed>
+          <div className='flex items-center gap-4'>
+            <Skeleton className='h-9 w-9' />
+            <div className='space-y-2'>
+              <Skeleton className='h-6 w-40' />
+              <Skeleton className='h-4 w-60' />
+            </div>
+          </div>
+        </Header>
+        <Main className='flex flex-1 flex-col gap-6'>
+          <Skeleton className='h-48 w-full' />
+          <Skeleton className='h-48 w-full' />
+          <Skeleton className='h-48 w-full' />
+        </Main>
+      </>
+    )
+  }
 
   if (!quotation) throw notFound()
 
@@ -68,27 +86,16 @@ function ConvertQuotationToInvoice() {
 
   const eligibleStatuses = ['accepted', 'sent', 'viewed']
   if (!eligibleStatuses.includes(quotation.status)) {
-    toast.error('This quotation cannot be converted to an invoice')
     navigate({ to: `/quotations/${quotation.id}` })
     return null
   }
 
   function onSubmit(_data: ConvertFormValues) {
-    if (!quotation) return
-    setIsSubmitting(true)
-    setTimeout(() => {
-      const invoiceNumber = generateDocumentNumber(
-        'INV',
-        1,
-        new Date().getFullYear()
-      )
-      toast.success(
-        `Quotation "${quotation.number}" converted to invoice "${invoiceNumber}" successfully!`,
-        { description: 'You can now manage payments and track this invoice.' }
-      )
-      setIsSubmitting(false)
-      navigate({ to: `/invoices/${quotation.id}`, replace: true })
-    }, 800)
+    convertToInvoice.mutate(quotation.id, {
+      onSuccess: (invoice) => {
+        navigate({ to: `/invoices/${invoice.id}`, replace: true })
+      },
+    })
   }
 
   return (
@@ -188,22 +195,24 @@ function ConvertQuotationToInvoice() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {quotation.line_items.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell className='font-medium'>
-                      {item.description}
-                    </TableCell>
-                    <TableCell className='text-right'>
-                      {item.quantity}
-                    </TableCell>
-                    <TableCell className='text-right'>
-                      {formatCurrency(item.unit_price)}
-                    </TableCell>
-                    <TableCell className='text-right font-medium'>
-                      {formatCurrency(item.amount)}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {quotation.line_items.map(
+                  (item: import('@/lib/types').QuotationItem) => (
+                    <TableRow key={item.id}>
+                      <TableCell className='font-medium'>
+                        {item.description}
+                      </TableCell>
+                      <TableCell className='text-right'>
+                        {item.quantity}
+                      </TableCell>
+                      <TableCell className='text-right'>
+                        {formatCurrency(item.unit_price)}
+                      </TableCell>
+                      <TableCell className='text-right font-medium'>
+                        {formatCurrency(item.amount)}
+                      </TableCell>
+                    </TableRow>
+                  )
+                )}
               </TableBody>
             </Table>
           </CardContent>
@@ -260,8 +269,8 @@ function ConvertQuotationToInvoice() {
                   >
                     Cancel
                   </Button>
-                  <Button type='submit' disabled={isSubmitting}>
-                    {isSubmitting ? (
+                  <Button type='submit' disabled={convertToInvoice.isPending}>
+                    {convertToInvoice.isPending ? (
                       <>
                         <ArrowRight className='me-1 h-4 w-4 animate-spin' />{' '}
                         Converting...

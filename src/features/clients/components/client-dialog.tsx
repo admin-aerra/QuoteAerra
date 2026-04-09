@@ -1,7 +1,7 @@
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
 import { clientSchema, type ClientFormValues } from '@/lib/validations'
 import { Button } from '@/components/ui/button'
 import {
@@ -29,14 +29,18 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { useCreateClient, useUpdateClient } from '../hooks/use-clients'
+import type { ClientData, ClientInsertInput } from '../hooks/use-clients'
 import { useClients } from './clients-provider'
 
-// Extend base schema for the form
 const formSchema = clientSchema
 
 export function ClientDialog() {
   const { open, setOpen, currentClient } = useClients()
   const isEditing = !!currentClient
+
+  const createMutation = useCreateClient()
+  const updateMutation = useUpdateClient(currentClient?.id ?? '')
 
   const form = useForm<ClientFormValues>({
     resolver: zodResolver(formSchema) as never,
@@ -63,12 +67,71 @@ export function ClientDialog() {
         },
   })
 
-  function onSubmit(_data: ClientFormValues) {
-    // TODO: Replace with actual Supabase mutation
-    toast.success(
-      isEditing ? 'Client updated successfully' : 'Client created successfully'
-    )
-    setOpen(false)
+  // Reset form when dialog opens with different client
+  useEffect(() => {
+    if (open) {
+      form.reset(
+        currentClient
+          ? {
+              name: currentClient.name,
+              company: currentClient.company,
+              email: currentClient.email ?? '',
+              phone: currentClient.phone ?? '',
+              address: currentClient.address ?? '',
+              tax_number: currentClient.tax_number ?? '',
+              notes: currentClient.notes ?? '',
+              status: currentClient.status,
+            }
+          : {
+              name: '',
+              company: '',
+              email: '',
+              phone: '',
+              address: '',
+              tax_number: '',
+              notes: '',
+              status: 'active',
+            }
+      )
+    }
+  }, [open, currentClient, form])
+
+  const isSubmitting = createMutation.isPending || updateMutation.isPending
+
+  async function onSubmit(data: ClientFormValues) {
+    if (isEditing && currentClient) {
+      const updateData: Partial<ClientData> = {
+        name: data.name,
+        company: data.company,
+        email: data.email || null,
+        phone: data.phone || null,
+        address: data.address || null,
+        tax_number: data.tax_number || null,
+        notes: data.notes || null,
+        status: data.status,
+      }
+      updateMutation.mutate(updateData, {
+        onSuccess: () => {
+          setOpen(false)
+        },
+      })
+    } else {
+      const insertData: ClientInsertInput = {
+        name: data.name,
+        company: data.company,
+        email: data.email || null,
+        phone: data.phone || null,
+        address: data.address || null,
+        tax_number: data.tax_number || null,
+        notes: data.notes || null,
+        status: data.status,
+      }
+      createMutation.mutate(insertData, {
+        onSuccess: () => {
+          setOpen(false)
+        },
+      })
+    }
   }
 
   return (
@@ -190,10 +253,7 @@ export function ClientDialog() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Status</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
+                    <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder='Select status' />
@@ -231,17 +291,15 @@ export function ClientDialog() {
         </Form>
 
         <DialogFooter>
-          <Button variant='outline' onClick={() => setOpen(false)}>
+          <Button
+            variant='outline'
+            onClick={() => setOpen(false)}
+            disabled={isSubmitting}
+          >
             Cancel
           </Button>
-          <Button
-            type='submit'
-            form='client-form'
-            disabled={form.formState.isSubmitting}
-          >
-            {form.formState.isSubmitting && (
-              <Loader2 className='animate-spin' />
-            )}
+          <Button type='submit' form='client-form' disabled={isSubmitting}>
+            {isSubmitting && <Loader2 className='animate-spin' />}
             {isEditing ? 'Update' : 'Create'}
           </Button>
         </DialogFooter>

@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as PublicRouteRouteImport } from './routes/public/route'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as errors503RouteImport } from './routes/(errors)/503'
@@ -57,6 +58,11 @@ import { Route as AuthenticatedInvoicesIdPaymentIndexRouteImport } from './route
 import { Route as AuthenticatedInvoicesIdEditIndexRouteImport } from './routes/_authenticated/invoices/$id/edit/index'
 import { Route as AuthenticatedCreditNotesIdEditIndexRouteImport } from './routes/_authenticated/credit-notes/$id/edit/index'
 
+const PublicRouteRoute = PublicRouteRouteImport.update({
+  id: '/public',
+  path: '/public',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
@@ -177,14 +183,14 @@ const AuthenticatedAuditLogsIndexRoute =
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const PublicQuotationsTokenRoute = PublicQuotationsTokenRouteImport.update({
-  id: '/public/quotations/$token',
-  path: '/public/quotations/$token',
-  getParentRoute: () => rootRouteImport,
+  id: '/quotations/$token',
+  path: '/quotations/$token',
+  getParentRoute: () => PublicRouteRoute,
 } as any)
 const PublicInvoicesTokenRoute = PublicInvoicesTokenRouteImport.update({
-  id: '/public/invoices/$token',
-  path: '/public/invoices/$token',
-  getParentRoute: () => rootRouteImport,
+  id: '/invoices/$token',
+  path: '/invoices/$token',
+  getParentRoute: () => PublicRouteRoute,
 } as any)
 const AuthenticatedSettingsNotificationsRoute =
   AuthenticatedSettingsNotificationsRouteImport.update({
@@ -327,6 +333,7 @@ const AuthenticatedCreditNotesIdEditIndexRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
+  '/public': typeof PublicRouteRouteWithChildren
   '/settings': typeof AuthenticatedSettingsRouteRouteWithChildren
   '/forgot-password': typeof authForgotPasswordRoute
   '/otp': typeof authOtpRoute
@@ -374,6 +381,7 @@ export interface FileRoutesByFullPath {
   '/recurring-invoices/$id/edit/': typeof AuthenticatedRecurringInvoicesIdEditIndexRoute
 }
 export interface FileRoutesByTo {
+  '/public': typeof PublicRouteRouteWithChildren
   '/forgot-password': typeof authForgotPasswordRoute
   '/otp': typeof authOtpRoute
   '/sign-in': typeof authSignInRoute
@@ -423,6 +431,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/public': typeof PublicRouteRouteWithChildren
   '/_authenticated/settings': typeof AuthenticatedSettingsRouteRouteWithChildren
   '/(auth)/forgot-password': typeof authForgotPasswordRoute
   '/(auth)/otp': typeof authOtpRoute
@@ -474,6 +483,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/public'
     | '/settings'
     | '/forgot-password'
     | '/otp'
@@ -521,6 +531,7 @@ export interface FileRouteTypes {
     | '/recurring-invoices/$id/edit/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/public'
     | '/forgot-password'
     | '/otp'
     | '/sign-in'
@@ -569,6 +580,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_authenticated'
+    | '/public'
     | '/_authenticated/settings'
     | '/(auth)/forgot-password'
     | '/(auth)/otp'
@@ -619,6 +631,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  PublicRouteRoute: typeof PublicRouteRouteWithChildren
   authForgotPasswordRoute: typeof authForgotPasswordRoute
   authOtpRoute: typeof authOtpRoute
   authSignInRoute: typeof authSignInRoute
@@ -629,12 +642,17 @@ export interface RootRouteChildren {
   errors404Route: typeof errors404Route
   errors500Route: typeof errors500Route
   errors503Route: typeof errors503Route
-  PublicInvoicesTokenRoute: typeof PublicInvoicesTokenRoute
-  PublicQuotationsTokenRoute: typeof PublicQuotationsTokenRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/public': {
+      id: '/public'
+      path: '/public'
+      fullPath: '/public'
+      preLoaderRoute: typeof PublicRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated': {
       id: '/_authenticated'
       path: ''
@@ -791,17 +809,17 @@ declare module '@tanstack/react-router' {
     }
     '/public/quotations/$token': {
       id: '/public/quotations/$token'
-      path: '/public/quotations/$token'
+      path: '/quotations/$token'
       fullPath: '/public/quotations/$token'
       preLoaderRoute: typeof PublicQuotationsTokenRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
     '/public/invoices/$token': {
       id: '/public/invoices/$token'
-      path: '/public/invoices/$token'
+      path: '/invoices/$token'
       fullPath: '/public/invoices/$token'
       preLoaderRoute: typeof PublicInvoicesTokenRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
     '/_authenticated/settings/notifications': {
       id: '/_authenticated/settings/notifications'
@@ -1067,8 +1085,23 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface PublicRouteRouteChildren {
+  PublicInvoicesTokenRoute: typeof PublicInvoicesTokenRoute
+  PublicQuotationsTokenRoute: typeof PublicQuotationsTokenRoute
+}
+
+const PublicRouteRouteChildren: PublicRouteRouteChildren = {
+  PublicInvoicesTokenRoute: PublicInvoicesTokenRoute,
+  PublicQuotationsTokenRoute: PublicQuotationsTokenRoute,
+}
+
+const PublicRouteRouteWithChildren = PublicRouteRoute._addFileChildren(
+  PublicRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  PublicRouteRoute: PublicRouteRouteWithChildren,
   authForgotPasswordRoute: authForgotPasswordRoute,
   authOtpRoute: authOtpRoute,
   authSignInRoute: authSignInRoute,
@@ -1079,8 +1112,6 @@ const rootRouteChildren: RootRouteChildren = {
   errors404Route: errors404Route,
   errors500Route: errors500Route,
   errors503Route: errors503Route,
-  PublicInvoicesTokenRoute: PublicInvoicesTokenRoute,
-  PublicQuotationsTokenRoute: PublicQuotationsTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

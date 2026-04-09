@@ -1,29 +1,43 @@
-import { useState, useMemo } from 'react'
-import { createFileRoute, notFound } from '@tanstack/react-router'
+import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router'
+import { Loader2 } from 'lucide-react'
 import { type QuotationFormValues } from '@/lib/validations'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { QuotationForm } from '@/features/quotations/components/quotation-form'
-import { quotations } from '@/features/quotations/data/mock-data'
+import {
+  useQuotation,
+  useUpdateQuotation,
+} from '@/features/quotations/hooks/use-quotations'
 
 function EditQuotation() {
   const { id } = Route.useParams()
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const navigate = useNavigate()
+  const { data: quotation, isLoading } = useQuotation(id)
+  const updateQuotation = useUpdateQuotation(id)
 
-  const quotation = useMemo(
-    () => quotations.find((q) => q.id === id) ?? null,
-    [id]
-  )
+  if (isLoading) {
+    return (
+      <>
+        <Header fixed />
+        <Main className='flex flex-1 flex-col gap-6'>
+          <div className='flex items-center justify-center p-12'>
+            <Loader2 className='h-8 w-8 animate-spin text-muted-foreground' />
+          </div>
+        </Main>
+      </>
+    )
+  }
 
   if (!quotation) {
     throw notFound()
   }
 
-  const handleSubmit = async (_data: QuotationFormValues) => {
-    setIsSubmitting(true)
-    // TODO: Replace with actual Supabase mutation
-    await new Promise((resolve) => setTimeout(resolve, 500))
-    setIsSubmitting(false)
+  const handleSubmit = (data: QuotationFormValues) => {
+    updateQuotation.mutate(data, {
+      onSuccess: () => {
+        navigate({ to: '/quotations/$id', params: { id } })
+      },
+    })
   }
 
   return (
@@ -34,7 +48,7 @@ function EditQuotation() {
           initialData={quotation}
           mode='edit'
           onSubmit={handleSubmit}
-          isSubmitting={isSubmitting}
+          isSubmitting={updateQuotation.isPending}
         />
       </Main>
     </>

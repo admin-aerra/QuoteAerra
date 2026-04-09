@@ -66,16 +66,14 @@ export function QuotationActions({
   )
 }
 
-interface ColumnActions {
-  onEdit: (q: Quotation) => void
-  onDelete: (q: Quotation) => void
-  onView: (q: Quotation) => void
-  onDuplicate: (q: Quotation) => void
-  onDownloadPdf: (q: Quotation) => void
-}
-
 // eslint-disable-next-line react-refresh/only-export-components
-export function createColumns(actions: ColumnActions): ColumnDef<Quotation>[] {
+export function createColumns(_p0: {
+  onEdit: (q: unknown) => void
+  onDelete: (q: unknown) => void
+  onView: (q: unknown) => void
+  onDuplicate: () => void
+  onDownloadPdf: () => void
+}): ColumnDef<Quotation>[] {
   return [
     {
       accessorKey: 'number',
@@ -137,20 +135,6 @@ export function createColumns(actions: ColumnActions): ColumnDef<Quotation>[] {
       ),
       cell: ({ row }) => formatDate(row.getValue('valid_until')),
       enableSorting: true,
-    },
-    {
-      id: 'actions',
-      cell: ({ row }) => (
-        <QuotationActions
-          quotation={row.original}
-          onEdit={() => actions.onEdit(row.original)}
-          onDelete={() => actions.onDelete(row.original)}
-          onView={() => actions.onView(row.original)}
-          onDuplicate={() => actions.onDuplicate(row.original)}
-          onDownloadPdf={() => actions.onDownloadPdf(row.original)}
-        />
-      ),
-      enableHiding: false,
     },
   ]
 }

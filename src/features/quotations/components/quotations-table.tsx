@@ -1,19 +1,30 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import {
-  type SortingState,
+  type ColumnDef,
   type VisibilityState,
-  type ColumnFiltersState,
-  type PaginationState,
   flexRender,
   getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
-import { toast } from 'sonner'
-import type { Quotation } from '@/lib/types'
+import {
+  Loader2,
+  MoreHorizontal,
+  Pencil,
+  Trash2,
+  Eye,
+  Copy,
+  Download,
+} from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
   TableBody,
@@ -24,14 +35,7 @@ import {
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
 import { createColumns } from '../data/columns'
-
-interface QuotationsTableProps {
-  data: Quotation[]
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  search?: Record<string, any>
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  navigate?: any
-}
+import { type QuotationData, useQuotations } from '../hooks/use-quotations'
 
 const statusOptions = [
   { label: 'Draft', value: 'draft' },
@@ -43,65 +47,169 @@ const statusOptions = [
   { label: 'Converted', value: 'converted' },
 ]
 
-export function QuotationsTable({ data }: QuotationsTableProps) {
+// Actions column factory
+function getActionsColumn<T extends { id: string; status: string }>(
+  onView: (item: T) => void,
+  onEdit: (item: T) => void,
+  onDelete: (item: T) => void,
+  onDuplicate: (item: T) => void,
+  onDownloadPdf: (item: T) => void
+): ColumnDef<T> {
+  return {
+    id: 'actions',
+    header: 'Actions',
+    cell: ({ row }) => {
+      const item = row.original
+      return (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant='ghost' size='icon' className='h-8 w-8'>
+              <MoreHorizontal className='h-4 w-4' />
+              <span className='sr-only'>Open menu</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align='end'>
+            <DropdownMenuItem onClick={() => onView(item)}>
+              <Eye className='me-2 h-4 w-4' />
+              View Details
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => onEdit(item)}
+              disabled={item.status !== 'draft'}
+            >
+              <Pencil className='me-2 h-4 w-4' />
+              Edit
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onDuplicate(item)}>
+              <Copy className='me-2 h-4 w-4' />
+              Duplicate
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => onDownloadPdf(item)}>
+              <Download className='me-2 h-4 w-4' />
+              Download PDF
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => onDelete(item)}
+              className='text-destructive focus:text-destructive'
+            >
+              <Trash2 className='me-2 h-4 w-4' />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )
+    },
+    enableSorting: false,
+    enableHiding: false,
+  }
+}
+
+export function QuotationsTable() {
   const navigate = useNavigate()
-
-  const [rowSelection, setRowSelection] = useState({})
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [sorting, setSorting] = useState<SortingState>([])
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
+  const [rowSelection, setRowSelection] = useState({})
+  const [globalFilter, setGlobalFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState<string | null>(null)
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 })
+
+  const { data, isLoading, isFetching } = useQuotations({
+    page: pagination.pageIndex,
+    pageSize: pagination.pageSize,
+    search: globalFilter || undefined,
+    status: statusFilter,
   })
 
-  const columns = createColumns({
-    onEdit: (q) => {
-      if (q.status === 'draft') {
-        navigate({ to: `/quotations/${q.id}/edit` })
-      } else {
-        toast.info('Only draft quotations can be edited')
-      }
-    },
-    onDelete: () => {
-      // TODO: Open delete dialog
-      toast.info('Delete quotation')
-    },
-    onView: (q) => {
-      navigate({ to: `/quotations/${q.id}` })
-    },
-    onDuplicate: () => {
-      // Navigate to create page with pre-filled data (via search params in future)
-      navigate({ to: '/quotations/new' })
-      toast.success('Quotation duplicated — edit the details')
-    },
-    onDownloadPdf: () => {
-      toast.info('PDF download coming soon')
-    },
-  })
+  const quotations = data?.data ?? []
+  const totalRows = data?.count ?? 0
 
-  // eslint-disable-next-line react-hooks/incompatible-library
+  const handleView = (item: QuotationData) => {
+    navigate({ to: `/quotations/${item.id}` })
+  }
+
+  const handleEdit = (item: QuotationData) => {
+    if (item.status === 'draft') {
+      navigate({ to: `/quotations/${item.id}/edit` })
+    }
+  }
+
+  const handleDelete = (_item: QuotationData) => {
+    // Open delete dialog via context or local state
+  }
+
+  const handleDuplicate = (_item: QuotationData) => {
+    navigate({ to: '/quotations/new' })
+  }
+
+  const handleDownloadPdf = (_item: QuotationData) => {
+    // TODO: PDF download
+  }
+
+  const columns: ColumnDef<QuotationData>[] = [
+    ...(createColumns({
+      onEdit: (q) => {
+        const item = quotations.find((i) => i.id === (q as { id: string }).id)
+        if (item) handleEdit(item as QuotationData)
+      },
+      onDelete: (q) => {
+        const item = quotations.find((i) => i.id === (q as { id: string }).id)
+        if (item) handleDelete(item as QuotationData)
+      },
+      onView: (q) => {
+        const item = quotations.find((i) => i.id === (q as { id: string }).id)
+        if (item) handleView(item as QuotationData)
+      },
+      onDuplicate: () => handleDuplicate({} as QuotationData),
+      onDownloadPdf: () => handleDownloadPdf({} as QuotationData),
+    }) as ColumnDef<QuotationData>[]),
+    getActionsColumn<QuotationData>(
+      handleView,
+      handleEdit,
+      handleDelete,
+      handleDuplicate,
+      handleDownloadPdf
+    ),
+  ]
+
   const table = useReactTable({
-    data,
+    data: quotations,
     columns,
+    manualPagination: true,
+    manualFiltering: true,
+    pageCount: Math.ceil(totalRows / pagination.pageSize),
     state: {
-      sorting,
       columnVisibility,
       rowSelection,
-      columnFilters,
       pagination,
+      globalFilter,
     },
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
     onPaginationChange: setPagination,
+    onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
   })
+
+  // Sync table column filters to Supabase status filter
+  useEffect(() => {
+    const statusFilterValue = table.getColumn('status')?.getFilterValue() as
+      | string
+      | undefined
+    setStatusFilter(statusFilterValue ?? null)
+  }, [table.getState().columnFilters, table])
+
+  if (isLoading) {
+    return (
+      <div className='flex flex-1 flex-col gap-4'>
+        <Skeleton className='h-10 w-full' />
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Skeleton key={i} className='h-12 w-full' />
+        ))}
+      </div>
+    )
+  }
 
   return (
     <div className='flex flex-1 flex-col gap-4'>

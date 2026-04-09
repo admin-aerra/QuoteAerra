@@ -1,14 +1,35 @@
 import { FileText, Receipt } from 'lucide-react'
 import { formatCurrency, formatDate } from '@/lib/formatters'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Skeleton } from '@/components/ui/skeleton'
 import { StatusBadge } from '@/components/ui/status-badge'
-import type { ActivityItem } from '../lib/dashboard-data'
+
+interface ActivityItem {
+  id: string
+  type: 'quotation' | 'invoice'
+  number: string
+  client: string
+  amount: number
+  status: string
+  created_at: string
+}
 
 interface RecentActivityProps {
   activities: ActivityItem[]
+  isLoading?: boolean
 }
 
-export function RecentActivity({ activities }: RecentActivityProps) {
+export function RecentActivity({ activities, isLoading }: RecentActivityProps) {
+  if (isLoading) {
+    return (
+      <div className='space-y-4'>
+        {Array.from({ length: 4 }).map((_, i) => (
+          <Skeleton key={i} className='h-12 w-full' />
+        ))}
+      </div>
+    )
+  }
+
   if (activities.length === 0) {
     return (
       <div className='flex h-32 items-center justify-center text-sm text-muted-foreground'>
@@ -39,7 +60,7 @@ export function RecentActivity({ activities }: RecentActivityProps) {
                 {activity.client}
               </p>
               <p className='text-xs text-muted-foreground'>
-                {activity.number} &middot; {formatDate(activity.createdAt)}
+                {activity.number} &middot; {formatDate(activity.created_at)}
               </p>
             </div>
           </div>

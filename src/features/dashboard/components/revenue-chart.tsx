@@ -7,13 +7,18 @@ import {
   Tooltip,
 } from 'recharts'
 import { formatCurrency } from '@/lib/formatters'
-import type { MonthlyRevenue } from '../lib/dashboard-data'
+import { Skeleton } from '@/components/ui/skeleton'
 
 interface RevenueChartProps {
-  data: MonthlyRevenue[]
+  data: Array<{ month: string; revenue: number }>
+  isLoading?: boolean
 }
 
-export function RevenueChart({ data }: RevenueChartProps) {
+export function RevenueChart({ data, isLoading }: RevenueChartProps) {
+  if (isLoading) {
+    return <Skeleton className='h-[350px] w-full' />
+  }
+
   if (data.length === 0) {
     return (
       <div className='flex h-[350px] items-center justify-center text-sm text-muted-foreground'>

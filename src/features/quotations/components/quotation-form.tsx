@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/incompatible-library */
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { format } from 'date-fns'
 import { useForm, FormProvider, type DefaultValues } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -8,7 +8,7 @@ import { Loader2, ArrowLeft } from 'lucide-react'
 import { toast } from 'sonner'
 import { generateDocumentNumber } from '@/lib/document-number'
 import { formatCurrency } from '@/lib/formatters'
-import type { Quotation, Client as ClientType } from '@/lib/types'
+import type { Quotation } from '@/lib/types'
 import {
   quotationFormSchema,
   type QuotationFormValues,
@@ -32,40 +32,10 @@ import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { calculateQuotation } from '../lib/calculations'
-import { ClientSelector } from './client-selector'
+import { ClientCombobox, type ClientSuggestion } from './client-combobox'
 import { DiscountInput } from './discount-input'
 import { LineItemsTable } from './line-items-table'
 import { TaxSelector } from './tax-selector'
-
-// Mock clients — will be replaced with Supabase query
-const mockClients: ClientType[] = [
-  {
-    id: '1',
-    name: 'John Doe',
-    company: 'Acme Corp',
-    email: 'john@acme.com',
-    phone: '+1 234 567 890',
-    address: '123 Main St',
-    tax_number: '1234567890',
-    notes: '',
-    status: 'active',
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
-    id: '2',
-    name: 'Jane Smith',
-    company: 'Global Inc',
-    email: 'jane@global.com',
-    phone: '+1 987 654 321',
-    address: '456 Oak Ave',
-    tax_number: '0987654321',
-    notes: '',
-    status: 'active',
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-]
 
 interface QuotationFormProps {
   initialData?: Quotation
@@ -163,11 +133,25 @@ export function QuotationForm({
     })
   }, [lineItems, discountType, discountValue, taxRate])
 
-  const handleSelectClient = (client: ClientType) => {
+  const [selectedClient, setSelectedClient] = useState<ClientSuggestion | null>(
+    initialData
+      ? {
+          id: initialData.client_id,
+          name: initialData.client_name,
+          company: '',
+          email: initialData.client_email ?? '',
+          phone: '',
+          address: initialData.client_address ?? '',
+        }
+      : null
+  )
+
+  const handleSelectClient = (client: ClientSuggestion) => {
+    setSelectedClient(client)
     form.setValue('client_id', client.id)
     form.setValue('client_name', client.name)
-    form.setValue('client_email', client.email ?? '')
-    form.setValue('client_address', client.address ?? '')
+    form.setValue('client_email', client.email)
+    form.setValue('client_address', client.address)
   }
 
   function handleSubmit(data: QuotationFormValues) {
@@ -263,9 +247,8 @@ export function QuotationForm({
                 </CardDescription>
               </CardHeader>
               <CardContent className='space-y-4'>
-                <ClientSelector
-                  clients={mockClients}
-                  selectedId={form.watch('client_id')}
+                <ClientCombobox
+                  selectedClient={selectedClient}
                   onSelect={handleSelectClient}
                 />
                 <div className='grid grid-cols-2 gap-4'>

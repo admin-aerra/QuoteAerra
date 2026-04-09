@@ -8,13 +8,43 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import type { DeadlineItem } from '../lib/dashboard-data'
+import { Skeleton } from '@/components/ui/skeleton'
+
+interface DeadlineItem {
+  type: 'quotation' | 'invoice'
+  number: string
+  client: string
+  amount: number
+  dueDate: string
+}
 
 interface UpcomingDeadlinesProps {
   deadlines: DeadlineItem[]
+  isLoading?: boolean
 }
 
-export function UpcomingDeadlines({ deadlines }: UpcomingDeadlinesProps) {
+export function UpcomingDeadlines({
+  deadlines,
+  isLoading,
+}: UpcomingDeadlinesProps) {
+  if (isLoading) {
+    return (
+      <Card>
+        <CardHeader>
+          <Skeleton className='h-5 w-40' />
+          <Skeleton className='mt-1 h-3 w-48' />
+        </CardHeader>
+        <CardContent>
+          <div className='space-y-3'>
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className='h-14 w-full' />
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
+
   if (deadlines.length === 0) {
     return (
       <Card>
@@ -27,6 +57,15 @@ export function UpcomingDeadlines({ deadlines }: UpcomingDeadlinesProps) {
         </CardHeader>
       </Card>
     )
+  }
+
+  const getDaysLeft = (dueDate: string) => {
+    const now = new Date()
+    const due = new Date(dueDate)
+    const diff = Math.ceil(
+      (due.getTime() - now.getTime()) / (24 * 60 * 60 * 1000)
+    )
+    return diff
   }
 
   return (
@@ -42,39 +81,44 @@ export function UpcomingDeadlines({ deadlines }: UpcomingDeadlinesProps) {
       </CardHeader>
       <CardContent>
         <div className='space-y-3'>
-          {deadlines.map((item) => (
-            <div
-              key={item.id}
-              className='flex items-center justify-between rounded-lg border p-3'
-            >
-              <div>
-                <div className='flex items-center gap-2'>
-                  <span className='text-sm font-medium'>{item.number}</span>
-                  <Badge
-                    variant={item.type === 'invoice' ? 'default' : 'secondary'}
-                    className='text-xs'
-                  >
-                    {item.type}
-                  </Badge>
+          {deadlines.map((item, idx) => {
+            const daysLeft = getDaysLeft(item.dueDate)
+            return (
+              <div
+                key={idx}
+                className='flex items-center justify-between rounded-lg border p-3'
+              >
+                <div>
+                  <div className='flex items-center gap-2'>
+                    <span className='text-sm font-medium'>{item.number}</span>
+                    <Badge
+                      variant={
+                        item.type === 'invoice' ? 'default' : 'secondary'
+                      }
+                      className='text-xs'
+                    >
+                      {item.type}
+                    </Badge>
+                  </div>
+                  <p className='text-xs text-muted-foreground'>{item.client}</p>
                 </div>
-                <p className='text-xs text-muted-foreground'>{item.client}</p>
+                <div className='text-right'>
+                  <p className='text-sm font-medium'>
+                    {formatCurrency(item.amount)}
+                  </p>
+                  <p
+                    className={`text-xs ${daysLeft <= 0 ? 'font-medium text-red-600' : daysLeft <= 7 ? 'text-orange-600' : 'text-muted-foreground'}`}
+                  >
+                    {daysLeft <= 0
+                      ? `${Math.abs(daysLeft)}d overdue`
+                      : daysLeft === 0
+                        ? 'Due today'
+                        : `${daysLeft}d left`}
+                  </p>
+                </div>
               </div>
-              <div className='text-right'>
-                <p className='text-sm font-medium'>
-                  {formatCurrency(item.amount)}
-                </p>
-                <p
-                  className={`text-xs ${item.daysLeft <= 0 ? 'font-medium text-red-600' : item.daysLeft <= 7 ? 'text-orange-600' : 'text-muted-foreground'}`}
-                >
-                  {item.daysLeft <= 0
-                    ? `${Math.abs(item.daysLeft)}d overdue`
-                    : item.daysLeft === 0
-                      ? 'Due today'
-                      : `${item.daysLeft}d left`}
-                </p>
-              </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </CardContent>
     </Card>

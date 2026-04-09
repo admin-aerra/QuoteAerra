@@ -2,7 +2,6 @@
 // Supabase Client — Browser (client-side)
 // ========================================
 import { createClient } from '@supabase/supabase-js'
-import type { Database } from './database.types'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -14,7 +13,11 @@ if (!supabaseUrl || !supabaseAnonKey) {
   )
 }
 
-export const supabase = createClient<Database>(
+// Note: For full type safety, generate types from your live Supabase project:
+//   npx supabase gen types typescript --project-id YOUR_PROJECT_ID
+// and update src/lib/supabase/database.types.ts with the output.
+// For now, we use untyped client — feature hooks define local interfaces.
+export const supabase = createClient(
   supabaseUrl ?? 'https://placeholder.supabase.co',
   supabaseAnonKey ?? 'placeholder-key'
 )

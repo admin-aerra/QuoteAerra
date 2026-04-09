@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { isPast } from 'date-fns'
 import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router'
 import {
@@ -31,6 +31,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { StatusBadge } from '@/components/ui/status-badge'
 import {
   Table,
@@ -43,19 +44,41 @@ import {
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { DeleteQuotationDialog } from '@/features/quotations/components/delete-quotation-dialog'
-import { quotations } from '@/features/quotations/data/mock-data'
+import { useQuotation } from '@/features/quotations/hooks/use-quotations'
+import type { QuotationData } from '@/features/quotations/hooks/use-quotations'
 
 function QuotationDetail({ id, now }: { id: string; now: number }) {
   const navigate = useNavigate()
   const [deleteOpen, setDeleteOpen] = useState(false)
-  const [selectedQuotation, setSelectedQuotation] = useState<
-    (typeof quotations)[number] | null
-  >(null)
+  const [selectedQuotation, setSelectedQuotation] =
+    useState<QuotationData | null>(null)
 
-  const quotation = useMemo(
-    () => quotations.find((q) => q.id === id) ?? null,
-    [id]
-  )
+  const { data: quotation, isLoading } = useQuotation(id)
+
+  if (isLoading) {
+    return (
+      <>
+        <Header fixed>
+          <div className='flex items-center gap-4'>
+            <Skeleton className='h-9 w-9' />
+            <div className='space-y-2'>
+              <Skeleton className='h-7 w-48' />
+              <Skeleton className='h-4 w-64' />
+            </div>
+          </div>
+        </Header>
+        <Main className='flex flex-1 flex-col gap-6'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+            <Skeleton className='h-32' />
+            <Skeleton className='h-32' />
+            <Skeleton className='h-32' />
+          </div>
+          <Skeleton className='h-64' />
+          <Skeleton className='h-48' />
+        </Main>
+      </>
+    )
+  }
 
   if (!quotation) {
     throw notFound()
@@ -251,25 +274,27 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {quotation.line_items.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell className='font-medium'>
-                      {item.description}
-                    </TableCell>
-                    <TableCell className='text-right'>
-                      {item.quantity}
-                    </TableCell>
-                    <TableCell className='text-right'>
-                      {formatCurrency(item.unit_price)}
-                    </TableCell>
-                    <TableCell className='text-right'>
-                      {item.tax_rate}%
-                    </TableCell>
-                    <TableCell className='text-right font-medium'>
-                      {formatCurrency(item.amount)}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {quotation.line_items.map(
+                  (item: import('@/lib/types').QuotationItem) => (
+                    <TableRow key={item.id}>
+                      <TableCell className='font-medium'>
+                        {item.description}
+                      </TableCell>
+                      <TableCell className='text-right'>
+                        {item.quantity}
+                      </TableCell>
+                      <TableCell className='text-right'>
+                        {formatCurrency(item.unit_price)}
+                      </TableCell>
+                      <TableCell className='text-right'>
+                        {item.tax_rate}%
+                      </TableCell>
+                      <TableCell className='text-right font-medium'>
+                        {formatCurrency(item.amount)}
+                      </TableCell>
+                    </TableRow>
+                  )
+                )}
               </TableBody>
             </Table>
           </CardContent>
@@ -381,7 +406,7 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
       <DeleteQuotationDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
-        quotation={selectedQuotation}
+        quotation={selectedQuotation as import('@/lib/types').Quotation | null}
       />
     </>
   )

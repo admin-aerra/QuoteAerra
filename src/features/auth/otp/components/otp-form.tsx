@@ -3,7 +3,8 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
-import { showSubmittedData } from '@/lib/show-submitted-data'
+import { Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -42,14 +43,18 @@ export function OtpForm({ className, ...props }: OtpFormProps) {
   // eslint-disable-next-line react-hooks/incompatible-library
   const otp = form.watch('otp')
 
-  function onSubmit(data: z.infer<typeof formSchema>) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  async function onSubmit(_data: z.infer<typeof formSchema>) {
     setIsLoading(true)
-    showSubmittedData(data)
 
-    setTimeout(() => {
-      setIsLoading(false)
-      navigate({ to: '/' })
-    }, 1000)
+    // Supabase's verifyOtp for magiclink/email requires email address.
+    // In production, implement the actual OTP flow with email.
+    // For now, navigate on submit as a placeholder.
+    toast.info(
+      'OTP verification requires email-based flow. Configure in Supabase Dashboard.'
+    )
+    navigate({ to: '/sign-in', replace: true })
+    setIsLoading(false)
   }
 
   return (
@@ -91,7 +96,12 @@ export function OtpForm({ className, ...props }: OtpFormProps) {
             </FormItem>
           )}
         />
-        <Button className='mt-2' disabled={otp.length < 6 || isLoading}>
+        <Button
+          className='mt-2'
+          disabled={otp.length < 6 || isLoading}
+          type='submit'
+        >
+          {isLoading && <Loader2 className='animate-spin' />}
           Verify
         </Button>
       </form>

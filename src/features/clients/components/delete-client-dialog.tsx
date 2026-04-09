@@ -1,14 +1,18 @@
-import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { useDeleteClient } from '../hooks/use-clients'
 import { useClients } from './clients-provider'
 
 export function DeleteClientDialog() {
   const { deleteOpen, setDeleteOpen, currentClient } = useClients()
+  const deleteMutation = useDeleteClient()
 
   const handleDelete = () => {
-    // TODO: Replace with actual Supabase mutation
-    toast.success(`Client "${currentClient?.name}" has been deleted`)
-    setDeleteOpen(false)
+    if (!currentClient?.id) return
+    deleteMutation.mutate(currentClient.id, {
+      onSuccess: () => {
+        setDeleteOpen(false)
+      },
+    })
   }
 
   return (
@@ -20,6 +24,7 @@ export function DeleteClientDialog() {
       confirmText='Delete'
       destructive
       handleConfirm={handleDelete}
+      isLoading={deleteMutation.isPending}
       className='sm:max-w-sm'
     />
   )

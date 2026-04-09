@@ -7,13 +7,39 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import type { TopClient } from '../lib/dashboard-data'
+import { Skeleton } from '@/components/ui/skeleton'
+
+interface TopClient {
+  id: string
+  name: string
+  totalRevenue: number
+  invoiceCount: number
+}
 
 interface TopClientsProps {
   clients: TopClient[]
+  isLoading?: boolean
 }
 
-export function TopClients({ clients }: TopClientsProps) {
+export function TopClients({ clients, isLoading }: TopClientsProps) {
+  if (isLoading) {
+    return (
+      <Card>
+        <CardHeader>
+          <Skeleton className='h-5 w-32' />
+          <Skeleton className='mt-1 h-3 w-48' />
+        </CardHeader>
+        <CardContent>
+          <div className='space-y-4'>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className='h-10 w-full' />
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
+
   if (clients.length === 0) {
     return (
       <Card>

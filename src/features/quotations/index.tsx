@@ -1,4 +1,3 @@
-import { getRouteApi } from '@tanstack/react-router'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
@@ -7,13 +6,8 @@ import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { QuotationsPrimaryButtons } from './components/quotations-primary-buttons'
 import { QuotationsTable } from './components/quotations-table'
-import { quotations } from './data/mock-data'
-
-const route = getRouteApi('/_authenticated/quotations/')
 
 export function Quotations() {
-  const search = route.useSearch()
-
   return (
     <>
       <Header fixed>
@@ -35,7 +29,7 @@ export function Quotations() {
           </div>
           <QuotationsPrimaryButtons />
         </div>
-        <QuotationsTable data={quotations} search={search} />
+        <QuotationsTable />
       </Main>
     </>
   )

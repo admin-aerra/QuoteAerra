@@ -12,9 +12,6 @@ import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
-import { clients } from '@/features/clients/data/mock-data'
-import { invoices } from '@/features/invoices/data/mock-data'
-import { quotations } from '@/features/quotations/data/mock-data'
 import { DateRangeFilter } from './components/date-range-filter'
 import { DashboardKPICards } from './components/kpi-cards'
 import { QuickActions } from './components/quick-actions'
@@ -24,25 +21,61 @@ import { StatusChart } from './components/status-chart'
 import { TopClients } from './components/top-clients'
 import { UpcomingDeadlines } from './components/upcoming-deadlines'
 import {
-  type DateRange,
-  calculateDashboardKPIs,
-  calculateMonthlyRevenue,
-  calculateStatusDistribution,
-  getRecentActivity,
-  getTopClients,
-  getUpcomingDeadlines,
-} from './lib/dashboard-data'
+  useDashboardKPIs,
+  useRevenueChart,
+  useStatusDistribution,
+  useRecentActivity,
+  useTopClients,
+  useUpcomingDeadlines,
+} from './hooks/use-dashboard'
+import { type DateRange } from './lib/dashboard-data'
 
 export function Dashboard() {
   const [dateRange, setDateRange] = useState<DateRange>('30d')
 
-  // Calculate real metrics from mock data
-  const kpis = calculateDashboardKPIs(invoices, quotations, clients, dateRange)
-  const monthlyRevenue = calculateMonthlyRevenue(invoices, 6)
-  const statusDistribution = calculateStatusDistribution(invoices, quotations)
-  const recentActivity = getRecentActivity(invoices, quotations, 10)
-  const topClients = getTopClients(invoices, 5)
-  const upcomingDeadlines = getUpcomingDeadlines(invoices, quotations, 5)
+  // Convert date range to date object filter
+  const getDateRange = () => {
+    const now = new Date()
+    let from: Date
+    switch (dateRange) {
+      case '7d':
+        from = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+        break
+      case '30d':
+        from = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
+        break
+      case '90d':
+        from = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000)
+        break
+      default:
+        return undefined
+    }
+    return {
+      from: from.toISOString().split('T')[0],
+      to: now.toISOString().split('T')[0],
+    }
+  }
+
+  const dateFilter = dateRange === 'all' ? undefined : getDateRange()
+
+  // Fetch real metrics from Supabase
+  const { data: kpis, isLoading: kpisLoading } = useDashboardKPIs(dateFilter)
+  const { data: monthlyRevenue, isLoading: revenueLoading } = useRevenueChart(6)
+  const { data: statusDistribution, isLoading: statusLoading } =
+    useStatusDistribution()
+  const { data: recentActivity, isLoading: activityLoading } =
+    useRecentActivity(10)
+  const { data: topClients, isLoading: topClientsLoading } = useTopClients(5)
+  const { data: upcomingDeadlines, isLoading: deadlinesLoading } =
+    useUpcomingDeadlines(30)
+
+  const isLoading =
+    kpisLoading ||
+    revenueLoading ||
+    statusLoading ||
+    activityLoading ||
+    topClientsLoading ||
+    deadlinesLoading
 
   return (
     <>
@@ -67,10 +100,11 @@ export function Dashboard() {
 
         {/* KPI Cards */}
         <DashboardKPICards
-          totalRevenue={kpis.totalRevenue}
-          pendingQuotations={kpis.pendingQuotations}
-          overdueInvoices={kpis.overdueInvoices}
-          totalClients={kpis.totalClients}
+          totalRevenue={kpis?.totalRevenue ?? 0}
+          pendingQuotations={kpis?.pendingQuotations ?? 0}
+          overdueInvoices={kpis?.overdueInvoices ?? 0}
+          totalClients={kpis?.totalClients ?? 0}
+          isLoading={isLoading}
         />
 
         {/* Charts Row */}
@@ -83,7 +117,7 @@ export function Dashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <RevenueChart data={monthlyRevenue} />
+              <RevenueChart data={monthlyRevenue ?? []} isLoading={isLoading} />
             </CardContent>
           </Card>
           <Card>
@@ -92,7 +126,10 @@ export function Dashboard() {
               <CardDescription>Breakdown of document statuses</CardDescription>
             </CardHeader>
             <CardContent>
-              <StatusChart data={statusDistribution} />
+              <StatusChart
+                data={statusDistribution ?? []}
+                isLoading={isLoading}
+              />
             </CardContent>
           </Card>
         </div>
@@ -105,15 +142,50 @@ export function Dashboard() {
               <CardDescription>Latest quotations and invoices</CardDescription>
             </CardHeader>
             <CardContent>
-              <RecentActivity activities={recentActivity} />
+              <RecentActivity
+                activities={
+                  recentActivity?.map((a) => ({
+                    id: a.id,
+                    type: a.type,
+                    number: a.number,
+                    client: a.client_name,
+                    amount: Number(a.total),
+                    status: a.status,
+                    created_at: a.created_at,
+                  })) ?? []
+                }
+                isLoading={isLoading}
+              />
             </CardContent>
           </Card>
-          <TopClients clients={topClients} />
+          <TopClients clients={topClients ?? []} isLoading={isLoading} />
         </div>
 
         {/* Upcoming Deadlines + Quick Actions */}
         <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
-          <UpcomingDeadlines deadlines={upcomingDeadlines} />
+          <UpcomingDeadlines
+            deadlines={
+              upcomingDeadlines
+                ? [
+                    ...upcomingDeadlines.quotations.map((q) => ({
+                      type: 'quotation' as const,
+                      number: q.number,
+                      client: q.client_name,
+                      amount: Number(q.total),
+                      dueDate: q.valid_until,
+                    })),
+                    ...upcomingDeadlines.invoices.map((i) => ({
+                      type: 'invoice' as const,
+                      number: i.number,
+                      client: i.client_name,
+                      amount: Number(i.total),
+                      dueDate: i.due_date,
+                    })),
+                  ]
+                : []
+            }
+            isLoading={isLoading}
+          />
           <QuickActions />
         </div>
       </Main>

@@ -1,11 +1,8 @@
 // ========================================
 // Supabase Database Types
 // ========================================
-// These types should be generated from your Supabase schema.
-// Run `npx supabase gen types typescript --project-id YOUR_PROJECT_ID`
-// and replace this file with the output.
-//
-// For now, this is a minimal stub to satisfy TypeScript.
+// Auto-generated from Supabase schema.
+// To regenerate: npx supabase gen types typescript --project-id YOUR_PROJECT_ID
 
 export type Json =
   | string
@@ -18,32 +15,6 @@ export type Json =
 export interface Database {
   public: {
     Tables: {
-      profiles: {
-        Row: {
-          id: string
-          email: string
-          name: string
-          company_name: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id: string
-          email: string
-          name: string
-          company_name?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          email?: string
-          name?: string
-          company_name?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-      }
       clients: {
         Row: {
           id: string
@@ -180,6 +151,35 @@ export interface Database {
           updated_at?: string
         }
       }
+      quotation_items: {
+        Row: {
+          id: string
+          quotation_id: string
+          description: string
+          quantity: number
+          unit_price: number
+          tax_rate: number
+          amount: number
+        }
+        Insert: {
+          id?: string
+          quotation_id: string
+          description: string
+          quantity?: number
+          unit_price: number
+          tax_rate?: number
+          amount: number
+        }
+        Update: {
+          id?: string
+          quotation_id?: string
+          description?: string
+          quantity?: number
+          unit_price?: number
+          tax_rate?: number
+          amount?: number
+        }
+      }
       invoices: {
         Row: {
           id: string
@@ -266,10 +266,40 @@ export interface Database {
           updated_at?: string
         }
       }
+      invoice_items: {
+        Row: {
+          id: string
+          invoice_id: string
+          description: string
+          quantity: number
+          unit_price: number
+          tax_rate: number
+          amount: number
+        }
+        Insert: {
+          id?: string
+          invoice_id: string
+          description: string
+          quantity?: number
+          unit_price: number
+          tax_rate?: number
+          amount: number
+        }
+        Update: {
+          id?: string
+          invoice_id?: string
+          description?: string
+          quantity?: number
+          unit_price?: number
+          tax_rate?: number
+          amount?: number
+        }
+      }
       payments: {
         Row: {
           id: string
           invoice_id: string
+          user_id: string
           amount: number
           payment_date: string
           method: string
@@ -279,8 +309,9 @@ export interface Database {
         Insert: {
           id?: string
           invoice_id: string
+          user_id: string
           amount: number
-          payment_date: string
+          payment_date?: string
           method: string
           notes?: string | null
           created_at?: string
@@ -288,10 +319,128 @@ export interface Database {
         Update: {
           id?: string
           invoice_id?: string
+          user_id?: string
           amount?: number
           payment_date?: string
           method?: string
           notes?: string | null
+          created_at?: string
+        }
+      }
+      recurring_invoices: {
+        Row: {
+          id: string
+          user_id: string
+          client_id: string
+          frequency: string
+          start_date: string
+          end_date: string | null
+          next_due_date: string
+          status: string
+          template_data: Json
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          client_id: string
+          frequency?: string
+          start_date: string
+          end_date?: string | null
+          next_due_date: string
+          status?: string
+          template_data?: Json
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          client_id?: string
+          frequency?: string
+          start_date?: string
+          end_date?: string | null
+          next_due_date?: string
+          status?: string
+          template_data?: Json
+          created_at?: string
+          updated_at?: string
+        }
+      }
+      credit_notes: {
+        Row: {
+          id: string
+          user_id: string
+          invoice_id: string
+          amount: number
+          reason: string
+          notes: string | null
+          status: string
+          date: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          invoice_id: string
+          amount: number
+          reason: string
+          notes?: string | null
+          status?: string
+          date?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          invoice_id?: string
+          amount?: number
+          reason?: string
+          notes?: string | null
+          status?: string
+          date?: string
+          created_at?: string
+          updated_at?: string
+        }
+      }
+      templates: {
+        Row: {
+          id: string
+          user_id: string
+          name: string
+          type: string
+          description: string | null
+          is_default: boolean
+          is_system: boolean
+          preview_url: string | null
+          content: Json
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          name: string
+          type: string
+          description?: string | null
+          is_default?: boolean
+          is_system?: boolean
+          preview_url?: string | null
+          content?: Json
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          name?: string
+          type?: string
+          description?: string | null
+          is_default?: boolean
+          is_system?: boolean
+          preview_url?: string | null
+          content?: Json
           created_at?: string
         }
       }
@@ -310,6 +459,7 @@ export interface Database {
           default_quotation_terms: string | null
           default_invoice_terms: string | null
           company_name: string | null
+          company_logo: string | null
           created_at: string
           updated_at: string
         }
@@ -327,6 +477,7 @@ export interface Database {
           default_quotation_terms?: string | null
           default_invoice_terms?: string | null
           company_name?: string | null
+          company_logo?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -344,8 +495,73 @@ export interface Database {
           default_quotation_terms?: string | null
           default_invoice_terms?: string | null
           company_name?: string | null
+          company_logo?: string | null
           created_at?: string
           updated_at?: string
+        }
+      }
+      audit_logs: {
+        Row: {
+          id: string
+          user_id: string
+          entity_type: string
+          entity_id: string
+          entity_number: string | null
+          action: string
+          details: Json | null
+          ip_address: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          entity_type: string
+          entity_id: string
+          entity_number?: string | null
+          action: string
+          details?: Json | null
+          ip_address?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          entity_type?: string
+          entity_id?: string
+          entity_number?: string | null
+          action?: string
+          details?: Json | null
+          ip_address?: string | null
+          created_at?: string
+        }
+      }
+      share_tokens: {
+        Row: {
+          id: string
+          user_id: string
+          entity_type: string
+          entity_id: string
+          token: string
+          expires_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          entity_type: string
+          entity_id: string
+          token: string
+          expires_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          entity_type?: string
+          entity_id?: string
+          token?: string
+          expires_at?: string | null
+          created_at?: string
         }
       }
     }

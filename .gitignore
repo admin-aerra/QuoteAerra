@@ -13,6 +13,7 @@ dist-ssr
 *.local
 
 .env
+/supabase/config.toml
 
 # Editor directories and files
 .vscode/*

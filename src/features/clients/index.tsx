@@ -1,4 +1,3 @@
-import { getRouteApi } from '@tanstack/react-router'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
@@ -9,14 +8,8 @@ import { ClientsDialogs } from './components/clients-dialogs'
 import { ClientsPrimaryButtons } from './components/clients-primary-buttons'
 import { ClientsProvider } from './components/clients-provider'
 import { ClientsTable } from './components/clients-table'
-import { clients } from './data/mock-data'
-
-const route = getRouteApi('/_authenticated/clients/')
 
 export function Clients() {
-  const search = route.useSearch()
-  const navigate = route.useNavigate()
-
   return (
     <ClientsProvider>
       <Header fixed>
@@ -38,7 +31,7 @@ export function Clients() {
           </div>
           <ClientsPrimaryButtons />
         </div>
-        <ClientsTable data={clients} search={search} navigate={navigate} />
+        <ClientsTable />
       </Main>
 
       <ClientsDialogs />
