@@ -1,0 +1,292 @@
+import { useState, useMemo } from 'react'
+import { format } from 'date-fns'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router'
+import { Loader2, ArrowLeft } from 'lucide-react'
+import { toast } from 'sonner'
+import { formatCurrency } from '@/lib/formatters'
+import { downloadPaymentReceiptPDF } from '@/lib/pdf/payment-receipt'
+import type { Invoice, Payment } from '@/lib/types'
+import { paymentSchema, type PaymentFormValues } from '@/lib/validations'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Separator } from '@/components/ui/separator'
+import { Textarea } from '@/components/ui/textarea'
+import { Header } from '@/components/layout/header'
+import { Main } from '@/components/layout/main'
+import { invoices } from '@/features/invoices/data/mock-data'
+import {
+  determineInvoiceStatus,
+  calculateAmountDue,
+} from '@/features/invoices/lib/status-utils'
+
+const PAYMENT_METHODS = [
+  { value: 'bank_transfer', label: 'Bank Transfer' },
+  { value: 'credit_card', label: 'Credit Card' },
+  { value: 'paypal', label: 'PayPal' },
+  { value: 'stripe', label: 'Stripe' },
+  { value: 'cash', label: 'Cash' },
+  { value: 'check', label: 'Check' },
+]
+
+function RecordPayment() {
+  const navigate = useNavigate()
+  const { id } = Route.useParams()
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const invoice = useMemo(() => invoices.find((q) => q.id === id) ?? null, [id])
+
+  if (!invoice) throw notFound()
+
+  const form = useForm<PaymentFormValues>({
+    resolver: zodResolver(paymentSchema) as never,
+    defaultValues: {
+      amount: invoice.amount_due,
+      payment_date: format(new Date(), 'yyyy-MM-dd'),
+      method: 'bank_transfer',
+      notes: '',
+    },
+  })
+
+  function onSubmit(data: PaymentFormValues) {
+    if (!invoice) return
+    setIsSubmitting(true)
+    // TODO: Replace with Supabase mutation
+    setTimeout(() => {
+      const newAmountPaid = invoice.amount_paid + data.amount
+      const newAmountDue = calculateAmountDue(invoice.total, newAmountPaid)
+      determineInvoiceStatus(
+        invoice.total,
+        newAmountPaid,
+        invoice.status,
+        invoice.due_date
+      )
+
+      const updatedInvoice: Invoice = {
+        ...invoice,
+        amount_paid: newAmountPaid,
+        amount_due: newAmountDue,
+      }
+      const mockPayment: Payment = {
+        id: crypto.randomUUID(),
+        invoice_id: id,
+        amount: data.amount,
+        payment_date: data.payment_date,
+        method: data.method,
+        notes: data.notes,
+        created_at: new Date().toISOString(),
+      }
+      downloadPaymentReceiptPDF(updatedInvoice, mockPayment)
+
+      toast.success('Payment recorded successfully — receipt downloaded')
+      setIsSubmitting(false)
+      navigate({ to: `/invoices/${id}` })
+    }, 500)
+  }
+
+  return (
+    <>
+      <Header fixed>
+        <div className='flex items-center gap-4'>
+          <Button
+            variant='ghost'
+            size='icon'
+            onClick={() => navigate({ to: `/invoices/${id}` })}
+          >
+            <ArrowLeft className='h-4 w-4' />
+          </Button>
+          <div>
+            <h2 className='text-2xl font-bold tracking-tight'>
+              Record Payment
+            </h2>
+            <p className='text-sm text-muted-foreground'>
+              {invoice.number} — {invoice.client_name}
+            </p>
+          </div>
+        </div>
+      </Header>
+
+      <Main className='flex flex-1 flex-col gap-6'>
+        <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
+          <div className='lg:col-span-2'>
+            <Card>
+              <CardHeader>
+                <CardTitle>Payment Details</CardTitle>
+                <CardDescription>
+                  Record a payment for this invoice.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Form {...form}>
+                  <form
+                    id='payment-form'
+                    onSubmit={form.handleSubmit(onSubmit)}
+                    className='space-y-4'
+                  >
+                    <FormField
+                      control={form.control}
+                      name='amount'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Amount *</FormLabel>
+                          <FormControl>
+                            <Input
+                              type='number'
+                              step='0.01'
+                              min={0.01}
+                              max={invoice.amount_due}
+                              {...field}
+                            />
+                          </FormControl>
+                          <p className='text-sm text-muted-foreground'>
+                            Amount due:{' '}
+                            <span className='font-medium text-destructive'>
+                              {formatCurrency(invoice.amount_due)}
+                            </span>
+                          </p>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name='payment_date'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Payment Date *</FormLabel>
+                          <FormControl>
+                            <Input type='date' {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name='method'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Payment Method *</FormLabel>
+                          <Select
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder='Select method' />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {PAYMENT_METHODS.map((m) => (
+                                <SelectItem key={m.value} value={m.value}>
+                                  {m.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name='notes'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Notes</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              placeholder='Payment reference, transaction ID, etc.'
+                              className='resize-none'
+                              rows={3}
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </form>
+                </Form>
+              </CardContent>
+              <CardFooter className='gap-2'>
+                <Button
+                  variant='outline'
+                  onClick={() => navigate({ to: `/invoices/${id}` })}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type='submit'
+                  form='payment-form'
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting && <Loader2 className='me-1 animate-spin' />}
+                  Record Payment
+                </Button>
+              </CardFooter>
+            </Card>
+          </div>
+
+          {/* Summary Sidebar */}
+          <div>
+            <Card className='sticky top-4'>
+              <CardHeader>
+                <CardTitle>Invoice Summary</CardTitle>
+              </CardHeader>
+              <CardContent className='space-y-3'>
+                <div className='flex justify-between text-sm'>
+                  <span className='text-muted-foreground'>Total</span>
+                  <span className='font-medium tabular-nums'>
+                    {formatCurrency(invoice.total)}
+                  </span>
+                </div>
+                <div className='flex justify-between text-sm'>
+                  <span className='text-muted-foreground'>Paid</span>
+                  <span className='text-green-600 tabular-nums'>
+                    {formatCurrency(invoice.amount_paid)}
+                  </span>
+                </div>
+                <Separator />
+                <div className='flex justify-between font-semibold'>
+                  <span>Due</span>
+                  <span className='text-destructive tabular-nums'>
+                    {formatCurrency(invoice.amount_due)}
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </Main>
+    </>
+  )
+}
+
+export const Route = createFileRoute('/_authenticated/invoices/$id/payment/')({
+  component: RecordPayment,
+})

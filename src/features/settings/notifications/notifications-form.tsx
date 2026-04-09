@@ -1,10 +1,9 @@
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link } from '@tanstack/react-router'
-import { showSubmittedData } from '@/lib/show-submitted-data'
+import { Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   Form,
   FormControl,
@@ -12,208 +11,226 @@ import {
   FormField,
   FormItem,
   FormLabel,
-  FormMessage,
 } from '@/components/ui/form'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 
 const notificationsFormSchema = z.object({
-  type: z.enum(['all', 'mentions', 'none'], {
-    error: (iss) =>
-      iss.input === undefined
-        ? 'Please select a notification type.'
-        : undefined,
-  }),
-  mobile: z.boolean().default(false).optional(),
-  communication_emails: z.boolean().default(false).optional(),
-  social_emails: z.boolean().default(false).optional(),
-  marketing_emails: z.boolean().default(false).optional(),
-  security_emails: z.boolean(),
+  quotation_viewed: z.boolean().default(true),
+  quotation_accepted: z.boolean().default(true),
+  quotation_rejected: z.boolean().default(true),
+  quotation_expired: z.boolean().default(true),
+  payment_received: z.boolean().default(true),
+  payment_partial: z.boolean().default(true),
+  invoice_overdue: z.boolean().default(true),
+  invoice_upcoming: z.boolean().default(false),
+  marketing_emails: z.boolean().default(false),
+  security_emails: z.boolean().default(true),
 })
 
 type NotificationsFormValues = z.infer<typeof notificationsFormSchema>
 
-// This can come from your database or API.
 const defaultValues: Partial<NotificationsFormValues> = {
-  communication_emails: false,
+  quotation_viewed: true,
+  quotation_accepted: true,
+  quotation_rejected: true,
+  quotation_expired: true,
+  payment_received: true,
+  payment_partial: true,
+  invoice_overdue: true,
+  invoice_upcoming: false,
   marketing_emails: false,
-  social_emails: true,
   security_emails: true,
+}
+
+function NotificationToggle({
+  title,
+  description,
+  checked,
+  onCheckedChange,
+}: {
+  title: string
+  description: string
+  checked: boolean
+  onCheckedChange: (checked: boolean) => void
+}) {
+  return (
+    <FormItem className='flex flex-row items-center justify-between rounded-lg border p-4'>
+      <div className='space-y-0.5'>
+        <FormLabel className='text-base'>{title}</FormLabel>
+        <FormDescription>{description}</FormDescription>
+      </div>
+      <FormControl>
+        <Switch checked={checked} onCheckedChange={onCheckedChange} />
+      </FormControl>
+    </FormItem>
+  )
 }
 
 export function NotificationsForm() {
   const form = useForm<NotificationsFormValues>({
-    resolver: zodResolver(notificationsFormSchema),
+    resolver: zodResolver(notificationsFormSchema) as never,
     defaultValues,
   })
 
+  function onSubmit(_data: NotificationsFormValues) {
+    // TODO: Replace with actual Supabase mutation
+    toast.success('Notification preferences updated')
+  }
+
   return (
     <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit((data) => showSubmittedData(data))}
-        className='space-y-8'
-      >
-        <FormField
-          control={form.control}
-          name='type'
-          render={({ field }) => (
-            <FormItem className='relative space-y-3'>
-              <FormLabel>Notify me about...</FormLabel>
-              <FormControl>
-                <RadioGroup
-                  onValueChange={field.onChange}
-                  defaultValue={field.value}
-                  className='flex flex-col gap-2'
-                >
-                  <FormItem className='flex items-center'>
-                    <FormControl>
-                      <RadioGroupItem value='all' />
-                    </FormControl>
-                    <FormLabel className='font-normal'>
-                      All new messages
-                    </FormLabel>
-                  </FormItem>
-                  <FormItem className='flex items-center'>
-                    <FormControl>
-                      <RadioGroupItem value='mentions' />
-                    </FormControl>
-                    <FormLabel className='font-normal'>
-                      Direct messages and mentions
-                    </FormLabel>
-                  </FormItem>
-                  <FormItem className='flex items-center'>
-                    <FormControl>
-                      <RadioGroupItem value='none' />
-                    </FormControl>
-                    <FormLabel className='font-normal'>Nothing</FormLabel>
-                  </FormItem>
-                </RadioGroup>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <div className='relative'>
-          <h3 className='mb-4 text-lg font-medium'>Email Notifications</h3>
-          <div className='space-y-4'>
+      <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-8'>
+        {/* Quotation Notifications */}
+        <div className='space-y-4'>
+          <h3 className='text-lg font-medium'>Quotations</h3>
+          <Separator />
+          <div className='space-y-2'>
             <FormField
               control={form.control}
-              name='communication_emails'
+              name='quotation_viewed'
               render={({ field }) => (
-                <FormItem className='flex flex-row items-center justify-between rounded-lg border p-4'>
-                  <div className='space-y-0.5'>
-                    <FormLabel className='text-base'>
-                      Communication emails
-                    </FormLabel>
-                    <FormDescription>
-                      Receive emails about your account activity.
-                    </FormDescription>
-                  </div>
-                  <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
-                </FormItem>
+                <NotificationToggle
+                  title='Quotation viewed'
+                  description='When a client opens your quotation link.'
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
               )}
             />
+            <FormField
+              control={form.control}
+              name='quotation_accepted'
+              render={({ field }) => (
+                <NotificationToggle
+                  title='Quotation accepted'
+                  description='When a client accepts your quotation.'
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              )}
+            />
+            <FormField
+              control={form.control}
+              name='quotation_rejected'
+              render={({ field }) => (
+                <NotificationToggle
+                  title='Quotation rejected'
+                  description='When a client rejects your quotation.'
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              )}
+            />
+            <FormField
+              control={form.control}
+              name='quotation_expired'
+              render={({ field }) => (
+                <NotificationToggle
+                  title='Quotation expired'
+                  description='When a quotation passes its validity date.'
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              )}
+            />
+          </div>
+        </div>
+
+        {/* Payment Notifications */}
+        <div className='space-y-4'>
+          <h3 className='text-lg font-medium'>Payments</h3>
+          <Separator />
+          <div className='space-y-2'>
+            <FormField
+              control={form.control}
+              name='payment_received'
+              render={({ field }) => (
+                <NotificationToggle
+                  title='Payment received'
+                  description='When a full payment is recorded.'
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              )}
+            />
+            <FormField
+              control={form.control}
+              name='payment_partial'
+              render={({ field }) => (
+                <NotificationToggle
+                  title='Partial payment'
+                  description='When a partial payment is recorded.'
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              )}
+            />
+            <FormField
+              control={form.control}
+              name='invoice_overdue'
+              render={({ field }) => (
+                <NotificationToggle
+                  title='Invoice overdue'
+                  description='When an invoice passes its due date without payment.'
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              )}
+            />
+            <FormField
+              control={form.control}
+              name='invoice_upcoming'
+              render={({ field }) => (
+                <NotificationToggle
+                  title='Upcoming invoice'
+                  description='Reminder before an invoice is due.'
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              )}
+            />
+          </div>
+        </div>
+
+        {/* Other */}
+        <div className='space-y-4'>
+          <h3 className='text-lg font-medium'>Other</h3>
+          <Separator />
+          <div className='space-y-2'>
             <FormField
               control={form.control}
               name='marketing_emails'
               render={({ field }) => (
-                <FormItem className='flex flex-row items-center justify-between rounded-lg border p-4'>
-                  <div className='space-y-0.5'>
-                    <FormLabel className='text-base'>
-                      Marketing emails
-                    </FormLabel>
-                    <FormDescription>
-                      Receive emails about new products, features, and more.
-                    </FormDescription>
-                  </div>
-                  <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name='social_emails'
-              render={({ field }) => (
-                <FormItem className='flex flex-row items-center justify-between rounded-lg border p-4'>
-                  <div className='space-y-0.5'>
-                    <FormLabel className='text-base'>Social emails</FormLabel>
-                    <FormDescription>
-                      Receive emails for friend requests, follows, and more.
-                    </FormDescription>
-                  </div>
-                  <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
-                </FormItem>
+                <NotificationToggle
+                  title='Product updates'
+                  description='Receive emails about new features and improvements.'
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
               )}
             />
             <FormField
               control={form.control}
               name='security_emails'
               render={({ field }) => (
-                <FormItem className='flex flex-row items-center justify-between rounded-lg border p-4'>
-                  <div className='space-y-0.5'>
-                    <FormLabel className='text-base'>Security emails</FormLabel>
-                    <FormDescription>
-                      Receive emails about your account activity and security.
-                    </FormDescription>
-                  </div>
-                  <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                      disabled
-                      aria-readonly
-                    />
-                  </FormControl>
-                </FormItem>
+                <NotificationToggle
+                  title='Security alerts'
+                  description='Important security notifications. Cannot be disabled.'
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
               )}
             />
           </div>
         </div>
-        <FormField
-          control={form.control}
-          name='mobile'
-          render={({ field }) => (
-            <FormItem className='relative flex flex-row items-start'>
-              <FormControl>
-                <Checkbox
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                />
-              </FormControl>
-              <div className='space-y-1 leading-none'>
-                <FormLabel>
-                  Use different settings for my mobile devices
-                </FormLabel>
-                <FormDescription>
-                  You can manage your mobile notifications in the{' '}
-                  <Link
-                    to='/settings'
-                    className='underline decoration-dashed underline-offset-4 hover:decoration-solid'
-                  >
-                    mobile settings
-                  </Link>{' '}
-                  page.
-                </FormDescription>
-              </div>
-            </FormItem>
+
+        <Button type='submit' disabled={form.formState.isSubmitting}>
+          {form.formState.isSubmitting && (
+            <Loader2 className='me-1 animate-spin' />
           )}
-        />
-        <Button type='submit'>Update notifications</Button>
+          Update notifications
+        </Button>
       </form>
     </Form>
   )

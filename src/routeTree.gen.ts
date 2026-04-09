@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ClerkRouteRouteImport } from './routes/clerk/route'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as errors503RouteImport } from './routes/(errors)/503'
@@ -22,29 +21,42 @@ import { Route as authSignIn2RouteImport } from './routes/(auth)/sign-in-2'
 import { Route as authSignInRouteImport } from './routes/(auth)/sign-in'
 import { Route as authOtpRouteImport } from './routes/(auth)/otp'
 import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-password'
-import { Route as ClerkAuthenticatedRouteRouteImport } from './routes/clerk/_authenticated/route'
-import { Route as ClerkauthRouteRouteImport } from './routes/clerk/(auth)/route'
 import { Route as AuthenticatedSettingsRouteRouteImport } from './routes/_authenticated/settings/route'
-import { Route as AuthenticatedUsersIndexRouteImport } from './routes/_authenticated/users/index'
-import { Route as AuthenticatedTasksIndexRouteImport } from './routes/_authenticated/tasks/index'
+import { Route as AuthenticatedTemplatesIndexRouteImport } from './routes/_authenticated/templates/index'
 import { Route as AuthenticatedSettingsIndexRouteImport } from './routes/_authenticated/settings/index'
+import { Route as AuthenticatedRecurringInvoicesIndexRouteImport } from './routes/_authenticated/recurring-invoices/index'
+import { Route as AuthenticatedQuotationsIndexRouteImport } from './routes/_authenticated/quotations/index'
+import { Route as AuthenticatedInvoicesIndexRouteImport } from './routes/_authenticated/invoices/index'
 import { Route as AuthenticatedHelpCenterIndexRouteImport } from './routes/_authenticated/help-center/index'
-import { Route as AuthenticatedChatsIndexRouteImport } from './routes/_authenticated/chats/index'
-import { Route as AuthenticatedAppsIndexRouteImport } from './routes/_authenticated/apps/index'
-import { Route as ClerkAuthenticatedUserManagementRouteImport } from './routes/clerk/_authenticated/user-management'
-import { Route as ClerkauthSignUpRouteImport } from './routes/clerk/(auth)/sign-up'
-import { Route as ClerkauthSignInRouteImport } from './routes/clerk/(auth)/sign-in'
+import { Route as AuthenticatedCreditNotesIndexRouteImport } from './routes/_authenticated/credit-notes/index'
+import { Route as AuthenticatedClientsIndexRouteImport } from './routes/_authenticated/clients/index'
+import { Route as AuthenticatedAuditLogsIndexRouteImport } from './routes/_authenticated/audit-logs/index'
+import { Route as PublicQuotationsTokenRouteImport } from './routes/public/quotations/$token'
+import { Route as PublicInvoicesTokenRouteImport } from './routes/public/invoices/$token'
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings/notifications'
-import { Route as AuthenticatedSettingsDisplayRouteImport } from './routes/_authenticated/settings/display'
+import { Route as AuthenticatedSettingsGeneralRouteImport } from './routes/_authenticated/settings/general'
 import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_authenticated/settings/appearance'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings/account'
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
+import { Route as AuthenticatedTemplatesIdIndexRouteImport } from './routes/_authenticated/templates/$id/index'
+import { Route as AuthenticatedRecurringInvoicesNewIndexRouteImport } from './routes/_authenticated/recurring-invoices/new/index'
+import { Route as AuthenticatedRecurringInvoicesIdIndexRouteImport } from './routes/_authenticated/recurring-invoices/$id/index'
+import { Route as AuthenticatedQuotationsNewIndexRouteImport } from './routes/_authenticated/quotations/new/index'
+import { Route as AuthenticatedQuotationsIdIndexRouteImport } from './routes/_authenticated/quotations/$id/index'
+import { Route as AuthenticatedInvoicesNewIndexRouteImport } from './routes/_authenticated/invoices/new/index'
+import { Route as AuthenticatedInvoicesAgingIndexRouteImport } from './routes/_authenticated/invoices/aging/index'
+import { Route as AuthenticatedInvoicesIdIndexRouteImport } from './routes/_authenticated/invoices/$id/index'
+import { Route as AuthenticatedCreditNotesNewIndexRouteImport } from './routes/_authenticated/credit-notes/new/index'
+import { Route as AuthenticatedCreditNotesIdIndexRouteImport } from './routes/_authenticated/credit-notes/$id/index'
+import { Route as AuthenticatedRecurringInvoicesIdEditIndexRouteImport } from './routes/_authenticated/recurring-invoices/$id/edit/index'
+import { Route as AuthenticatedQuotationsIdPreviewIndexRouteImport } from './routes/_authenticated/quotations/$id/preview/index'
+import { Route as AuthenticatedQuotationsIdEditIndexRouteImport } from './routes/_authenticated/quotations/$id/edit/index'
+import { Route as AuthenticatedQuotationsIdConvertIndexRouteImport } from './routes/_authenticated/quotations/$id/convert/index'
+import { Route as AuthenticatedInvoicesIdPreviewIndexRouteImport } from './routes/_authenticated/invoices/$id/preview/index'
+import { Route as AuthenticatedInvoicesIdPaymentIndexRouteImport } from './routes/_authenticated/invoices/$id/payment/index'
+import { Route as AuthenticatedInvoicesIdEditIndexRouteImport } from './routes/_authenticated/invoices/$id/edit/index'
+import { Route as AuthenticatedCreditNotesIdEditIndexRouteImport } from './routes/_authenticated/credit-notes/$id/edit/index'
 
-const ClerkRouteRoute = ClerkRouteRouteImport.update({
-  id: '/clerk',
-  path: '/clerk',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
@@ -104,35 +116,41 @@ const authForgotPasswordRoute = authForgotPasswordRouteImport.update({
   path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ClerkAuthenticatedRouteRoute = ClerkAuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
-  getParentRoute: () => ClerkRouteRoute,
-} as any)
-const ClerkauthRouteRoute = ClerkauthRouteRouteImport.update({
-  id: '/(auth)',
-  getParentRoute: () => ClerkRouteRoute,
-} as any)
 const AuthenticatedSettingsRouteRoute =
   AuthenticatedSettingsRouteRouteImport.update({
     id: '/settings',
     path: '/settings',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedUsersIndexRoute = AuthenticatedUsersIndexRouteImport.update({
-  id: '/users/',
-  path: '/users/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedTasksIndexRoute = AuthenticatedTasksIndexRouteImport.update({
-  id: '/tasks/',
-  path: '/tasks/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
+const AuthenticatedTemplatesIndexRoute =
+  AuthenticatedTemplatesIndexRouteImport.update({
+    id: '/templates/',
+    path: '/templates/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSettingsIndexRoute =
   AuthenticatedSettingsIndexRouteImport.update({
     id: '/',
     path: '/',
     getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any)
+const AuthenticatedRecurringInvoicesIndexRoute =
+  AuthenticatedRecurringInvoicesIndexRouteImport.update({
+    id: '/recurring-invoices/',
+    path: '/recurring-invoices/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedQuotationsIndexRoute =
+  AuthenticatedQuotationsIndexRouteImport.update({
+    id: '/quotations/',
+    path: '/quotations/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedInvoicesIndexRoute =
+  AuthenticatedInvoicesIndexRouteImport.update({
+    id: '/invoices/',
+    path: '/invoices/',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedHelpCenterIndexRoute =
   AuthenticatedHelpCenterIndexRouteImport.update({
@@ -140,31 +158,33 @@ const AuthenticatedHelpCenterIndexRoute =
     path: '/help-center/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedChatsIndexRoute = AuthenticatedChatsIndexRouteImport.update({
-  id: '/chats/',
-  path: '/chats/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAppsIndexRoute = AuthenticatedAppsIndexRouteImport.update({
-  id: '/apps/',
-  path: '/apps/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const ClerkAuthenticatedUserManagementRoute =
-  ClerkAuthenticatedUserManagementRouteImport.update({
-    id: '/user-management',
-    path: '/user-management',
-    getParentRoute: () => ClerkAuthenticatedRouteRoute,
+const AuthenticatedCreditNotesIndexRoute =
+  AuthenticatedCreditNotesIndexRouteImport.update({
+    id: '/credit-notes/',
+    path: '/credit-notes/',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const ClerkauthSignUpRoute = ClerkauthSignUpRouteImport.update({
-  id: '/sign-up',
-  path: '/sign-up',
-  getParentRoute: () => ClerkauthRouteRoute,
+const AuthenticatedClientsIndexRoute =
+  AuthenticatedClientsIndexRouteImport.update({
+    id: '/clients/',
+    path: '/clients/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAuditLogsIndexRoute =
+  AuthenticatedAuditLogsIndexRouteImport.update({
+    id: '/audit-logs/',
+    path: '/audit-logs/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const PublicQuotationsTokenRoute = PublicQuotationsTokenRouteImport.update({
+  id: '/public/quotations/$token',
+  path: '/public/quotations/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const ClerkauthSignInRoute = ClerkauthSignInRouteImport.update({
-  id: '/sign-in',
-  path: '/sign-in',
-  getParentRoute: () => ClerkauthRouteRoute,
+const PublicInvoicesTokenRoute = PublicInvoicesTokenRouteImport.update({
+  id: '/public/invoices/$token',
+  path: '/public/invoices/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedSettingsNotificationsRoute =
   AuthenticatedSettingsNotificationsRouteImport.update({
@@ -172,10 +192,10 @@ const AuthenticatedSettingsNotificationsRoute =
     path: '/notifications',
     getParentRoute: () => AuthenticatedSettingsRouteRoute,
   } as any)
-const AuthenticatedSettingsDisplayRoute =
-  AuthenticatedSettingsDisplayRouteImport.update({
-    id: '/display',
-    path: '/display',
+const AuthenticatedSettingsGeneralRoute =
+  AuthenticatedSettingsGeneralRouteImport.update({
+    id: '/general',
+    path: '/general',
     getParentRoute: () => AuthenticatedSettingsRouteRoute,
   } as any)
 const AuthenticatedSettingsAppearanceRoute =
@@ -196,10 +216,117 @@ const AuthenticatedErrorsErrorRoute =
     path: '/errors/$error',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTemplatesIdIndexRoute =
+  AuthenticatedTemplatesIdIndexRouteImport.update({
+    id: '/templates/$id/',
+    path: '/templates/$id/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRecurringInvoicesNewIndexRoute =
+  AuthenticatedRecurringInvoicesNewIndexRouteImport.update({
+    id: '/recurring-invoices/new/',
+    path: '/recurring-invoices/new/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRecurringInvoicesIdIndexRoute =
+  AuthenticatedRecurringInvoicesIdIndexRouteImport.update({
+    id: '/recurring-invoices/$id/',
+    path: '/recurring-invoices/$id/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedQuotationsNewIndexRoute =
+  AuthenticatedQuotationsNewIndexRouteImport.update({
+    id: '/quotations/new/',
+    path: '/quotations/new/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedQuotationsIdIndexRoute =
+  AuthenticatedQuotationsIdIndexRouteImport.update({
+    id: '/quotations/$id/',
+    path: '/quotations/$id/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedInvoicesNewIndexRoute =
+  AuthenticatedInvoicesNewIndexRouteImport.update({
+    id: '/invoices/new/',
+    path: '/invoices/new/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedInvoicesAgingIndexRoute =
+  AuthenticatedInvoicesAgingIndexRouteImport.update({
+    id: '/invoices/aging/',
+    path: '/invoices/aging/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedInvoicesIdIndexRoute =
+  AuthenticatedInvoicesIdIndexRouteImport.update({
+    id: '/invoices/$id/',
+    path: '/invoices/$id/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCreditNotesNewIndexRoute =
+  AuthenticatedCreditNotesNewIndexRouteImport.update({
+    id: '/credit-notes/new/',
+    path: '/credit-notes/new/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCreditNotesIdIndexRoute =
+  AuthenticatedCreditNotesIdIndexRouteImport.update({
+    id: '/credit-notes/$id/',
+    path: '/credit-notes/$id/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRecurringInvoicesIdEditIndexRoute =
+  AuthenticatedRecurringInvoicesIdEditIndexRouteImport.update({
+    id: '/recurring-invoices/$id/edit/',
+    path: '/recurring-invoices/$id/edit/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedQuotationsIdPreviewIndexRoute =
+  AuthenticatedQuotationsIdPreviewIndexRouteImport.update({
+    id: '/quotations/$id/preview/',
+    path: '/quotations/$id/preview/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedQuotationsIdEditIndexRoute =
+  AuthenticatedQuotationsIdEditIndexRouteImport.update({
+    id: '/quotations/$id/edit/',
+    path: '/quotations/$id/edit/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedQuotationsIdConvertIndexRoute =
+  AuthenticatedQuotationsIdConvertIndexRouteImport.update({
+    id: '/quotations/$id/convert/',
+    path: '/quotations/$id/convert/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedInvoicesIdPreviewIndexRoute =
+  AuthenticatedInvoicesIdPreviewIndexRouteImport.update({
+    id: '/invoices/$id/preview/',
+    path: '/invoices/$id/preview/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedInvoicesIdPaymentIndexRoute =
+  AuthenticatedInvoicesIdPaymentIndexRouteImport.update({
+    id: '/invoices/$id/payment/',
+    path: '/invoices/$id/payment/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedInvoicesIdEditIndexRoute =
+  AuthenticatedInvoicesIdEditIndexRouteImport.update({
+    id: '/invoices/$id/edit/',
+    path: '/invoices/$id/edit/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCreditNotesIdEditIndexRoute =
+  AuthenticatedCreditNotesIdEditIndexRouteImport.update({
+    id: '/credit-notes/$id/edit/',
+    path: '/credit-notes/$id/edit/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
-  '/clerk': typeof ClerkAuthenticatedRouteRouteWithChildren
   '/settings': typeof AuthenticatedSettingsRouteRouteWithChildren
   '/forgot-password': typeof authForgotPasswordRoute
   '/otp': typeof authOtpRoute
@@ -214,20 +341,39 @@ export interface FileRoutesByFullPath {
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
-  '/settings/display': typeof AuthenticatedSettingsDisplayRoute
+  '/settings/general': typeof AuthenticatedSettingsGeneralRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
-  '/clerk/sign-in': typeof ClerkauthSignInRoute
-  '/clerk/sign-up': typeof ClerkauthSignUpRoute
-  '/clerk/user-management': typeof ClerkAuthenticatedUserManagementRoute
-  '/apps/': typeof AuthenticatedAppsIndexRoute
-  '/chats/': typeof AuthenticatedChatsIndexRoute
+  '/public/invoices/$token': typeof PublicInvoicesTokenRoute
+  '/public/quotations/$token': typeof PublicQuotationsTokenRoute
+  '/audit-logs/': typeof AuthenticatedAuditLogsIndexRoute
+  '/clients/': typeof AuthenticatedClientsIndexRoute
+  '/credit-notes/': typeof AuthenticatedCreditNotesIndexRoute
   '/help-center/': typeof AuthenticatedHelpCenterIndexRoute
+  '/invoices/': typeof AuthenticatedInvoicesIndexRoute
+  '/quotations/': typeof AuthenticatedQuotationsIndexRoute
+  '/recurring-invoices/': typeof AuthenticatedRecurringInvoicesIndexRoute
   '/settings/': typeof AuthenticatedSettingsIndexRoute
-  '/tasks/': typeof AuthenticatedTasksIndexRoute
-  '/users/': typeof AuthenticatedUsersIndexRoute
+  '/templates/': typeof AuthenticatedTemplatesIndexRoute
+  '/credit-notes/$id/': typeof AuthenticatedCreditNotesIdIndexRoute
+  '/credit-notes/new/': typeof AuthenticatedCreditNotesNewIndexRoute
+  '/invoices/$id/': typeof AuthenticatedInvoicesIdIndexRoute
+  '/invoices/aging/': typeof AuthenticatedInvoicesAgingIndexRoute
+  '/invoices/new/': typeof AuthenticatedInvoicesNewIndexRoute
+  '/quotations/$id/': typeof AuthenticatedQuotationsIdIndexRoute
+  '/quotations/new/': typeof AuthenticatedQuotationsNewIndexRoute
+  '/recurring-invoices/$id/': typeof AuthenticatedRecurringInvoicesIdIndexRoute
+  '/recurring-invoices/new/': typeof AuthenticatedRecurringInvoicesNewIndexRoute
+  '/templates/$id/': typeof AuthenticatedTemplatesIdIndexRoute
+  '/credit-notes/$id/edit/': typeof AuthenticatedCreditNotesIdEditIndexRoute
+  '/invoices/$id/edit/': typeof AuthenticatedInvoicesIdEditIndexRoute
+  '/invoices/$id/payment/': typeof AuthenticatedInvoicesIdPaymentIndexRoute
+  '/invoices/$id/preview/': typeof AuthenticatedInvoicesIdPreviewIndexRoute
+  '/quotations/$id/convert/': typeof AuthenticatedQuotationsIdConvertIndexRoute
+  '/quotations/$id/edit/': typeof AuthenticatedQuotationsIdEditIndexRoute
+  '/quotations/$id/preview/': typeof AuthenticatedQuotationsIdPreviewIndexRoute
+  '/recurring-invoices/$id/edit/': typeof AuthenticatedRecurringInvoicesIdEditIndexRoute
 }
 export interface FileRoutesByTo {
-  '/clerk': typeof ClerkAuthenticatedRouteRouteWithChildren
   '/forgot-password': typeof authForgotPasswordRoute
   '/otp': typeof authOtpRoute
   '/sign-in': typeof authSignInRoute
@@ -242,25 +388,42 @@ export interface FileRoutesByTo {
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
-  '/settings/display': typeof AuthenticatedSettingsDisplayRoute
+  '/settings/general': typeof AuthenticatedSettingsGeneralRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
-  '/clerk/sign-in': typeof ClerkauthSignInRoute
-  '/clerk/sign-up': typeof ClerkauthSignUpRoute
-  '/clerk/user-management': typeof ClerkAuthenticatedUserManagementRoute
-  '/apps': typeof AuthenticatedAppsIndexRoute
-  '/chats': typeof AuthenticatedChatsIndexRoute
+  '/public/invoices/$token': typeof PublicInvoicesTokenRoute
+  '/public/quotations/$token': typeof PublicQuotationsTokenRoute
+  '/audit-logs': typeof AuthenticatedAuditLogsIndexRoute
+  '/clients': typeof AuthenticatedClientsIndexRoute
+  '/credit-notes': typeof AuthenticatedCreditNotesIndexRoute
   '/help-center': typeof AuthenticatedHelpCenterIndexRoute
+  '/invoices': typeof AuthenticatedInvoicesIndexRoute
+  '/quotations': typeof AuthenticatedQuotationsIndexRoute
+  '/recurring-invoices': typeof AuthenticatedRecurringInvoicesIndexRoute
   '/settings': typeof AuthenticatedSettingsIndexRoute
-  '/tasks': typeof AuthenticatedTasksIndexRoute
-  '/users': typeof AuthenticatedUsersIndexRoute
+  '/templates': typeof AuthenticatedTemplatesIndexRoute
+  '/credit-notes/$id': typeof AuthenticatedCreditNotesIdIndexRoute
+  '/credit-notes/new': typeof AuthenticatedCreditNotesNewIndexRoute
+  '/invoices/$id': typeof AuthenticatedInvoicesIdIndexRoute
+  '/invoices/aging': typeof AuthenticatedInvoicesAgingIndexRoute
+  '/invoices/new': typeof AuthenticatedInvoicesNewIndexRoute
+  '/quotations/$id': typeof AuthenticatedQuotationsIdIndexRoute
+  '/quotations/new': typeof AuthenticatedQuotationsNewIndexRoute
+  '/recurring-invoices/$id': typeof AuthenticatedRecurringInvoicesIdIndexRoute
+  '/recurring-invoices/new': typeof AuthenticatedRecurringInvoicesNewIndexRoute
+  '/templates/$id': typeof AuthenticatedTemplatesIdIndexRoute
+  '/credit-notes/$id/edit': typeof AuthenticatedCreditNotesIdEditIndexRoute
+  '/invoices/$id/edit': typeof AuthenticatedInvoicesIdEditIndexRoute
+  '/invoices/$id/payment': typeof AuthenticatedInvoicesIdPaymentIndexRoute
+  '/invoices/$id/preview': typeof AuthenticatedInvoicesIdPreviewIndexRoute
+  '/quotations/$id/convert': typeof AuthenticatedQuotationsIdConvertIndexRoute
+  '/quotations/$id/edit': typeof AuthenticatedQuotationsIdEditIndexRoute
+  '/quotations/$id/preview': typeof AuthenticatedQuotationsIdPreviewIndexRoute
+  '/recurring-invoices/$id/edit': typeof AuthenticatedRecurringInvoicesIdEditIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
-  '/clerk': typeof ClerkRouteRouteWithChildren
   '/_authenticated/settings': typeof AuthenticatedSettingsRouteRouteWithChildren
-  '/clerk/(auth)': typeof ClerkauthRouteRouteWithChildren
-  '/clerk/_authenticated': typeof ClerkAuthenticatedRouteRouteWithChildren
   '/(auth)/forgot-password': typeof authForgotPasswordRoute
   '/(auth)/otp': typeof authOtpRoute
   '/(auth)/sign-in': typeof authSignInRoute
@@ -275,23 +438,42 @@ export interface FileRoutesById {
   '/_authenticated/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
-  '/_authenticated/settings/display': typeof AuthenticatedSettingsDisplayRoute
+  '/_authenticated/settings/general': typeof AuthenticatedSettingsGeneralRoute
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
-  '/clerk/(auth)/sign-in': typeof ClerkauthSignInRoute
-  '/clerk/(auth)/sign-up': typeof ClerkauthSignUpRoute
-  '/clerk/_authenticated/user-management': typeof ClerkAuthenticatedUserManagementRoute
-  '/_authenticated/apps/': typeof AuthenticatedAppsIndexRoute
-  '/_authenticated/chats/': typeof AuthenticatedChatsIndexRoute
+  '/public/invoices/$token': typeof PublicInvoicesTokenRoute
+  '/public/quotations/$token': typeof PublicQuotationsTokenRoute
+  '/_authenticated/audit-logs/': typeof AuthenticatedAuditLogsIndexRoute
+  '/_authenticated/clients/': typeof AuthenticatedClientsIndexRoute
+  '/_authenticated/credit-notes/': typeof AuthenticatedCreditNotesIndexRoute
   '/_authenticated/help-center/': typeof AuthenticatedHelpCenterIndexRoute
+  '/_authenticated/invoices/': typeof AuthenticatedInvoicesIndexRoute
+  '/_authenticated/quotations/': typeof AuthenticatedQuotationsIndexRoute
+  '/_authenticated/recurring-invoices/': typeof AuthenticatedRecurringInvoicesIndexRoute
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
-  '/_authenticated/tasks/': typeof AuthenticatedTasksIndexRoute
-  '/_authenticated/users/': typeof AuthenticatedUsersIndexRoute
+  '/_authenticated/templates/': typeof AuthenticatedTemplatesIndexRoute
+  '/_authenticated/credit-notes/$id/': typeof AuthenticatedCreditNotesIdIndexRoute
+  '/_authenticated/credit-notes/new/': typeof AuthenticatedCreditNotesNewIndexRoute
+  '/_authenticated/invoices/$id/': typeof AuthenticatedInvoicesIdIndexRoute
+  '/_authenticated/invoices/aging/': typeof AuthenticatedInvoicesAgingIndexRoute
+  '/_authenticated/invoices/new/': typeof AuthenticatedInvoicesNewIndexRoute
+  '/_authenticated/quotations/$id/': typeof AuthenticatedQuotationsIdIndexRoute
+  '/_authenticated/quotations/new/': typeof AuthenticatedQuotationsNewIndexRoute
+  '/_authenticated/recurring-invoices/$id/': typeof AuthenticatedRecurringInvoicesIdIndexRoute
+  '/_authenticated/recurring-invoices/new/': typeof AuthenticatedRecurringInvoicesNewIndexRoute
+  '/_authenticated/templates/$id/': typeof AuthenticatedTemplatesIdIndexRoute
+  '/_authenticated/credit-notes/$id/edit/': typeof AuthenticatedCreditNotesIdEditIndexRoute
+  '/_authenticated/invoices/$id/edit/': typeof AuthenticatedInvoicesIdEditIndexRoute
+  '/_authenticated/invoices/$id/payment/': typeof AuthenticatedInvoicesIdPaymentIndexRoute
+  '/_authenticated/invoices/$id/preview/': typeof AuthenticatedInvoicesIdPreviewIndexRoute
+  '/_authenticated/quotations/$id/convert/': typeof AuthenticatedQuotationsIdConvertIndexRoute
+  '/_authenticated/quotations/$id/edit/': typeof AuthenticatedQuotationsIdEditIndexRoute
+  '/_authenticated/quotations/$id/preview/': typeof AuthenticatedQuotationsIdPreviewIndexRoute
+  '/_authenticated/recurring-invoices/$id/edit/': typeof AuthenticatedRecurringInvoicesIdEditIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/clerk'
     | '/settings'
     | '/forgot-password'
     | '/otp'
@@ -306,20 +488,39 @@ export interface FileRouteTypes {
     | '/errors/$error'
     | '/settings/account'
     | '/settings/appearance'
-    | '/settings/display'
+    | '/settings/general'
     | '/settings/notifications'
-    | '/clerk/sign-in'
-    | '/clerk/sign-up'
-    | '/clerk/user-management'
-    | '/apps/'
-    | '/chats/'
+    | '/public/invoices/$token'
+    | '/public/quotations/$token'
+    | '/audit-logs/'
+    | '/clients/'
+    | '/credit-notes/'
     | '/help-center/'
+    | '/invoices/'
+    | '/quotations/'
+    | '/recurring-invoices/'
     | '/settings/'
-    | '/tasks/'
-    | '/users/'
+    | '/templates/'
+    | '/credit-notes/$id/'
+    | '/credit-notes/new/'
+    | '/invoices/$id/'
+    | '/invoices/aging/'
+    | '/invoices/new/'
+    | '/quotations/$id/'
+    | '/quotations/new/'
+    | '/recurring-invoices/$id/'
+    | '/recurring-invoices/new/'
+    | '/templates/$id/'
+    | '/credit-notes/$id/edit/'
+    | '/invoices/$id/edit/'
+    | '/invoices/$id/payment/'
+    | '/invoices/$id/preview/'
+    | '/quotations/$id/convert/'
+    | '/quotations/$id/edit/'
+    | '/quotations/$id/preview/'
+    | '/recurring-invoices/$id/edit/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/clerk'
     | '/forgot-password'
     | '/otp'
     | '/sign-in'
@@ -334,24 +535,41 @@ export interface FileRouteTypes {
     | '/errors/$error'
     | '/settings/account'
     | '/settings/appearance'
-    | '/settings/display'
+    | '/settings/general'
     | '/settings/notifications'
-    | '/clerk/sign-in'
-    | '/clerk/sign-up'
-    | '/clerk/user-management'
-    | '/apps'
-    | '/chats'
+    | '/public/invoices/$token'
+    | '/public/quotations/$token'
+    | '/audit-logs'
+    | '/clients'
+    | '/credit-notes'
     | '/help-center'
+    | '/invoices'
+    | '/quotations'
+    | '/recurring-invoices'
     | '/settings'
-    | '/tasks'
-    | '/users'
+    | '/templates'
+    | '/credit-notes/$id'
+    | '/credit-notes/new'
+    | '/invoices/$id'
+    | '/invoices/aging'
+    | '/invoices/new'
+    | '/quotations/$id'
+    | '/quotations/new'
+    | '/recurring-invoices/$id'
+    | '/recurring-invoices/new'
+    | '/templates/$id'
+    | '/credit-notes/$id/edit'
+    | '/invoices/$id/edit'
+    | '/invoices/$id/payment'
+    | '/invoices/$id/preview'
+    | '/quotations/$id/convert'
+    | '/quotations/$id/edit'
+    | '/quotations/$id/preview'
+    | '/recurring-invoices/$id/edit'
   id:
     | '__root__'
     | '/_authenticated'
-    | '/clerk'
     | '/_authenticated/settings'
-    | '/clerk/(auth)'
-    | '/clerk/_authenticated'
     | '/(auth)/forgot-password'
     | '/(auth)/otp'
     | '/(auth)/sign-in'
@@ -366,22 +584,41 @@ export interface FileRouteTypes {
     | '/_authenticated/errors/$error'
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/appearance'
-    | '/_authenticated/settings/display'
+    | '/_authenticated/settings/general'
     | '/_authenticated/settings/notifications'
-    | '/clerk/(auth)/sign-in'
-    | '/clerk/(auth)/sign-up'
-    | '/clerk/_authenticated/user-management'
-    | '/_authenticated/apps/'
-    | '/_authenticated/chats/'
+    | '/public/invoices/$token'
+    | '/public/quotations/$token'
+    | '/_authenticated/audit-logs/'
+    | '/_authenticated/clients/'
+    | '/_authenticated/credit-notes/'
     | '/_authenticated/help-center/'
+    | '/_authenticated/invoices/'
+    | '/_authenticated/quotations/'
+    | '/_authenticated/recurring-invoices/'
     | '/_authenticated/settings/'
-    | '/_authenticated/tasks/'
-    | '/_authenticated/users/'
+    | '/_authenticated/templates/'
+    | '/_authenticated/credit-notes/$id/'
+    | '/_authenticated/credit-notes/new/'
+    | '/_authenticated/invoices/$id/'
+    | '/_authenticated/invoices/aging/'
+    | '/_authenticated/invoices/new/'
+    | '/_authenticated/quotations/$id/'
+    | '/_authenticated/quotations/new/'
+    | '/_authenticated/recurring-invoices/$id/'
+    | '/_authenticated/recurring-invoices/new/'
+    | '/_authenticated/templates/$id/'
+    | '/_authenticated/credit-notes/$id/edit/'
+    | '/_authenticated/invoices/$id/edit/'
+    | '/_authenticated/invoices/$id/payment/'
+    | '/_authenticated/invoices/$id/preview/'
+    | '/_authenticated/quotations/$id/convert/'
+    | '/_authenticated/quotations/$id/edit/'
+    | '/_authenticated/quotations/$id/preview/'
+    | '/_authenticated/recurring-invoices/$id/edit/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
-  ClerkRouteRoute: typeof ClerkRouteRouteWithChildren
   authForgotPasswordRoute: typeof authForgotPasswordRoute
   authOtpRoute: typeof authOtpRoute
   authSignInRoute: typeof authSignInRoute
@@ -392,17 +629,12 @@ export interface RootRouteChildren {
   errors404Route: typeof errors404Route
   errors500Route: typeof errors500Route
   errors503Route: typeof errors503Route
+  PublicInvoicesTokenRoute: typeof PublicInvoicesTokenRoute
+  PublicQuotationsTokenRoute: typeof PublicQuotationsTokenRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/clerk': {
-      id: '/clerk'
-      path: '/clerk'
-      fullPath: '/clerk'
-      preLoaderRoute: typeof ClerkRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authenticated': {
       id: '/_authenticated'
       path: ''
@@ -487,20 +719,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/clerk/_authenticated': {
-      id: '/clerk/_authenticated'
-      path: ''
-      fullPath: '/clerk'
-      preLoaderRoute: typeof ClerkAuthenticatedRouteRouteImport
-      parentRoute: typeof ClerkRouteRoute
-    }
-    '/clerk/(auth)': {
-      id: '/clerk/(auth)'
-      path: ''
-      fullPath: '/clerk'
-      preLoaderRoute: typeof ClerkauthRouteRouteImport
-      parentRoute: typeof ClerkRouteRoute
-    }
     '/_authenticated/settings': {
       id: '/_authenticated/settings'
       path: '/settings'
@@ -508,18 +726,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/users/': {
-      id: '/_authenticated/users/'
-      path: '/users'
-      fullPath: '/users/'
-      preLoaderRoute: typeof AuthenticatedUsersIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/tasks/': {
-      id: '/_authenticated/tasks/'
-      path: '/tasks'
-      fullPath: '/tasks/'
-      preLoaderRoute: typeof AuthenticatedTasksIndexRouteImport
+    '/_authenticated/templates/': {
+      id: '/_authenticated/templates/'
+      path: '/templates'
+      fullPath: '/templates/'
+      preLoaderRoute: typeof AuthenticatedTemplatesIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/': {
@@ -529,6 +740,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsIndexRouteImport
       parentRoute: typeof AuthenticatedSettingsRouteRoute
     }
+    '/_authenticated/recurring-invoices/': {
+      id: '/_authenticated/recurring-invoices/'
+      path: '/recurring-invoices'
+      fullPath: '/recurring-invoices/'
+      preLoaderRoute: typeof AuthenticatedRecurringInvoicesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/quotations/': {
+      id: '/_authenticated/quotations/'
+      path: '/quotations'
+      fullPath: '/quotations/'
+      preLoaderRoute: typeof AuthenticatedQuotationsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/invoices/': {
+      id: '/_authenticated/invoices/'
+      path: '/invoices'
+      fullPath: '/invoices/'
+      preLoaderRoute: typeof AuthenticatedInvoicesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/help-center/': {
       id: '/_authenticated/help-center/'
       path: '/help-center'
@@ -536,40 +768,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHelpCenterIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/chats/': {
-      id: '/_authenticated/chats/'
-      path: '/chats'
-      fullPath: '/chats/'
-      preLoaderRoute: typeof AuthenticatedChatsIndexRouteImport
+    '/_authenticated/credit-notes/': {
+      id: '/_authenticated/credit-notes/'
+      path: '/credit-notes'
+      fullPath: '/credit-notes/'
+      preLoaderRoute: typeof AuthenticatedCreditNotesIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/apps/': {
-      id: '/_authenticated/apps/'
-      path: '/apps'
-      fullPath: '/apps/'
-      preLoaderRoute: typeof AuthenticatedAppsIndexRouteImport
+    '/_authenticated/clients/': {
+      id: '/_authenticated/clients/'
+      path: '/clients'
+      fullPath: '/clients/'
+      preLoaderRoute: typeof AuthenticatedClientsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/clerk/_authenticated/user-management': {
-      id: '/clerk/_authenticated/user-management'
-      path: '/user-management'
-      fullPath: '/clerk/user-management'
-      preLoaderRoute: typeof ClerkAuthenticatedUserManagementRouteImport
-      parentRoute: typeof ClerkAuthenticatedRouteRoute
+    '/_authenticated/audit-logs/': {
+      id: '/_authenticated/audit-logs/'
+      path: '/audit-logs'
+      fullPath: '/audit-logs/'
+      preLoaderRoute: typeof AuthenticatedAuditLogsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/clerk/(auth)/sign-up': {
-      id: '/clerk/(auth)/sign-up'
-      path: '/sign-up'
-      fullPath: '/clerk/sign-up'
-      preLoaderRoute: typeof ClerkauthSignUpRouteImport
-      parentRoute: typeof ClerkauthRouteRoute
+    '/public/quotations/$token': {
+      id: '/public/quotations/$token'
+      path: '/public/quotations/$token'
+      fullPath: '/public/quotations/$token'
+      preLoaderRoute: typeof PublicQuotationsTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/clerk/(auth)/sign-in': {
-      id: '/clerk/(auth)/sign-in'
-      path: '/sign-in'
-      fullPath: '/clerk/sign-in'
-      preLoaderRoute: typeof ClerkauthSignInRouteImport
-      parentRoute: typeof ClerkauthRouteRoute
+    '/public/invoices/$token': {
+      id: '/public/invoices/$token'
+      path: '/public/invoices/$token'
+      fullPath: '/public/invoices/$token'
+      preLoaderRoute: typeof PublicInvoicesTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/settings/notifications': {
       id: '/_authenticated/settings/notifications'
@@ -578,11 +810,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsNotificationsRouteImport
       parentRoute: typeof AuthenticatedSettingsRouteRoute
     }
-    '/_authenticated/settings/display': {
-      id: '/_authenticated/settings/display'
-      path: '/display'
-      fullPath: '/settings/display'
-      preLoaderRoute: typeof AuthenticatedSettingsDisplayRouteImport
+    '/_authenticated/settings/general': {
+      id: '/_authenticated/settings/general'
+      path: '/general'
+      fullPath: '/settings/general'
+      preLoaderRoute: typeof AuthenticatedSettingsGeneralRouteImport
       parentRoute: typeof AuthenticatedSettingsRouteRoute
     }
     '/_authenticated/settings/appearance': {
@@ -606,13 +838,139 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedErrorsErrorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/templates/$id/': {
+      id: '/_authenticated/templates/$id/'
+      path: '/templates/$id'
+      fullPath: '/templates/$id/'
+      preLoaderRoute: typeof AuthenticatedTemplatesIdIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/recurring-invoices/new/': {
+      id: '/_authenticated/recurring-invoices/new/'
+      path: '/recurring-invoices/new'
+      fullPath: '/recurring-invoices/new/'
+      preLoaderRoute: typeof AuthenticatedRecurringInvoicesNewIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/recurring-invoices/$id/': {
+      id: '/_authenticated/recurring-invoices/$id/'
+      path: '/recurring-invoices/$id'
+      fullPath: '/recurring-invoices/$id/'
+      preLoaderRoute: typeof AuthenticatedRecurringInvoicesIdIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/quotations/new/': {
+      id: '/_authenticated/quotations/new/'
+      path: '/quotations/new'
+      fullPath: '/quotations/new/'
+      preLoaderRoute: typeof AuthenticatedQuotationsNewIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/quotations/$id/': {
+      id: '/_authenticated/quotations/$id/'
+      path: '/quotations/$id'
+      fullPath: '/quotations/$id/'
+      preLoaderRoute: typeof AuthenticatedQuotationsIdIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/invoices/new/': {
+      id: '/_authenticated/invoices/new/'
+      path: '/invoices/new'
+      fullPath: '/invoices/new/'
+      preLoaderRoute: typeof AuthenticatedInvoicesNewIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/invoices/aging/': {
+      id: '/_authenticated/invoices/aging/'
+      path: '/invoices/aging'
+      fullPath: '/invoices/aging/'
+      preLoaderRoute: typeof AuthenticatedInvoicesAgingIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/invoices/$id/': {
+      id: '/_authenticated/invoices/$id/'
+      path: '/invoices/$id'
+      fullPath: '/invoices/$id/'
+      preLoaderRoute: typeof AuthenticatedInvoicesIdIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/credit-notes/new/': {
+      id: '/_authenticated/credit-notes/new/'
+      path: '/credit-notes/new'
+      fullPath: '/credit-notes/new/'
+      preLoaderRoute: typeof AuthenticatedCreditNotesNewIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/credit-notes/$id/': {
+      id: '/_authenticated/credit-notes/$id/'
+      path: '/credit-notes/$id'
+      fullPath: '/credit-notes/$id/'
+      preLoaderRoute: typeof AuthenticatedCreditNotesIdIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/recurring-invoices/$id/edit/': {
+      id: '/_authenticated/recurring-invoices/$id/edit/'
+      path: '/recurring-invoices/$id/edit'
+      fullPath: '/recurring-invoices/$id/edit/'
+      preLoaderRoute: typeof AuthenticatedRecurringInvoicesIdEditIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/quotations/$id/preview/': {
+      id: '/_authenticated/quotations/$id/preview/'
+      path: '/quotations/$id/preview'
+      fullPath: '/quotations/$id/preview/'
+      preLoaderRoute: typeof AuthenticatedQuotationsIdPreviewIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/quotations/$id/edit/': {
+      id: '/_authenticated/quotations/$id/edit/'
+      path: '/quotations/$id/edit'
+      fullPath: '/quotations/$id/edit/'
+      preLoaderRoute: typeof AuthenticatedQuotationsIdEditIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/quotations/$id/convert/': {
+      id: '/_authenticated/quotations/$id/convert/'
+      path: '/quotations/$id/convert'
+      fullPath: '/quotations/$id/convert/'
+      preLoaderRoute: typeof AuthenticatedQuotationsIdConvertIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/invoices/$id/preview/': {
+      id: '/_authenticated/invoices/$id/preview/'
+      path: '/invoices/$id/preview'
+      fullPath: '/invoices/$id/preview/'
+      preLoaderRoute: typeof AuthenticatedInvoicesIdPreviewIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/invoices/$id/payment/': {
+      id: '/_authenticated/invoices/$id/payment/'
+      path: '/invoices/$id/payment'
+      fullPath: '/invoices/$id/payment/'
+      preLoaderRoute: typeof AuthenticatedInvoicesIdPaymentIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/invoices/$id/edit/': {
+      id: '/_authenticated/invoices/$id/edit/'
+      path: '/invoices/$id/edit'
+      fullPath: '/invoices/$id/edit/'
+      preLoaderRoute: typeof AuthenticatedInvoicesIdEditIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/credit-notes/$id/edit/': {
+      id: '/_authenticated/credit-notes/$id/edit/'
+      path: '/credit-notes/$id/edit'
+      fullPath: '/credit-notes/$id/edit/'
+      preLoaderRoute: typeof AuthenticatedCreditNotesIdEditIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedSettingsRouteRouteChildren {
   AuthenticatedSettingsAccountRoute: typeof AuthenticatedSettingsAccountRoute
   AuthenticatedSettingsAppearanceRoute: typeof AuthenticatedSettingsAppearanceRoute
-  AuthenticatedSettingsDisplayRoute: typeof AuthenticatedSettingsDisplayRoute
+  AuthenticatedSettingsGeneralRoute: typeof AuthenticatedSettingsGeneralRoute
   AuthenticatedSettingsNotificationsRoute: typeof AuthenticatedSettingsNotificationsRoute
   AuthenticatedSettingsIndexRoute: typeof AuthenticatedSettingsIndexRoute
 }
@@ -621,7 +979,7 @@ const AuthenticatedSettingsRouteRouteChildren: AuthenticatedSettingsRouteRouteCh
   {
     AuthenticatedSettingsAccountRoute: AuthenticatedSettingsAccountRoute,
     AuthenticatedSettingsAppearanceRoute: AuthenticatedSettingsAppearanceRoute,
-    AuthenticatedSettingsDisplayRoute: AuthenticatedSettingsDisplayRoute,
+    AuthenticatedSettingsGeneralRoute: AuthenticatedSettingsGeneralRoute,
     AuthenticatedSettingsNotificationsRoute:
       AuthenticatedSettingsNotificationsRoute,
     AuthenticatedSettingsIndexRoute: AuthenticatedSettingsIndexRoute,
@@ -636,73 +994,81 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRouteRoute: typeof AuthenticatedSettingsRouteRouteWithChildren
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedErrorsErrorRoute: typeof AuthenticatedErrorsErrorRoute
-  AuthenticatedAppsIndexRoute: typeof AuthenticatedAppsIndexRoute
-  AuthenticatedChatsIndexRoute: typeof AuthenticatedChatsIndexRoute
+  AuthenticatedAuditLogsIndexRoute: typeof AuthenticatedAuditLogsIndexRoute
+  AuthenticatedClientsIndexRoute: typeof AuthenticatedClientsIndexRoute
+  AuthenticatedCreditNotesIndexRoute: typeof AuthenticatedCreditNotesIndexRoute
   AuthenticatedHelpCenterIndexRoute: typeof AuthenticatedHelpCenterIndexRoute
-  AuthenticatedTasksIndexRoute: typeof AuthenticatedTasksIndexRoute
-  AuthenticatedUsersIndexRoute: typeof AuthenticatedUsersIndexRoute
+  AuthenticatedInvoicesIndexRoute: typeof AuthenticatedInvoicesIndexRoute
+  AuthenticatedQuotationsIndexRoute: typeof AuthenticatedQuotationsIndexRoute
+  AuthenticatedRecurringInvoicesIndexRoute: typeof AuthenticatedRecurringInvoicesIndexRoute
+  AuthenticatedTemplatesIndexRoute: typeof AuthenticatedTemplatesIndexRoute
+  AuthenticatedCreditNotesIdIndexRoute: typeof AuthenticatedCreditNotesIdIndexRoute
+  AuthenticatedCreditNotesNewIndexRoute: typeof AuthenticatedCreditNotesNewIndexRoute
+  AuthenticatedInvoicesIdIndexRoute: typeof AuthenticatedInvoicesIdIndexRoute
+  AuthenticatedInvoicesAgingIndexRoute: typeof AuthenticatedInvoicesAgingIndexRoute
+  AuthenticatedInvoicesNewIndexRoute: typeof AuthenticatedInvoicesNewIndexRoute
+  AuthenticatedQuotationsIdIndexRoute: typeof AuthenticatedQuotationsIdIndexRoute
+  AuthenticatedQuotationsNewIndexRoute: typeof AuthenticatedQuotationsNewIndexRoute
+  AuthenticatedRecurringInvoicesIdIndexRoute: typeof AuthenticatedRecurringInvoicesIdIndexRoute
+  AuthenticatedRecurringInvoicesNewIndexRoute: typeof AuthenticatedRecurringInvoicesNewIndexRoute
+  AuthenticatedTemplatesIdIndexRoute: typeof AuthenticatedTemplatesIdIndexRoute
+  AuthenticatedCreditNotesIdEditIndexRoute: typeof AuthenticatedCreditNotesIdEditIndexRoute
+  AuthenticatedInvoicesIdEditIndexRoute: typeof AuthenticatedInvoicesIdEditIndexRoute
+  AuthenticatedInvoicesIdPaymentIndexRoute: typeof AuthenticatedInvoicesIdPaymentIndexRoute
+  AuthenticatedInvoicesIdPreviewIndexRoute: typeof AuthenticatedInvoicesIdPreviewIndexRoute
+  AuthenticatedQuotationsIdConvertIndexRoute: typeof AuthenticatedQuotationsIdConvertIndexRoute
+  AuthenticatedQuotationsIdEditIndexRoute: typeof AuthenticatedQuotationsIdEditIndexRoute
+  AuthenticatedQuotationsIdPreviewIndexRoute: typeof AuthenticatedQuotationsIdPreviewIndexRoute
+  AuthenticatedRecurringInvoicesIdEditIndexRoute: typeof AuthenticatedRecurringInvoicesIdEditIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRouteRoute: AuthenticatedSettingsRouteRouteWithChildren,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedErrorsErrorRoute: AuthenticatedErrorsErrorRoute,
-  AuthenticatedAppsIndexRoute: AuthenticatedAppsIndexRoute,
-  AuthenticatedChatsIndexRoute: AuthenticatedChatsIndexRoute,
+  AuthenticatedAuditLogsIndexRoute: AuthenticatedAuditLogsIndexRoute,
+  AuthenticatedClientsIndexRoute: AuthenticatedClientsIndexRoute,
+  AuthenticatedCreditNotesIndexRoute: AuthenticatedCreditNotesIndexRoute,
   AuthenticatedHelpCenterIndexRoute: AuthenticatedHelpCenterIndexRoute,
-  AuthenticatedTasksIndexRoute: AuthenticatedTasksIndexRoute,
-  AuthenticatedUsersIndexRoute: AuthenticatedUsersIndexRoute,
+  AuthenticatedInvoicesIndexRoute: AuthenticatedInvoicesIndexRoute,
+  AuthenticatedQuotationsIndexRoute: AuthenticatedQuotationsIndexRoute,
+  AuthenticatedRecurringInvoicesIndexRoute:
+    AuthenticatedRecurringInvoicesIndexRoute,
+  AuthenticatedTemplatesIndexRoute: AuthenticatedTemplatesIndexRoute,
+  AuthenticatedCreditNotesIdIndexRoute: AuthenticatedCreditNotesIdIndexRoute,
+  AuthenticatedCreditNotesNewIndexRoute: AuthenticatedCreditNotesNewIndexRoute,
+  AuthenticatedInvoicesIdIndexRoute: AuthenticatedInvoicesIdIndexRoute,
+  AuthenticatedInvoicesAgingIndexRoute: AuthenticatedInvoicesAgingIndexRoute,
+  AuthenticatedInvoicesNewIndexRoute: AuthenticatedInvoicesNewIndexRoute,
+  AuthenticatedQuotationsIdIndexRoute: AuthenticatedQuotationsIdIndexRoute,
+  AuthenticatedQuotationsNewIndexRoute: AuthenticatedQuotationsNewIndexRoute,
+  AuthenticatedRecurringInvoicesIdIndexRoute:
+    AuthenticatedRecurringInvoicesIdIndexRoute,
+  AuthenticatedRecurringInvoicesNewIndexRoute:
+    AuthenticatedRecurringInvoicesNewIndexRoute,
+  AuthenticatedTemplatesIdIndexRoute: AuthenticatedTemplatesIdIndexRoute,
+  AuthenticatedCreditNotesIdEditIndexRoute:
+    AuthenticatedCreditNotesIdEditIndexRoute,
+  AuthenticatedInvoicesIdEditIndexRoute: AuthenticatedInvoicesIdEditIndexRoute,
+  AuthenticatedInvoicesIdPaymentIndexRoute:
+    AuthenticatedInvoicesIdPaymentIndexRoute,
+  AuthenticatedInvoicesIdPreviewIndexRoute:
+    AuthenticatedInvoicesIdPreviewIndexRoute,
+  AuthenticatedQuotationsIdConvertIndexRoute:
+    AuthenticatedQuotationsIdConvertIndexRoute,
+  AuthenticatedQuotationsIdEditIndexRoute:
+    AuthenticatedQuotationsIdEditIndexRoute,
+  AuthenticatedQuotationsIdPreviewIndexRoute:
+    AuthenticatedQuotationsIdPreviewIndexRoute,
+  AuthenticatedRecurringInvoicesIdEditIndexRoute:
+    AuthenticatedRecurringInvoicesIdEditIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
-interface ClerkauthRouteRouteChildren {
-  ClerkauthSignInRoute: typeof ClerkauthSignInRoute
-  ClerkauthSignUpRoute: typeof ClerkauthSignUpRoute
-}
-
-const ClerkauthRouteRouteChildren: ClerkauthRouteRouteChildren = {
-  ClerkauthSignInRoute: ClerkauthSignInRoute,
-  ClerkauthSignUpRoute: ClerkauthSignUpRoute,
-}
-
-const ClerkauthRouteRouteWithChildren = ClerkauthRouteRoute._addFileChildren(
-  ClerkauthRouteRouteChildren,
-)
-
-interface ClerkAuthenticatedRouteRouteChildren {
-  ClerkAuthenticatedUserManagementRoute: typeof ClerkAuthenticatedUserManagementRoute
-}
-
-const ClerkAuthenticatedRouteRouteChildren: ClerkAuthenticatedRouteRouteChildren =
-  {
-    ClerkAuthenticatedUserManagementRoute:
-      ClerkAuthenticatedUserManagementRoute,
-  }
-
-const ClerkAuthenticatedRouteRouteWithChildren =
-  ClerkAuthenticatedRouteRoute._addFileChildren(
-    ClerkAuthenticatedRouteRouteChildren,
-  )
-
-interface ClerkRouteRouteChildren {
-  ClerkauthRouteRoute: typeof ClerkauthRouteRouteWithChildren
-  ClerkAuthenticatedRouteRoute: typeof ClerkAuthenticatedRouteRouteWithChildren
-}
-
-const ClerkRouteRouteChildren: ClerkRouteRouteChildren = {
-  ClerkauthRouteRoute: ClerkauthRouteRouteWithChildren,
-  ClerkAuthenticatedRouteRoute: ClerkAuthenticatedRouteRouteWithChildren,
-}
-
-const ClerkRouteRouteWithChildren = ClerkRouteRoute._addFileChildren(
-  ClerkRouteRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  ClerkRouteRoute: ClerkRouteRouteWithChildren,
   authForgotPasswordRoute: authForgotPasswordRoute,
   authOtpRoute: authOtpRoute,
   authSignInRoute: authSignInRoute,
@@ -713,6 +1079,8 @@ const rootRouteChildren: RootRouteChildren = {
   errors404Route: errors404Route,
   errors500Route: errors500Route,
   errors503Route: errors503Route,
+  PublicInvoicesTokenRoute: PublicInvoicesTokenRoute,
+  PublicQuotationsTokenRoute: PublicQuotationsTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

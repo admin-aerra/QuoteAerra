@@ -1,0 +1,144 @@
+// ========================================
+// QMaker Shared Validation Schemas (Zod)
+// ========================================
+import { z } from 'zod'
+
+// --- Client ---
+export const clientSchema = z.object({
+  name: z.string().min(2, 'Name must be at least 2 characters'),
+  company: z.string().min(1, 'Company is required'),
+  email: z.string().email('Invalid email address').optional().or(z.literal('')),
+  phone: z
+    .string()
+    .min(5, 'Phone must be at least 5 characters')
+    .optional()
+    .or(z.literal('')),
+  address: z.string().optional(),
+  tax_number: z.string().optional(),
+  notes: z.string().optional(),
+  status: z.enum(['active', 'inactive']).default('active'),
+})
+
+export type ClientFormValues = z.infer<typeof clientSchema>
+
+// --- Quotation Item ---
+export const quotationItemSchema = z.object({
+  id: z.string(),
+  description: z.string().min(1, 'Description is required'),
+  quantity: z.coerce.number().min(0, 'Quantity must be positive'),
+  unit_price: z.coerce.number().min(0, 'Unit price must be positive'),
+  tax_rate: z.coerce.number().min(0).max(100).default(0),
+  amount: z.coerce.number().default(0),
+})
+
+export type QuotationItemFormValues = z.infer<typeof quotationItemSchema>
+
+// --- Quotation Form ---
+export const quotationFormSchema = z.object({
+  client_id: z.string().min(1, 'Client is required'),
+  client_name: z.string().min(1, 'Client name is required'),
+  client_email: z.string().email('Invalid email').optional().or(z.literal('')),
+  client_address: z.string().optional(),
+  issue_date: z.string().min(1, 'Issue date is required'),
+  valid_until: z.string().min(1, 'Valid until date is required'),
+  discount_type: z.enum(['percentage', 'fixed']).nullable().default(null),
+  discount_value: z.coerce.number().min(0).default(0),
+  tax_rate: z.coerce.number().min(0).max(100).default(0),
+  notes: z.string().optional(),
+  terms_and_conditions: z.string().optional(),
+  line_items: z
+    .array(quotationItemSchema)
+    .min(1, 'At least one line item is required'),
+  status: z
+    .enum([
+      'draft',
+      'sent',
+      'viewed',
+      'accepted',
+      'rejected',
+      'expired',
+      'converted',
+    ])
+    .default('draft'),
+  currency: z.string().min(3).default('USD'),
+})
+
+export type QuotationFormValues = z.infer<typeof quotationFormSchema>
+
+// --- Invoice Form ---
+export const invoiceFormSchema = z.object({
+  client_id: z.string().min(1, 'Client is required'),
+  client_name: z.string().min(1, 'Client name is required'),
+  client_email: z.string().email('Invalid email').optional().or(z.literal('')),
+  client_address: z.string().optional(),
+  issue_date: z.string().min(1, 'Issue date is required'),
+  due_date: z.string().min(1, 'Due date is required'),
+  discount_type: z.enum(['percentage', 'fixed']).nullable().default(null),
+  discount_value: z.coerce.number().min(0).default(0),
+  tax_rate: z.coerce.number().min(0).max(100).default(0),
+  notes: z.string().optional(),
+  terms_and_conditions: z.string().optional(),
+  line_items: z
+    .array(quotationItemSchema)
+    .min(1, 'At least one line item is required'),
+  status: z
+    .enum([
+      'draft',
+      'sent',
+      'paid',
+      'partial',
+      'overdue',
+      'cancelled',
+      'refunded',
+    ])
+    .default('draft'),
+  currency: z.string().min(3).default('USD'),
+})
+
+export type InvoiceFormValues = z.infer<typeof invoiceFormSchema>
+
+// --- Invoice Item ---
+export const invoiceItemSchema = z.object({
+  id: z.string(),
+  description: z.string().min(1, 'Description is required'),
+  quantity: z.coerce.number().min(0, 'Quantity must be positive'),
+  unit_price: z.coerce.number().min(0, 'Unit price must be positive'),
+  tax_rate: z.coerce.number().min(0).max(100).default(0),
+  amount: z.coerce.number().default(0),
+})
+
+export type InvoiceItemFormValues = z.infer<typeof invoiceItemSchema>
+
+// --- Payment ---
+export const paymentSchema = z.object({
+  amount: z.coerce.number().min(0.01, 'Amount must be greater than 0'),
+  payment_date: z.string().min(1, 'Payment date is required'),
+  method: z.enum([
+    'bank_transfer',
+    'credit_card',
+    'paypal',
+    'stripe',
+    'cash',
+    'check',
+  ]),
+  notes: z.string().optional(),
+})
+
+export type PaymentFormValues = z.infer<typeof paymentSchema>
+
+// --- Settings ---
+export const settingsSchema = z.object({
+  quotation_prefix: z.string().min(1, 'Prefix is required').default('QT'),
+  invoice_prefix: z.string().min(1, 'Prefix is required').default('INV'),
+  quotation_start_number: z.coerce.number().min(1).default(1),
+  invoice_start_number: z.coerce.number().min(1).default(1),
+  default_validity_days: z.coerce.number().min(1).default(30),
+  default_due_days: z.coerce.number().min(1).default(30),
+  default_currency: z.string().min(3).default('USD'),
+  default_tax_rate: z.coerce.number().min(0).max(100).default(0),
+  default_quotation_terms: z.string().optional(),
+  default_invoice_terms: z.string().optional(),
+  company_name: z.string().optional(),
+})
+
+export type SettingsFormValues = z.infer<typeof settingsSchema>

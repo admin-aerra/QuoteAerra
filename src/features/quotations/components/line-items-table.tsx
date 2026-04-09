@@ -1,0 +1,154 @@
+import { useFieldArray, useFormContext } from 'react-hook-form'
+import { Plus, Trash2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { calculateLineItemAmount } from '../lib/calculations'
+
+export function LineItemsTable() {
+  const { control, watch, setValue } = useFormContext()
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'line_items',
+  })
+
+  const lineItems = watch('line_items')
+
+  const handleFieldChange = (index: number) => {
+    const item = lineItems[index]
+    if (item) {
+      const amount = calculateLineItemAmount(
+        Number(item.quantity) || 0,
+        Number(item.unit_price) || 0
+      )
+      setValue(`line_items.${index}.amount`, amount, { shouldDirty: true })
+    }
+  }
+
+  const subtotal = lineItems.reduce(
+    (sum: number, item: { amount: number }) => sum + (Number(item.amount) || 0),
+    0
+  )
+
+  return (
+    <div className='space-y-4'>
+      <div className='flex items-center justify-between'>
+        <h3 className='text-lg font-semibold'>Line Items</h3>
+        <Button
+          type='button'
+          variant='outline'
+          size='sm'
+          onClick={() =>
+            append({
+              id: crypto.randomUUID(),
+              description: '',
+              quantity: 1,
+              unit_price: 0,
+              tax_rate: 0,
+              amount: 0,
+            })
+          }
+        >
+          <Plus className='me-1 h-4 w-4' />
+          Add Item
+        </Button>
+      </div>
+
+      <div className='rounded-md border'>
+        {/* Header */}
+        <div className='grid grid-cols-12 gap-4 border-b bg-muted/50 px-4 py-3 text-sm font-medium text-muted-foreground'>
+          <div className='col-span-5'>Description</div>
+          <div className='col-span-2 text-center'>Quantity</div>
+          <div className='col-span-2 text-center'>Unit Price</div>
+          <div className='col-span-1 text-center'>Tax %</div>
+          <div className='col-span-1 text-right'>Amount</div>
+          <div className='col-span-1 w-12' />
+        </div>
+
+        {/* Rows */}
+        {fields.map((field, index) => (
+          <div
+            key={field.id}
+            className='grid grid-cols-12 items-center gap-4 border-b px-4 py-2 last:border-b-0'
+          >
+            <div className='col-span-5'>
+              <Input
+                {...control.register(`line_items.${index}.description`)}
+                placeholder='Item description'
+                className='border-0 bg-transparent px-0 shadow-none focus-visible:ring-0'
+              />
+            </div>
+            <div className='col-span-2'>
+              <Input
+                type='number'
+                min={0}
+                {...control.register(`line_items.${index}.quantity`, {
+                  valueAsNumber: true,
+                })}
+                onChange={(e) => {
+                  control
+                    .register(`line_items.${index}.quantity`, {
+                      valueAsNumber: true,
+                    })
+                    .onChange(e)
+                  handleFieldChange(index)
+                }}
+                className='border-0 bg-transparent text-center shadow-none focus-visible:ring-0'
+              />
+            </div>
+            <div className='col-span-2'>
+              <Input
+                type='number'
+                min={0}
+                step='0.01'
+                {...control.register(`line_items.${index}.unit_price`, {
+                  valueAsNumber: true,
+                })}
+                onChange={(e) => {
+                  control
+                    .register(`line_items.${index}.unit_price`, {
+                      valueAsNumber: true,
+                    })
+                    .onChange(e)
+                  handleFieldChange(index)
+                }}
+                className='border-0 bg-transparent text-center shadow-none focus-visible:ring-0'
+              />
+            </div>
+            <div className='col-span-1'>
+              <Input
+                type='number'
+                min={0}
+                max={100}
+                {...control.register(`line_items.${index}.tax_rate`, {
+                  valueAsNumber: true,
+                })}
+                className='border-0 bg-transparent text-center shadow-none focus-visible:ring-0'
+              />
+            </div>
+            <div className='col-span-1 text-right font-mono text-sm tabular-nums'>
+              {(Number(lineItems[index]?.amount) || 0).toFixed(2)}
+            </div>
+            <div className='col-span-1 flex justify-end'>
+              <Button
+                type='button'
+                variant='ghost'
+                size='icon'
+                className='h-8 w-8'
+                onClick={() => remove(index)}
+                disabled={fields.length === 1}
+              >
+                <Trash2 className='h-4 w-4' />
+              </Button>
+            </div>
+          </div>
+        ))}
+
+        {/* Subtotal footer */}
+        <div className='flex justify-end px-4 py-3 text-sm'>
+          <span className='me-4 text-muted-foreground'>Subtotal:</span>
+          <span className='font-semibold'>{subtotal.toFixed(2)}</span>
+        </div>
+      </div>
+    </div>
+  )
+}

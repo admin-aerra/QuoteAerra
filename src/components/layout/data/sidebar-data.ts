@@ -1,51 +1,30 @@
 import {
-  Construction,
   LayoutDashboard,
-  Monitor,
-  Bug,
-  ListTodo,
-  FileX,
-  HelpCircle,
-  Lock,
-  Bell,
-  Package,
-  Palette,
-  ServerOff,
-  Settings,
-  Wrench,
-  UserCog,
-  UserX,
   Users,
-  MessagesSquare,
-  ShieldCheck,
-  AudioWaveform,
+  FileText,
+  Receipt,
+  Repeat,
+  ScrollText,
+  Settings,
+  HelpCircle,
+  FileBadge,
+  Archive,
   Command,
-  GalleryVerticalEnd,
+  Palette,
 } from 'lucide-react'
-import { ClerkLogo } from '@/assets/clerk-logo'
 import { type SidebarData } from '../types'
 
 export const sidebarData: SidebarData = {
   user: {
-    name: 'satnaing',
-    email: 'satnaingdev@gmail.com',
+    name: 'Admin',
+    email: 'admin@qmaker.app',
     avatar: '/avatars/shadcn.jpg',
   },
   teams: [
     {
-      name: 'Shadcn Admin',
+      name: 'QMaker',
       logo: Command,
-      plan: 'Vite + ShadcnUI',
-    },
-    {
-      name: 'Acme Inc',
-      logo: GalleryVerticalEnd,
-      plan: 'Enterprise',
-    },
-    {
-      name: 'Acme Corp.',
-      logo: AudioWaveform,
-      plan: 'Startup',
+      plan: 'Quotation & Invoice',
     },
   ],
   navGroups: [
@@ -58,43 +37,34 @@ export const sidebarData: SidebarData = {
           icon: LayoutDashboard,
         },
         {
-          title: 'Tasks',
-          url: '/tasks',
-          icon: ListTodo,
-        },
-        {
-          title: 'Apps',
-          url: '/apps',
-          icon: Package,
-        },
-        {
-          title: 'Chats',
-          url: '/chats',
-          badge: '3',
-          icon: MessagesSquare,
-        },
-        {
-          title: 'Users',
-          url: '/users',
+          title: 'Clients',
+          url: '/clients',
           icon: Users,
         },
         {
-          title: 'Secured by Clerk',
-          icon: ClerkLogo,
-          items: [
-            {
-              title: 'Sign In',
-              url: '/clerk/sign-in',
-            },
-            {
-              title: 'Sign Up',
-              url: '/clerk/sign-up',
-            },
-            {
-              title: 'User Management',
-              url: '/clerk/user-management',
-            },
-          ],
+          title: 'Quotations',
+          url: '/quotations',
+          icon: FileText,
+        },
+        {
+          title: 'Invoices',
+          url: '/invoices',
+          icon: Receipt,
+        },
+        {
+          title: 'Recurring Invoices',
+          url: '/recurring-invoices',
+          icon: Repeat,
+        },
+        {
+          title: 'Credit Notes',
+          url: '/credit-notes',
+          icon: ScrollText,
+        },
+        {
+          title: 'Templates',
+          url: '/templates',
+          icon: Palette,
         },
       ],
     },
@@ -103,7 +73,7 @@ export const sidebarData: SidebarData = {
       items: [
         {
           title: 'Auth',
-          icon: ShieldCheck,
+          icon: FileBadge,
           items: [
             {
               title: 'Sign In',
@@ -128,35 +98,9 @@ export const sidebarData: SidebarData = {
           ],
         },
         {
-          title: 'Errors',
-          icon: Bug,
-          items: [
-            {
-              title: 'Unauthorized',
-              url: '/errors/unauthorized',
-              icon: Lock,
-            },
-            {
-              title: 'Forbidden',
-              url: '/errors/forbidden',
-              icon: UserX,
-            },
-            {
-              title: 'Not Found',
-              url: '/errors/not-found',
-              icon: FileX,
-            },
-            {
-              title: 'Internal Server Error',
-              url: '/errors/internal-server-error',
-              icon: ServerOff,
-            },
-            {
-              title: 'Maintenance Error',
-              url: '/errors/maintenance-error',
-              icon: Construction,
-            },
-          ],
+          title: 'Help Center',
+          url: '/help-center',
+          icon: HelpCircle,
         },
       ],
     },
@@ -170,34 +114,25 @@ export const sidebarData: SidebarData = {
             {
               title: 'Profile',
               url: '/settings',
-              icon: UserCog,
             },
             {
               title: 'Account',
               url: '/settings/account',
-              icon: Wrench,
             },
             {
               title: 'Appearance',
               url: '/settings/appearance',
-              icon: Palette,
             },
             {
               title: 'Notifications',
               url: '/settings/notifications',
-              icon: Bell,
-            },
-            {
-              title: 'Display',
-              url: '/settings/display',
-              icon: Monitor,
             },
           ],
         },
         {
-          title: 'Help Center',
-          url: '/help-center',
-          icon: HelpCircle,
+          title: 'Audit Logs',
+          url: '/audit-logs',
+          icon: Archive,
         },
       ],
     },

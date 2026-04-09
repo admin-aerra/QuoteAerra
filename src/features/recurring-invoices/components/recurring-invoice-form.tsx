@@ -1,0 +1,517 @@
+/* eslint-disable react-hooks/incompatible-library */
+import { useMemo } from 'react'
+import { z } from 'zod'
+import { format, addMonths, addWeeks, addQuarters, addYears } from 'date-fns'
+import { useForm, FormProvider, type DefaultValues } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useNavigate } from '@tanstack/react-router'
+import { Loader2, ArrowLeft } from 'lucide-react'
+import { toast } from 'sonner'
+import { generateDocumentNumber } from '@/lib/document-number'
+import { formatCurrency } from '@/lib/formatters'
+import type { RecurringInvoice, Client as ClientType } from '@/lib/types'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Separator } from '@/components/ui/separator'
+import { Textarea } from '@/components/ui/textarea'
+import { ClientSelector } from '@/features/quotations/components/client-selector'
+import { LineItemsTable } from '@/features/quotations/components/line-items-table'
+import { TaxSelector } from '@/features/quotations/components/tax-selector'
+import { calculateQuotation } from '@/features/quotations/lib/calculations'
+
+const mockClients: ClientType[] = [
+  {
+    id: '1',
+    name: 'John Doe',
+    company: 'Acme Corp',
+    email: 'john@acme.com',
+    phone: '+1 234 567 890',
+    address: '123 Main St',
+    tax_number: '1234567890',
+    notes: '',
+    status: 'active',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: '2',
+    name: 'Jane Smith',
+    company: 'Global Inc',
+    email: 'jane@global.com',
+    phone: '+1 987 654 321',
+    address: '456 Oak Ave',
+    tax_number: '0987654321',
+    notes: '',
+    status: 'active',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+]
+
+const FREQUENCIES = [
+  { value: 'weekly', label: 'Weekly' },
+  { value: 'monthly', label: 'Monthly' },
+  { value: 'quarterly', label: 'Quarterly' },
+  { value: 'yearly', label: 'Yearly' },
+] as const
+
+export interface RecurringInvoiceFormValues {
+  client_id: string
+  client_name: string
+  client_email: string
+  client_address: string
+  start_date: string
+  end_date: string
+  frequency: 'weekly' | 'monthly' | 'quarterly' | 'yearly'
+  tax_rate: number
+  notes: string
+  line_items: Array<{
+    id: string
+    description: string
+    quantity: number
+    unit_price: number
+    tax_rate: number
+    amount: number
+  }>
+  status: 'active' | 'paused' | 'completed'
+  currency: string
+}
+
+interface RecurringInvoiceFormProps {
+  initialData?: RecurringInvoice
+  mode: 'create' | 'edit'
+  onSubmit: (data: RecurringInvoiceFormValues) => void
+  isSubmitting: boolean
+}
+
+function getNextDueDate(startDate: string, frequency: string): string {
+  const date = new Date(startDate)
+  switch (frequency) {
+    case 'weekly':
+      return format(addWeeks(date, 1), 'yyyy-MM-dd')
+    case 'monthly':
+      return format(addMonths(date, 1), 'yyyy-MM-dd')
+    case 'quarterly':
+      return format(addQuarters(date, 1), 'yyyy-MM-dd')
+    case 'yearly':
+      return format(addYears(date, 1), 'yyyy-MM-dd')
+    default:
+      return format(addMonths(date, 1), 'yyyy-MM-dd')
+  }
+}
+
+export function RecurringInvoiceForm({
+  initialData,
+  mode,
+  onSubmit,
+  isSubmitting,
+}: RecurringInvoiceFormProps) {
+  const navigate = useNavigate()
+  const isEdit = mode === 'edit'
+
+  const defaultValues = useMemo<
+    DefaultValues<RecurringInvoiceFormValues>
+  >(() => {
+    if (initialData) {
+      return {
+        client_id: initialData.client_id,
+        client_name: initialData.client_name,
+        client_email: '',
+        client_address: '',
+        start_date: initialData.start_date
+          ? format(new Date(initialData.start_date), 'yyyy-MM-dd')
+          : format(new Date(), 'yyyy-MM-dd'),
+        end_date: initialData.end_date
+          ? format(new Date(initialData.end_date), 'yyyy-MM-dd')
+          : '',
+        frequency: initialData.frequency,
+        tax_rate: initialData.tax_rate,
+        notes: initialData.notes ?? '',
+        line_items: initialData.line_items,
+        status: initialData.status,
+        currency: initialData.currency,
+      }
+    }
+    return {
+      client_id: '',
+      client_name: '',
+      client_email: '',
+      client_address: '',
+      start_date: format(new Date(), 'yyyy-MM-dd'),
+      end_date: '',
+      frequency: 'monthly',
+      tax_rate: 0,
+      notes: '',
+      line_items: [
+        {
+          id: crypto.randomUUID(),
+          description: '',
+          quantity: 1,
+          unit_price: 0,
+          tax_rate: 0,
+          amount: 0,
+        },
+      ],
+      status: 'active',
+      currency: 'USD',
+    }
+  }, [initialData])
+
+  const form = useForm<RecurringInvoiceFormValues>({
+    resolver: zodResolver(z.any()) as never,
+    defaultValues,
+    mode: 'onChange',
+  })
+
+  const lineItems = form.watch('line_items')
+  const taxRate = form.watch('tax_rate')
+  const startDate = form.watch('start_date')
+  const frequency = form.watch('frequency')
+
+  const calculations = useMemo(() => {
+    return calculateQuotation({
+      lineItems: lineItems.map((item) => ({
+        quantity: item.quantity,
+        unitPrice: item.unit_price,
+        taxRate: item.tax_rate,
+      })),
+      discountType: null,
+      discountValue: 0,
+      taxRate,
+    })
+  }, [lineItems, taxRate])
+
+  const nextDueDate = useMemo(() => {
+    if (!startDate) return '—'
+    return getNextDueDate(startDate, frequency)
+  }, [startDate, frequency])
+
+  const handleSelectClient = (client: ClientType) => {
+    form.setValue('client_id', client.id)
+    form.setValue('client_name', client.name)
+    form.setValue('client_email', client.email ?? '')
+    form.setValue('client_address', client.address ?? '')
+  }
+
+  function handleSubmit(data: RecurringInvoiceFormValues) {
+    const recurringInvoice: RecurringInvoice = {
+      id: initialData?.id || crypto.randomUUID(),
+      number:
+        initialData?.number ||
+        generateDocumentNumber('REC', 1, new Date().getFullYear()),
+      client_id: data.client_id,
+      client_name: data.client_name,
+      subtotal: calculations.subtotal,
+      tax_rate: data.tax_rate,
+      tax_amount: calculations.taxAmount,
+      total: calculations.total,
+      currency: data.currency,
+      frequency: data.frequency,
+      start_date: data.start_date,
+      end_date: data.end_date || undefined,
+      next_due_date: nextDueDate,
+      status: data.status,
+      line_items: data.line_items,
+      notes: data.notes,
+      created_at: initialData?.created_at ?? new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    }
+
+    onSubmit(data)
+    toast.success(
+      isEdit
+        ? `Recurring invoice "${recurringInvoice.number}" updated`
+        : `Recurring invoice "${recurringInvoice.number}" created`
+    )
+    navigate({ to: '/recurring-invoices', replace: true })
+  }
+
+  return (
+    <FormProvider {...form}>
+      <form onSubmit={form.handleSubmit(handleSubmit)}>
+        {/* Page Header */}
+        <div className='flex items-center gap-4'>
+          <Button
+            type='button'
+            variant='ghost'
+            size='icon'
+            onClick={() => navigate({ to: '/recurring-invoices' })}
+          >
+            <ArrowLeft className='h-4 w-4' />
+          </Button>
+          <div>
+            <h2 className='text-2xl font-bold tracking-tight'>
+              {isEdit ? 'Edit Recurring Invoice' : 'New Recurring Invoice'}
+            </h2>
+            <p className='text-muted-foreground'>
+              {isEdit
+                ? `Editing ${initialData?.number}`
+                : 'Set up an automated recurring invoice schedule.'}
+            </p>
+          </div>
+          <div className='ms-auto flex items-center gap-2'>
+            <Button
+              type='button'
+              variant='outline'
+              onClick={() => navigate({ to: '/recurring-invoices' })}
+            >
+              Cancel
+            </Button>
+            <Button type='submit' disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className='me-1 animate-spin' />}
+              {isEdit ? 'Update' : 'Create'}
+            </Button>
+          </div>
+        </div>
+
+        <Separator className='my-6' />
+
+        {/* Two-column layout */}
+        <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
+          {/* Main Column */}
+          <div className='space-y-6 lg:col-span-2'>
+            {/* Client & Schedule */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Client & Schedule</CardTitle>
+                <CardDescription>
+                  Select the client and configure the recurring schedule.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className='space-y-4'>
+                <ClientSelector
+                  clients={mockClients}
+                  selectedId={form.watch('client_id')}
+                  onSelect={handleSelectClient}
+                />
+                <div className='grid grid-cols-3 gap-4'>
+                  <FormField
+                    control={form.control}
+                    name='start_date'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Start Date *</FormLabel>
+                        <FormControl>
+                          <Input type='date' {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name='end_date'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>End Date</FormLabel>
+                        <FormControl>
+                          <Input
+                            type='date'
+                            {...field}
+                            value={field.value ?? ''}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name='frequency'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Frequency *</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder='Select' />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {FREQUENCIES.map((f) => (
+                              <SelectItem key={f.value} value={f.value}>
+                                {f.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <FormField
+                  control={form.control}
+                  name='currency'
+                  render={({ field }) => (
+                    <FormItem className='max-w-xs'>
+                      <FormLabel>Currency</FormLabel>
+                      <FormControl>
+                        <Input placeholder='USD' {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </CardContent>
+            </Card>
+
+            {/* Line Items */}
+            <Card>
+              <CardContent className='pt-6'>
+                <LineItemsTable />
+              </CardContent>
+            </Card>
+
+            {/* Tax */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Tax</CardTitle>
+                <CardDescription>
+                  Configure the default tax rate.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <TaxSelector
+                  value={form.watch('tax_rate')}
+                  onChange={(val) => form.setValue('tax_rate', val)}
+                />
+              </CardContent>
+            </Card>
+
+            {/* Notes */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Notes</CardTitle>
+                <CardDescription>
+                  Internal notes about this recurring schedule.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <FormField
+                  control={form.control}
+                  name='notes'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <Textarea
+                          placeholder='Notes about this recurring invoice...'
+                          className='resize-none'
+                          rows={3}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Summary Sidebar */}
+          <div className='space-y-6'>
+            <Card className='sticky top-4'>
+              <CardHeader>
+                <CardTitle>Summary</CardTitle>
+                <CardDescription>Live calculation preview.</CardDescription>
+              </CardHeader>
+              <CardContent className='space-y-3'>
+                <div className='flex justify-between text-sm'>
+                  <span className='text-muted-foreground'>Subtotal</span>
+                  <span className='tabular-nums'>
+                    {formatCurrency(calculations.subtotal)}
+                  </span>
+                </div>
+                <div className='flex justify-between text-sm'>
+                  <span>Tax ({taxRate}%)</span>
+                  <span className='tabular-nums'>
+                    {formatCurrency(calculations.taxAmount)}
+                  </span>
+                </div>
+                <Separator />
+                <div className='flex justify-between text-lg font-semibold'>
+                  <span>Per Invoice</span>
+                  <span className='tabular-nums'>
+                    {formatCurrency(calculations.total)}
+                  </span>
+                </div>
+
+                <Separator />
+                <div className='text-sm text-muted-foreground'>
+                  {lineItems.length} line item
+                  {lineItems.length !== 1 ? 's' : ''}
+                </div>
+                <div className='text-sm'>
+                  <span className='text-muted-foreground'>Next Due: </span>
+                  <span className='font-medium'>{nextDueDate}</span>
+                </div>
+                <div className='text-sm'>
+                  <span className='text-muted-foreground'>Frequency: </span>
+                  <span className='font-medium capitalize'>{frequency}</span>
+                </div>
+
+                {isEdit && (
+                  <>
+                    <Separator />
+                    <FormField
+                      control={form.control}
+                      name='status'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Status</FormLabel>
+                          <FormControl>
+                            <Select
+                              onValueChange={field.onChange}
+                              defaultValue={field.value}
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value='active'>Active</SelectItem>
+                                <SelectItem value='paused'>Paused</SelectItem>
+                                <SelectItem value='completed'>
+                                  Completed
+                                </SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </form>
+    </FormProvider>
+  )
+}

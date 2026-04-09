@@ -1,5 +1,5 @@
 import { Outlet } from '@tanstack/react-router'
-import { Monitor, Bell, Palette, Wrench, UserCog } from 'lucide-react'
+import { Bell, Palette, Wrench, UserCog, FileText } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
@@ -16,6 +16,11 @@ const sidebarNavItems = [
     icon: <UserCog size={18} />,
   },
   {
+    title: 'General',
+    href: '/settings/general',
+    icon: <FileText size={18} />,
+  },
+  {
     title: 'Account',
     href: '/settings/account',
     icon: <Wrench size={18} />,
@@ -29,11 +34,6 @@ const sidebarNavItems = [
     title: 'Notifications',
     href: '/settings/notifications',
     icon: <Bell size={18} />,
-  },
-  {
-    title: 'Display',
-    href: '/settings/display',
-    icon: <Monitor size={18} />,
   },
 ]
 
@@ -56,7 +56,7 @@ export function Settings() {
             Settings
           </h1>
           <p className='text-muted-foreground'>
-            Manage your account settings and set e-mail preferences.
+            Manage your profile, document settings, and preferences.
           </p>
         </div>
         <Separator className='my-4 lg:my-6' />
