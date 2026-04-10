@@ -103,7 +103,6 @@ All notable changes to QMaker will be documented in this file.
 
 #### 4.7 Production Readiness
 - **Updated** `.env.example` with all required variables
-- **Enhanced** `netlify.toml` with security headers and cache config
 - **Added** error tracking stub (Sentry) in `main.tsx`
 - **Rewrote** `README.md` with QMaker documentation
 - **Created** this `CHANGELOG.md` entry

@@ -38,7 +38,7 @@ A comprehensive web application for creating, managing, and tracking business qu
 | **PDF**             | jsPDF + jspdf-autotable                             |
 | **Backend**         | Supabase (PostgreSQL, Auth, Realtime)               |
 | **Package Manager** | Bun                                                 |
-| **Deployment**      | Netlify                                             |
+| **Deployment**      | Vercel                                              |
 
 ## Getting Started
 
@@ -97,7 +97,7 @@ A comprehensive web application for creating, managing, and tracking business qu
 
 ### Environment Variables for Production
 
-Ensure these are set in your Netlify dashboard:
+Ensure these are set in your Vercel project settings:
 
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_ANON_KEY`
