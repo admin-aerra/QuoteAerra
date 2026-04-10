@@ -8,7 +8,6 @@ import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { RecurringInvoicesPrimaryButtons } from '@/features/recurring-invoices/components/recurring-invoices-primary-buttons'
 import { RecurringInvoicesTable } from '@/features/recurring-invoices/components/recurring-invoices-table'
-import { recurringInvoices } from '@/features/recurring-invoices/data/mock-data'
 
 const searchSchema = z.object({
   page: z.coerce.number().optional(),
@@ -42,7 +41,7 @@ export function RecurringInvoices() {
           </div>
           <RecurringInvoicesPrimaryButtons />
         </div>
-        <RecurringInvoicesTable data={recurringInvoices} />
+        <RecurringInvoicesTable />
       </Main>
     </>
   )

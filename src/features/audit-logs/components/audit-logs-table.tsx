@@ -1,17 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
-  type SortingState,
+  type ColumnDef,
   type VisibilityState,
-  type ColumnFiltersState,
-  type PaginationState,
   flexRender,
   getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
-import type { AuditLog } from '@/lib/types'
+import { Loader2 } from 'lucide-react'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
   TableBody,
@@ -22,6 +18,7 @@ import {
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
 import { createColumns } from '../data/columns'
+import { useAuditLogs, type AuditLogEntry } from '../hooks/use-audit-logs'
 
 const ENTITY_OPTIONS = [
   { label: 'Quotation', value: 'quotation' },
@@ -45,48 +42,72 @@ const ACTION_OPTIONS = [
 ]
 
 interface AuditLogsTableProps {
-  data: AuditLog[]
-  onViewDetails: (log: AuditLog) => void
+  onViewDetails: (log: AuditLogEntry) => void
 }
 
-export function AuditLogsTable({ data, onViewDetails }: AuditLogsTableProps) {
-  const [rowSelection, setRowSelection] = useState({})
+export function AuditLogsTable({ onViewDetails }: AuditLogsTableProps) {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: 'created_at', desc: true },
-  ])
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 15,
+  const [rowSelection, setRowSelection] = useState({})
+  const [globalFilter, setGlobalFilter] = useState('')
+  const [entityFilter, setEntityFilter] = useState<string | null>(null)
+  const [actionFilter, setActionFilter] = useState<string | null>(null)
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 15 })
+
+  const { data, isLoading, isFetching } = useAuditLogs({
+    page: pagination.pageIndex,
+    pageSize: pagination.pageSize,
+    entityType: entityFilter,
+    action: actionFilter,
   })
 
-  const columns = createColumns({
-    onView: onViewDetails,
-  })
+  const logs = data?.data ?? []
+  const totalRows = data?.count ?? 0
 
-  // eslint-disable-next-line react-hooks/incompatible-library
+  const columns: ColumnDef<AuditLogEntry>[] = [
+    ...(createColumns({ onView: onViewDetails }) as ColumnDef<AuditLogEntry>[]),
+  ]
+
   const table = useReactTable({
-    data,
+    data: logs,
     columns,
+    manualPagination: true,
+    manualFiltering: true,
+    pageCount: Math.ceil(totalRows / pagination.pageSize),
     state: {
-      sorting,
       columnVisibility,
       rowSelection,
-      columnFilters,
       pagination,
+      globalFilter,
     },
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
     onPaginationChange: setPagination,
+    onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
   })
+
+  useEffect(() => {
+    const entityVal = table.getColumn('entity_type')?.getFilterValue() as
+      | string
+      | undefined
+    const actionVal = table.getColumn('action')?.getFilterValue() as
+      | string
+      | undefined
+    setEntityFilter(entityVal ?? null)
+    setActionFilter(actionVal ?? null)
+  }, [table.getState().columnFilters, table])
+
+  if (isLoading) {
+    return (
+      <div className='flex flex-1 flex-col gap-4'>
+        <Skeleton className='h-10 w-full' />
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Skeleton key={i} className='h-12 w-full' />
+        ))}
+      </div>
+    )
+  }
 
   return (
     <div className='flex flex-1 flex-col gap-4'>
@@ -102,6 +123,13 @@ export function AuditLogsTable({ data, onViewDetails }: AuditLogsTableProps) {
           { columnId: 'action', title: 'Action', options: ACTION_OPTIONS },
         ]}
       />
+
+      {isFetching && (
+        <div className='flex items-center justify-center gap-2 text-sm text-muted-foreground'>
+          <Loader2 className='h-4 w-4 animate-spin' />
+          Refreshing...
+        </div>
+      )}
 
       <div className='rounded-md border'>
         <Table>

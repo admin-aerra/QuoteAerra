@@ -11,10 +11,15 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 interface RevenueChartProps {
   data: Array<{ month: string; revenue: number }>
+  currency?: string
   isLoading?: boolean
 }
 
-export function RevenueChart({ data, isLoading }: RevenueChartProps) {
+export function RevenueChart({
+  data,
+  currency = 'USD',
+  isLoading,
+}: RevenueChartProps) {
   if (isLoading) {
     return <Skeleton className='h-[350px] w-full' />
   }
@@ -42,11 +47,14 @@ export function RevenueChart({ data, isLoading }: RevenueChartProps) {
           fontSize={12}
           tickLine={false}
           axisLine={false}
-          tickFormatter={(value: number) => `$${(value / 1000).toFixed(0)}k`}
+          tickFormatter={(value: number) => formatCurrency(value, currency)}
         />
         <Tooltip
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          formatter={(value: any) => [formatCurrency(Number(value)), 'Revenue']}
+          formatter={(value: any) => [
+            formatCurrency(Number(value), currency),
+            'Revenue',
+          ]}
           contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb' }}
         />
         <Bar dataKey='revenue' fill='hsl(217 91% 60%)' radius={[4, 4, 0, 0]} />

@@ -1,17 +1,9 @@
 import { type ColumnDef } from '@tanstack/react-table'
-import { MoreHorizontal, Eye } from 'lucide-react'
 import { formatDate } from '@/lib/formatters'
-import type { AuditLog } from '@/lib/types'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { DataTableColumnHeader } from '@/components/data-table'
+import type { AuditLogEntry } from '../hooks/use-audit-logs'
 
 const ENTITY_COLORS: Record<string, string> = {
   quotation: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
@@ -23,34 +15,14 @@ const ENTITY_COLORS: Record<string, string> = {
   credit_note: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
 }
 
-interface AuditLogActionsProps {
-  log: AuditLog
-  onView: () => void
-}
-
-function AuditLogActions({ log: _log, onView }: AuditLogActionsProps) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant='ghost' className='h-8 w-8 p-0'>
-          <MoreHorizontal className='h-4 w-4' />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align='end'>
-        <DropdownMenuItem onClick={onView}>
-          <Eye className='me-2 h-4 w-4' /> View Details
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
-
 interface ColumnActions {
-  onView: (log: AuditLog) => void
+  onView: (log: AuditLogEntry) => void
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
-export function createColumns(actions: ColumnActions): ColumnDef<AuditLog>[] {
+export function createColumns(
+  _actions: ColumnActions
+): ColumnDef<AuditLogEntry>[] {
   return [
     {
       accessorKey: 'created_at',
@@ -120,22 +92,15 @@ export function createColumns(actions: ColumnActions): ColumnDef<AuditLog>[] {
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title='Details' />
       ),
-      cell: ({ row }) => (
-        <span className='max-w-[300px] truncate text-sm'>
-          {row.getValue('details') ?? '—'}
-        </span>
-      ),
+      cell: ({ row }) => {
+        const details = row.getValue('details') as string | null
+        return (
+          <span className='max-w-[300px] truncate text-sm'>
+            {details ?? '—'}
+          </span>
+        )
+      },
       enableSorting: false,
-    },
-    {
-      id: 'actions',
-      cell: ({ row }) => (
-        <AuditLogActions
-          log={row.original}
-          onView={() => actions.onView(row.original)}
-        />
-      ),
-      enableHiding: false,
     },
   ]
 }

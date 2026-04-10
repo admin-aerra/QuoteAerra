@@ -20,11 +20,13 @@ interface DeadlineItem {
 
 interface UpcomingDeadlinesProps {
   deadlines: DeadlineItem[]
+  currency?: string
   isLoading?: boolean
 }
 
 export function UpcomingDeadlines({
   deadlines,
+  currency = 'USD',
   isLoading,
 }: UpcomingDeadlinesProps) {
   if (isLoading) {
@@ -104,7 +106,7 @@ export function UpcomingDeadlines({
                 </div>
                 <div className='text-right'>
                   <p className='text-sm font-medium'>
-                    {formatCurrency(item.amount)}
+                    {formatCurrency(item.amount, currency)}
                   </p>
                   <p
                     className={`text-xs ${daysLeft <= 0 ? 'font-medium text-red-600' : daysLeft <= 7 ? 'text-orange-600' : 'text-muted-foreground'}`}

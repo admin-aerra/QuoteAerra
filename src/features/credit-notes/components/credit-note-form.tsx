@@ -1,14 +1,14 @@
 /* eslint-disable react-hooks/incompatible-library */
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { z } from 'zod'
 import { useForm, FormProvider, type DefaultValues } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
-import { Loader2, ArrowLeft } from 'lucide-react'
+import { Loader2, ArrowLeft, Check, ChevronsUpDown } from 'lucide-react'
 import { toast } from 'sonner'
-import { generateDocumentNumber } from '@/lib/document-number'
 import { formatCurrency } from '@/lib/formatters'
 import type { CreditNote } from '@/lib/types'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -18,6 +18,14 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command'
+import {
   FormControl,
   FormField,
   FormItem,
@@ -26,6 +34,11 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -33,14 +46,14 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
-
-// Mock invoices for the selector
-const mockInvoices = [
-  { id: '1', number: 'INV-2026-0001', client_name: 'John Doe', total: 1500 },
-  { id: '2', number: 'INV-2026-0042', client_name: 'Jane Smith', total: 3200 },
-  { id: '3', number: 'INV-2026-0100', client_name: 'Acme Corp', total: 750 },
-]
+import { useInvoices } from '@/features/invoices/hooks/use-invoices'
+import { useSettings } from '@/features/settings/hooks/use-settings'
+import {
+  useCreateCreditNote,
+  useUpdateCreditNote,
+} from '../hooks/use-credit-notes'
 
 const CREDIT_NOTE_REASONS = [
   { value: 'overpayment', label: 'Overpayment' },
@@ -65,18 +78,30 @@ export type CreditNoteFormValues = z.infer<typeof creditNoteSchema>
 interface CreditNoteFormProps {
   initialData?: CreditNote
   mode: 'create' | 'edit'
-  onSubmit: (data: CreditNoteFormValues) => void
-  isSubmitting: boolean
 }
 
-export function CreditNoteForm({
-  initialData,
-  mode,
-  onSubmit,
-  isSubmitting,
-}: CreditNoteFormProps) {
+export function CreditNoteForm({ initialData, mode }: CreditNoteFormProps) {
   const navigate = useNavigate()
   const isEdit = mode === 'edit'
+
+  const createMutation = useCreateCreditNote()
+  const updateMutation = useUpdateCreditNote(initialData?.id ?? '')
+  const isSubmitting = createMutation.isPending || updateMutation.isPending
+
+  const { data: settings } = useSettings()
+  const defaultCurrency = settings?.default_currency ?? 'USD'
+
+  // Fetch invoices for the selector
+  const { data: invoicesData, isLoading: invoicesLoading } = useInvoices({
+    pageSize: 100,
+  })
+  const invoices = invoicesData?.data ?? []
+
+  const [invoiceOpen, setInvoiceOpen] = useState(false)
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string>(
+    initialData?.invoice_id ?? ''
+  )
+  const selectedInvoice = invoices.find((i) => i.id === selectedInvoiceId)
 
   const defaultValues = useMemo<DefaultValues<CreditNoteFormValues>>(() => {
     if (initialData) {
@@ -104,37 +129,35 @@ export function CreditNoteForm({
     mode: 'onChange',
   })
 
-  const selectedInvoiceId = form.watch('invoice_id')
-  const selectedInvoice = mockInvoices.find(
-    (inv) => inv.id === selectedInvoiceId
-  )
-
   function handleSubmit(data: CreditNoteFormValues) {
-    const creditNote: CreditNote = {
-      id: initialData?.id || crypto.randomUUID(),
-      number:
-        initialData?.number ||
-        generateDocumentNumber('CN', 1, new Date().getFullYear()),
+    if (!selectedInvoice) {
+      toast.error('Please select an invoice')
+      return
+    }
+
+    const creditNoteData = {
       invoice_id: data.invoice_id,
-      invoice_number: selectedInvoice?.number ?? '',
-      client_name: selectedInvoice?.client_name ?? '',
+      client_name: selectedInvoice.client_name,
       amount: data.amount,
       reason:
         CREDIT_NOTE_REASONS.find((r) => r.value === data.reason)?.label ??
         data.reason,
-      notes: data.notes,
+      notes: data.notes ?? null,
       status: data.status,
-      created_at: initialData?.created_at ?? new Date().toISOString(),
-      updated_at: new Date().toISOString(),
+      date: new Date().toISOString().split('T')[0],
     }
 
-    onSubmit(data)
-    toast.success(
-      isEdit
-        ? `Credit note "${creditNote.number}" updated`
-        : `Credit note "${creditNote.number}" created`
-    )
-    navigate({ to: '/credit-notes', replace: true })
+    if (isEdit && initialData) {
+      // On edit, don't send date — it's fixed
+      const { date, ...updateData } = creditNoteData
+      updateMutation.mutate(updateData as never, {
+        onSuccess: () => navigate({ to: '/credit-notes', replace: true }),
+      })
+    } else {
+      createMutation.mutate(creditNoteData, {
+        onSuccess: () => navigate({ to: '/credit-notes', replace: true }),
+      })
+    }
   }
 
   return (
@@ -189,30 +212,84 @@ export function CreditNoteForm({
                 </CardDescription>
               </CardHeader>
               <CardContent className='space-y-4'>
+                {/* Dynamic Invoice Selector */}
                 <FormField
                   control={form.control}
                   name='invoice_id'
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className='flex flex-col'>
                       <FormLabel>Linked Invoice *</FormLabel>
-                      <Select
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                      >
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder='Select an invoice...' />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {mockInvoices.map((inv) => (
-                            <SelectItem key={inv.id} value={inv.id}>
-                              {inv.number} — {inv.client_name} (
-                              {formatCurrency(inv.total)})
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <Popover open={invoiceOpen} onOpenChange={setInvoiceOpen}>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant='outline'
+                              role='combobox'
+                              className={cn(
+                                'w-full justify-between',
+                                !field.value && 'text-muted-foreground'
+                              )}
+                            >
+                              {invoicesLoading ? (
+                                <Skeleton className='h-4 w-48' />
+                              ) : selectedInvoice ? (
+                                <span className='flex items-center gap-2'>
+                                  <span className='font-medium'>
+                                    {selectedInvoice.number}
+                                  </span>
+                                  <span className='text-sm text-muted-foreground'>
+                                    {selectedInvoice.client_name} —{' '}
+                                    {formatCurrency(selectedInvoice.total)}
+                                  </span>
+                                </span>
+                              ) : (
+                                'Select an invoice...'
+                              )}
+                              <ChevronsUpDown className='ms-2 h-4 w-4 shrink-0 opacity-50' />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent
+                          className='w-[--radix-popover-trigger-width] p-0'
+                          align='start'
+                        >
+                          <Command>
+                            <CommandInput placeholder='Search invoices...' />
+                            <CommandList>
+                              <CommandEmpty>No invoices found.</CommandEmpty>
+                              <CommandGroup>
+                                {invoices.map((inv) => (
+                                  <CommandItem
+                                    key={inv.id}
+                                    value={`${inv.number} ${inv.client_name}`}
+                                    onSelect={() => {
+                                      form.setValue('invoice_id', inv.id)
+                                      setSelectedInvoiceId(inv.id)
+                                      setInvoiceOpen(false)
+                                    }}
+                                  >
+                                    <Check
+                                      className={cn(
+                                        'me-2 h-4 w-4',
+                                        selectedInvoiceId === inv.id
+                                          ? 'opacity-100'
+                                          : 'opacity-0'
+                                      )}
+                                    />
+                                    <span className='font-medium'>
+                                      {inv.number}
+                                    </span>
+                                    <span className='text-xs text-muted-foreground'>
+                                      {inv.client_name} —{' '}
+                                      {formatCurrency(inv.total)}
+                                    </span>
+                                  </CommandItem>
+                                ))}
+                              </CommandGroup>
+                            </CommandList>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -316,7 +393,7 @@ export function CreditNoteForm({
                   <span className='text-muted-foreground'>Credit Amount</span>
                   <span className='font-semibold text-destructive tabular-nums'>
                     {form.watch('amount') > 0
-                      ? formatCurrency(form.watch('amount'))
+                      ? formatCurrency(form.watch('amount'), defaultCurrency)
                       : '—'}
                   </span>
                 </div>

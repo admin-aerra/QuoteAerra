@@ -43,7 +43,6 @@ export function OtpForm({ className, ...props }: OtpFormProps) {
   // eslint-disable-next-line react-hooks/incompatible-library
   const otp = form.watch('otp')
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async function onSubmit(_data: z.infer<typeof formSchema>) {
     setIsLoading(true)
 

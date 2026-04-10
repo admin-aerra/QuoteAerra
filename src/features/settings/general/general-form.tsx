@@ -1,8 +1,9 @@
+import { useEffect } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
+import { CURRENCIES, COUNTRIES } from '@/lib/currency'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -14,7 +15,20 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
+import {
+  useSettings,
+  useUpsertSettings,
+  type SettingsData,
+} from '../hooks/use-settings'
 
 const generalFormSchema = z.object({
   quotation_prefix: z.string().min(1, 'Prefix is required').default('QT'),
@@ -23,6 +37,7 @@ const generalFormSchema = z.object({
   invoice_start_number: z.coerce.number().min(1).default(1),
   default_validity_days: z.coerce.number().min(1).default(30),
   default_due_days: z.coerce.number().min(1).default(30),
+  country_code: z.string().min(2).default('US'),
   default_currency: z.string().min(3).default('USD'),
   default_tax_rate: z.coerce.number().min(0).max(100).default(0),
 })
@@ -36,20 +51,63 @@ const defaultValues: Partial<GeneralFormValues> = {
   invoice_start_number: 1,
   default_validity_days: 30,
   default_due_days: 30,
+  country_code: 'US',
   default_currency: 'USD',
   default_tax_rate: 0,
 }
 
+function mapSettingsToForm(settings: SettingsData | null): GeneralFormValues {
+  if (!settings) return defaultValues as GeneralFormValues
+  return {
+    quotation_prefix: settings.quotation_prefix,
+    invoice_prefix: settings.invoice_prefix,
+    quotation_start_number: settings.quotation_start_number,
+    invoice_start_number: settings.invoice_start_number,
+    default_validity_days: settings.default_validity_days,
+    default_due_days: settings.default_due_days,
+    country_code:
+      ((settings as unknown as Record<string, unknown>)
+        ?.country_code as string) ?? 'US',
+    default_currency: settings.default_currency,
+    default_tax_rate: settings.default_tax_rate,
+  }
+}
+
 export function GeneralForm() {
+  const { data: settings, isLoading } = useSettings()
+  const upsertMutation = useUpsertSettings()
+
   const form = useForm<GeneralFormValues>({
     resolver: zodResolver(generalFormSchema) as never,
     defaultValues,
     mode: 'onChange',
   })
 
-  function onSubmit(_data: GeneralFormValues) {
-    // TODO: Replace with actual Supabase mutation
-    toast.success('General settings updated successfully')
+  // Populate form with existing settings from Supabase
+  useEffect(() => {
+    if (settings) {
+      form.reset(mapSettingsToForm(settings))
+    }
+  }, [settings, form])
+
+  function onSubmit(data: GeneralFormValues) {
+    upsertMutation.mutate({
+      ...data,
+      default_quotation_terms: null,
+      default_invoice_terms: null,
+    } as SettingsData & { country_code: string })
+  }
+
+  if (isLoading) {
+    return (
+      <div className='space-y-8'>
+        <Skeleton className='h-6 w-40' />
+        {Array.from({ length: 6 }).map((_, i) => (
+          <Skeleton key={i} className='h-10 w-full' />
+        ))}
+        <Skeleton className='h-10 w-32' />
+      </div>
+    )
   }
 
   return (
@@ -176,23 +234,63 @@ export function GeneralForm() {
           <div className='grid grid-cols-2 gap-4'>
             <FormField
               control={form.control}
-              name='default_currency'
+              name='country_code'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Default Currency</FormLabel>
-                  <FormControl>
-                    <Input placeholder='USD' {...field} />
-                  </FormControl>
-                  <FormDescription>ISO 4217 currency code</FormDescription>
+                  <FormLabel>Country</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder='Select a country' />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {COUNTRIES.map((country) => (
+                        <SelectItem key={country.value} value={country.value}>
+                          {country.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormDescription>Your business country</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <FormField
               control={form.control}
-              name='default_tax_rate'
+              name='default_currency'
               render={({ field }) => (
                 <FormItem>
+                  <FormLabel>Default Currency</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder='Select a currency' />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {CURRENCIES.map((currency) => (
+                        <SelectItem key={currency.value} value={currency.value}>
+                          {currency.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormDescription>
+                    Default currency for all documents
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+          <div className='grid grid-cols-1 gap-4'>
+            <FormField
+              control={form.control}
+              name='default_tax_rate'
+              render={({ field }) => (
+                <FormItem className='max-w-xs'>
                   <FormLabel>Default Tax Rate (%)</FormLabel>
                   <FormControl>
                     <Input
@@ -213,8 +311,8 @@ export function GeneralForm() {
           </div>
         </div>
 
-        <Button type='submit' disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting && (
+        <Button type='submit' disabled={upsertMutation.isPending}>
+          {upsertMutation.isPending && (
             <Loader2 className='me-1 animate-spin' />
           )}
           Update settings

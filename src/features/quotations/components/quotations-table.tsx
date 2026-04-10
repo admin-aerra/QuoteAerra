@@ -8,7 +8,6 @@ import {
   useReactTable,
 } from '@tanstack/react-table'
 import {
-  Loader2,
   MoreHorizontal,
   Pencil,
   Trash2,
@@ -16,6 +15,7 @@ import {
   Copy,
   Download,
 } from 'lucide-react'
+import type { Quotation } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -36,6 +36,7 @@ import {
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
 import { createColumns } from '../data/columns'
 import { type QuotationData, useQuotations } from '../hooks/use-quotations'
+import { DeleteQuotationDialog } from './delete-quotation-dialog'
 
 const statusOptions = [
   { label: 'Draft', value: 'draft' },
@@ -113,8 +114,10 @@ export function QuotationsTable() {
   const [globalFilter, setGlobalFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState<string | null>(null)
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 })
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState<Quotation | null>(null)
 
-  const { data, isLoading, isFetching } = useQuotations({
+  const { data, isLoading } = useQuotations({
     page: pagination.pageIndex,
     pageSize: pagination.pageSize,
     search: globalFilter || undefined,
@@ -134,8 +137,9 @@ export function QuotationsTable() {
     }
   }
 
-  const handleDelete = (_item: QuotationData) => {
-    // Open delete dialog via context or local state
+  const handleDelete = (item: QuotationData) => {
+    setDeleteTarget(item as unknown as Quotation)
+    setDeleteOpen(true)
   }
 
   const handleDuplicate = (_item: QuotationData) => {
@@ -277,6 +281,11 @@ export function QuotationsTable() {
         </Table>
       </div>
       <DataTablePagination table={table} />
+      <DeleteQuotationDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        quotation={deleteTarget}
+      />
     </div>
   )
 }

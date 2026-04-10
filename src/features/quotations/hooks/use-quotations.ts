@@ -47,7 +47,32 @@ export type QuotationUpdate = Partial<
 >
 
 // Types for mutations (user_id is injected automatically)
-export type QuotationInsertInput = Omit<QuotationInsert, 'user_id'>
+export type QuotationInsertInput = {
+  number: string
+  client_id: string | null
+  client_name: string
+  client_email?: string | null
+  client_address?: string | null
+  issue_date?: string
+  valid_until: string
+  subtotal?: number
+  discount_type?: string | null
+  discount_value?: number
+  tax_rate?: number
+  tax_amount?: number
+  total?: number
+  currency?: string
+  status?: string
+  line_items?: Json
+  notes?: string | null
+  terms_and_conditions?: string | null
+  share_token?: string | null
+  sent_at?: string | null
+  viewed_at?: string | null
+  accepted_at?: string | null
+  rejected_at?: string | null
+  version?: number
+}
 
 // --- Queries ---
 

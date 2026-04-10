@@ -8,7 +8,6 @@ import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { CreditNotesPrimaryButtons } from '@/features/credit-notes/components/credit-notes-primary-buttons'
 import { CreditNotesTable } from '@/features/credit-notes/components/credit-notes-table'
-import { creditNotes } from '@/features/credit-notes/data/mock-data'
 
 const searchSchema = z.object({
   page: z.coerce.number().optional(),
@@ -39,7 +38,7 @@ export function CreditNotes() {
           </div>
           <CreditNotesPrimaryButtons />
         </div>
-        <CreditNotesTable data={creditNotes} />
+        <CreditNotesTable />
       </Main>
     </>
   )

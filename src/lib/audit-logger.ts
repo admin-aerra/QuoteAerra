@@ -1,15 +1,15 @@
 // ========================================
 // Audit Logging Utility
 // ========================================
-import type { Json } from '@/lib/supabase/database.types'
 import { supabase } from '@/lib/supabase/client'
+import type { Json } from '@/lib/supabase/database.types'
 
 export interface AuditEntry {
   entityType: string
   entityId: string
   entityNumber?: string
   action: string
-  details?: Record<string, unknown>
+  details?: Json
   ipAddress?: string
 }
 

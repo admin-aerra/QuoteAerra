@@ -1,58 +1,8 @@
 import { type ColumnDef } from '@tanstack/react-table'
-import { Pencil, Trash2, Eye, Copy, MoreHorizontal } from 'lucide-react'
 import { formatDate, formatCurrency } from '@/lib/formatters'
 import type { CreditNote } from '@/lib/types'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { DataTableColumnHeader } from '@/components/data-table'
-
-interface CreditNoteActionsProps {
-  creditNote: CreditNote
-  onEdit: () => void
-  onDelete: () => void
-  onView: () => void
-  onDuplicate: () => void
-}
-
-export function CreditNoteActions({
-  creditNote: _creditNote,
-  onEdit,
-  onDelete,
-  onView,
-  onDuplicate,
-}: CreditNoteActionsProps) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant='ghost' className='h-8 w-8 p-0'>
-          <MoreHorizontal className='h-4 w-4' />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align='end'>
-        <DropdownMenuItem onClick={onView}>
-          <Eye className='me-2 h-4 w-4' /> View
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={onEdit}>
-          <Pencil className='me-2 h-4 w-4' /> Edit
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={onDuplicate}>
-          <Copy className='me-2 h-4 w-4' /> Duplicate
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant='destructive' onClick={onDelete}>
-          <Trash2 className='me-2 h-4 w-4' /> Delete
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
 
 interface ColumnActions {
   onEdit: (c: CreditNote) => void
@@ -62,7 +12,9 @@ interface ColumnActions {
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
-export function createColumns(actions: ColumnActions): ColumnDef<CreditNote>[] {
+export function createColumns(
+  _actions: ColumnActions
+): ColumnDef<CreditNote>[] {
   return [
     {
       accessorKey: 'number',
@@ -100,7 +52,12 @@ export function createColumns(actions: ColumnActions): ColumnDef<CreditNote>[] {
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title='Amount' />
       ),
-      cell: ({ row }) => formatCurrency(row.getValue('amount')),
+      cell: ({ row }) => {
+        const currency =
+          ((row.original as unknown as Record<string, unknown>)
+            .currency as string) ?? 'USD'
+        return formatCurrency(row.getValue('amount'), currency)
+      },
       enableSorting: true,
     },
     {
@@ -132,19 +89,6 @@ export function createColumns(actions: ColumnActions): ColumnDef<CreditNote>[] {
       ),
       cell: ({ row }) => formatDate(row.getValue('created_at')),
       enableSorting: true,
-    },
-    {
-      id: 'actions',
-      cell: ({ row }) => (
-        <CreditNoteActions
-          creditNote={row.original}
-          onEdit={() => actions.onEdit(row.original)}
-          onDelete={actions.onDelete}
-          onView={() => actions.onView(row.original)}
-          onDuplicate={actions.onDuplicate}
-        />
-      ),
-      enableHiding: false,
     },
   ]
 }

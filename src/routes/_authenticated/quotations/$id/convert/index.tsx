@@ -53,6 +53,14 @@ function ConvertQuotationToInvoice() {
   const { data: quotation, isLoading } = useQuotation(id)
   const convertToInvoice = useConvertToInvoice()
 
+  const form = useForm<ConvertFormValues>({
+    resolver: zodResolver(convertSchema) as never,
+    defaultValues: {
+      issue_date: format(new Date(), 'yyyy-MM-dd'),
+      due_date: format(addDays(new Date(), 30), 'yyyy-MM-dd'),
+    },
+  })
+
   if (isLoading) {
     return (
       <>
@@ -75,14 +83,6 @@ function ConvertQuotationToInvoice() {
   }
 
   if (!quotation) throw notFound()
-
-  const form = useForm<ConvertFormValues>({
-    resolver: zodResolver(convertSchema) as never,
-    defaultValues: {
-      issue_date: format(new Date(), 'yyyy-MM-dd'),
-      due_date: format(addDays(new Date(), 30), 'yyyy-MM-dd'),
-    },
-  })
 
   const eligibleStatuses = ['accepted', 'sent', 'viewed']
   if (!eligibleStatuses.includes(quotation.status)) {
@@ -160,16 +160,31 @@ function ConvertQuotationToInvoice() {
                 <div className='space-y-2 text-sm'>
                   <div className='flex justify-between'>
                     <span className='text-muted-foreground'>Subtotal</span>
-                    <span>{formatCurrency(quotation.subtotal)}</span>
+                    <span>
+                      {formatCurrency(
+                        quotation.subtotal,
+                        quotation.currency ?? 'USD'
+                      )}
+                    </span>
                   </div>
                   <div className='flex justify-between'>
                     <span className='text-muted-foreground'>Tax</span>
-                    <span>{formatCurrency(quotation.tax_amount)}</span>
+                    <span>
+                      {formatCurrency(
+                        quotation.tax_amount,
+                        quotation.currency ?? 'USD'
+                      )}
+                    </span>
                   </div>
                   <Separator />
                   <div className='flex justify-between font-semibold'>
                     <span>Total</span>
-                    <span>{formatCurrency(quotation.total)}</span>
+                    <span>
+                      {formatCurrency(
+                        quotation.total,
+                        quotation.currency ?? 'USD'
+                      )}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -205,10 +220,16 @@ function ConvertQuotationToInvoice() {
                         {item.quantity}
                       </TableCell>
                       <TableCell className='text-right'>
-                        {formatCurrency(item.unit_price)}
+                        {formatCurrency(
+                          item.unit_price,
+                          quotation.currency ?? 'USD'
+                        )}
                       </TableCell>
                       <TableCell className='text-right font-medium'>
-                        {formatCurrency(item.amount)}
+                        {formatCurrency(
+                          item.amount,
+                          quotation.currency ?? 'USD'
+                        )}
                       </TableCell>
                     </TableRow>
                   )

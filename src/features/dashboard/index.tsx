@@ -12,6 +12,7 @@ import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { useSettings } from '@/features/settings/hooks/use-settings'
 import { DateRangeFilter } from './components/date-range-filter'
 import { DashboardKPICards } from './components/kpi-cards'
 import { QuickActions } from './components/quick-actions'
@@ -32,6 +33,8 @@ import { type DateRange } from './lib/dashboard-data'
 
 export function Dashboard() {
   const [dateRange, setDateRange] = useState<DateRange>('30d')
+  const { data: settings } = useSettings()
+  const currency = settings?.default_currency ?? 'USD'
 
   // Convert date range to date object filter
   const getDateRange = () => {
@@ -104,6 +107,7 @@ export function Dashboard() {
           pendingQuotations={kpis?.pendingQuotations ?? 0}
           overdueInvoices={kpis?.overdueInvoices ?? 0}
           totalClients={kpis?.totalClients ?? 0}
+          currency={currency}
           isLoading={isLoading}
         />
 
@@ -117,7 +121,11 @@ export function Dashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <RevenueChart data={monthlyRevenue ?? []} isLoading={isLoading} />
+              <RevenueChart
+                data={monthlyRevenue ?? []}
+                currency={currency}
+                isLoading={isLoading}
+              />
             </CardContent>
           </Card>
           <Card>
@@ -154,11 +162,16 @@ export function Dashboard() {
                     created_at: a.created_at,
                   })) ?? []
                 }
+                currency={currency}
                 isLoading={isLoading}
               />
             </CardContent>
           </Card>
-          <TopClients clients={topClients ?? []} isLoading={isLoading} />
+          <TopClients
+            clients={topClients ?? []}
+            currency={currency}
+            isLoading={isLoading}
+          />
         </div>
 
         {/* Upcoming Deadlines + Quick Actions */}
@@ -185,6 +198,7 @@ export function Dashboard() {
                 : []
             }
             isLoading={isLoading}
+            currency={currency}
           />
           <QuickActions />
         </div>

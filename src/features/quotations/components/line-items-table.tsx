@@ -5,13 +5,13 @@ import { Input } from '@/components/ui/input'
 import { calculateLineItemAmount } from '../lib/calculations'
 
 export function LineItemsTable() {
-  const { control, watch, setValue } = useFormContext()
+  const { control, register, watch, setValue } = useFormContext()
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'line_items',
   })
 
-  const lineItems = watch('line_items')
+  const lineItems = watch('line_items') ?? []
 
   const handleFieldChange = (index: number) => {
     const item = lineItems[index]
@@ -72,7 +72,7 @@ export function LineItemsTable() {
           >
             <div className='col-span-5'>
               <Input
-                {...control.register(`line_items.${index}.description`)}
+                {...register(`line_items.${index}.description`)}
                 placeholder='Item description'
                 className='border-0 bg-transparent px-0 shadow-none focus-visible:ring-0'
               />
@@ -81,15 +81,13 @@ export function LineItemsTable() {
               <Input
                 type='number'
                 min={0}
-                {...control.register(`line_items.${index}.quantity`, {
+                {...register(`line_items.${index}.quantity`, {
                   valueAsNumber: true,
                 })}
                 onChange={(e) => {
-                  control
-                    .register(`line_items.${index}.quantity`, {
-                      valueAsNumber: true,
-                    })
-                    .onChange(e)
+                  register(`line_items.${index}.quantity`, {
+                    valueAsNumber: true,
+                  }).onChange(e)
                   handleFieldChange(index)
                 }}
                 className='border-0 bg-transparent text-center shadow-none focus-visible:ring-0'
@@ -100,15 +98,13 @@ export function LineItemsTable() {
                 type='number'
                 min={0}
                 step='0.01'
-                {...control.register(`line_items.${index}.unit_price`, {
+                {...register(`line_items.${index}.unit_price`, {
                   valueAsNumber: true,
                 })}
                 onChange={(e) => {
-                  control
-                    .register(`line_items.${index}.unit_price`, {
-                      valueAsNumber: true,
-                    })
-                    .onChange(e)
+                  register(`line_items.${index}.unit_price`, {
+                    valueAsNumber: true,
+                  }).onChange(e)
                   handleFieldChange(index)
                 }}
                 className='border-0 bg-transparent text-center shadow-none focus-visible:ring-0'
@@ -119,9 +115,15 @@ export function LineItemsTable() {
                 type='number'
                 min={0}
                 max={100}
-                {...control.register(`line_items.${index}.tax_rate`, {
+                {...register(`line_items.${index}.tax_rate`, {
                   valueAsNumber: true,
                 })}
+                onChange={(e) => {
+                  register(`line_items.${index}.tax_rate`, {
+                    valueAsNumber: true,
+                  }).onChange(e)
+                  handleFieldChange(index)
+                }}
                 className='border-0 bg-transparent text-center shadow-none focus-visible:ring-0'
               />
             </div>

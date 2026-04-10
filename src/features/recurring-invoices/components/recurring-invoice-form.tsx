@@ -1,15 +1,14 @@
 /* eslint-disable react-hooks/incompatible-library */
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { z } from 'zod'
 import { format, addMonths, addWeeks, addQuarters, addYears } from 'date-fns'
 import { useForm, FormProvider, type DefaultValues } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { Loader2, ArrowLeft } from 'lucide-react'
-import { toast } from 'sonner'
-import { generateDocumentNumber } from '@/lib/document-number'
 import { formatCurrency } from '@/lib/formatters'
-import type { RecurringInvoice, Client as ClientType } from '@/lib/types'
+import type { Json } from '@/lib/supabase/database.types'
+import type { RecurringInvoice } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -35,39 +34,16 @@ import {
 } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
-import { ClientSelector } from '@/features/quotations/components/client-selector'
+import type { ClientSuggestion } from '@/features/quotations/components/client-combobox'
+import { ClientCombobox } from '@/features/quotations/components/client-combobox'
 import { LineItemsTable } from '@/features/quotations/components/line-items-table'
 import { TaxSelector } from '@/features/quotations/components/tax-selector'
 import { calculateQuotation } from '@/features/quotations/lib/calculations'
-
-const mockClients: ClientType[] = [
-  {
-    id: '1',
-    name: 'John Doe',
-    company: 'Acme Corp',
-    email: 'john@acme.com',
-    phone: '+1 234 567 890',
-    address: '123 Main St',
-    tax_number: '1234567890',
-    notes: '',
-    status: 'active',
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
-    id: '2',
-    name: 'Jane Smith',
-    company: 'Global Inc',
-    email: 'jane@global.com',
-    phone: '+1 987 654 321',
-    address: '456 Oak Ave',
-    tax_number: '0987654321',
-    notes: '',
-    status: 'active',
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-]
+import { useSettings } from '@/features/settings/hooks/use-settings'
+import {
+  useCreateRecurringInvoice,
+  useUpdateRecurringInvoice,
+} from '../hooks/use-recurring-invoices'
 
 const FREQUENCIES = [
   { value: 'weekly', label: 'Weekly' },
@@ -101,8 +77,6 @@ export interface RecurringInvoiceFormValues {
 interface RecurringInvoiceFormProps {
   initialData?: RecurringInvoice
   mode: 'create' | 'edit'
-  onSubmit: (data: RecurringInvoiceFormValues) => void
-  isSubmitting: boolean
 }
 
 function getNextDueDate(startDate: string, frequency: string): string {
@@ -124,11 +98,29 @@ function getNextDueDate(startDate: string, frequency: string): string {
 export function RecurringInvoiceForm({
   initialData,
   mode,
-  onSubmit,
-  isSubmitting,
 }: RecurringInvoiceFormProps) {
   const navigate = useNavigate()
   const isEdit = mode === 'edit'
+
+  const createMutation = useCreateRecurringInvoice()
+  const updateMutation = useUpdateRecurringInvoice(initialData?.id ?? '')
+  const isSubmitting = createMutation.isPending || updateMutation.isPending
+
+  const { data: settings } = useSettings()
+  const defaultCurrency = settings?.default_currency ?? 'USD'
+
+  const [selectedClient, setSelectedClient] = useState<ClientSuggestion | null>(
+    initialData
+      ? {
+          id: initialData.client_id,
+          name: initialData.client_name,
+          company: '',
+          email: '',
+          phone: '',
+          address: '',
+        }
+      : null
+  )
 
   const defaultValues = useMemo<
     DefaultValues<RecurringInvoiceFormValues>
@@ -174,9 +166,9 @@ export function RecurringInvoiceForm({
         },
       ],
       status: 'active',
-      currency: 'USD',
+      currency: defaultCurrency,
     }
-  }, [initialData])
+  }, [initialData, defaultCurrency])
 
   const form = useForm<RecurringInvoiceFormValues>({
     resolver: zodResolver(z.any()) as never,
@@ -188,6 +180,7 @@ export function RecurringInvoiceForm({
   const taxRate = form.watch('tax_rate')
   const startDate = form.watch('start_date')
   const frequency = form.watch('frequency')
+  const currency = form.watch('currency')
 
   const calculations = useMemo(() => {
     return calculateQuotation({
@@ -207,44 +200,43 @@ export function RecurringInvoiceForm({
     return getNextDueDate(startDate, frequency)
   }, [startDate, frequency])
 
-  const handleSelectClient = (client: ClientType) => {
+  const handleSelectClient = (client: ClientSuggestion) => {
+    setSelectedClient(client)
     form.setValue('client_id', client.id)
     form.setValue('client_name', client.name)
-    form.setValue('client_email', client.email ?? '')
-    form.setValue('client_address', client.address ?? '')
+    form.setValue('client_email', client.email)
+    form.setValue('client_address', client.address)
   }
 
   function handleSubmit(data: RecurringInvoiceFormValues) {
-    const recurringInvoice: RecurringInvoice = {
-      id: initialData?.id || crypto.randomUUID(),
-      number:
-        initialData?.number ||
-        generateDocumentNumber('REC', 1, new Date().getFullYear()),
+    const recurringData = {
       client_id: data.client_id,
       client_name: data.client_name,
-      subtotal: calculations.subtotal,
-      tax_rate: data.tax_rate,
-      tax_amount: calculations.taxAmount,
-      total: calculations.total,
-      currency: data.currency,
       frequency: data.frequency,
       start_date: data.start_date,
-      end_date: data.end_date || undefined,
+      end_date: data.end_date || null,
       next_due_date: nextDueDate,
       status: data.status,
-      line_items: data.line_items,
-      notes: data.notes,
-      created_at: initialData?.created_at ?? new Date().toISOString(),
-      updated_at: new Date().toISOString(),
+      template_data: {
+        line_items: data.line_items,
+        tax_rate: data.tax_rate,
+        currency: data.currency,
+        notes: data.notes,
+        subtotal: calculations.subtotal,
+        tax_amount: calculations.taxAmount,
+        total: calculations.total,
+      } as Json,
     }
 
-    onSubmit(data)
-    toast.success(
-      isEdit
-        ? `Recurring invoice "${recurringInvoice.number}" updated`
-        : `Recurring invoice "${recurringInvoice.number}" created`
-    )
-    navigate({ to: '/recurring-invoices', replace: true })
+    if (isEdit && initialData) {
+      updateMutation.mutate(recurringData, {
+        onSuccess: () => navigate({ to: '/recurring-invoices', replace: true }),
+      })
+    } else {
+      createMutation.mutate(recurringData, {
+        onSuccess: () => navigate({ to: '/recurring-invoices', replace: true }),
+      })
+    }
   }
 
   return (
@@ -300,9 +292,8 @@ export function RecurringInvoiceForm({
                 </CardDescription>
               </CardHeader>
               <CardContent className='space-y-4'>
-                <ClientSelector
-                  clients={mockClients}
-                  selectedId={form.watch('client_id')}
+                <ClientCombobox
+                  selectedClient={selectedClient}
                   onSelect={handleSelectClient}
                 />
                 <div className='grid grid-cols-3 gap-4'>
@@ -444,20 +435,20 @@ export function RecurringInvoiceForm({
                 <div className='flex justify-between text-sm'>
                   <span className='text-muted-foreground'>Subtotal</span>
                   <span className='tabular-nums'>
-                    {formatCurrency(calculations.subtotal)}
+                    {formatCurrency(calculations.subtotal, currency)}
                   </span>
                 </div>
                 <div className='flex justify-between text-sm'>
                   <span>Tax ({taxRate}%)</span>
                   <span className='tabular-nums'>
-                    {formatCurrency(calculations.taxAmount)}
+                    {formatCurrency(calculations.taxAmount, currency)}
                   </span>
                 </div>
                 <Separator />
                 <div className='flex justify-between text-lg font-semibold'>
                   <span>Per Invoice</span>
                   <span className='tabular-nums'>
-                    {formatCurrency(calculations.total)}
+                    {formatCurrency(calculations.total, currency)}
                   </span>
                 </div>
 

@@ -48,12 +48,14 @@ interface RecurringInvoiceDetailProps {
   recurringInvoice: RecurringInvoice
   onBack: () => void
   onEdit: () => void
+  onToggleStatus: () => void
 }
 
 export function RecurringInvoiceDetail({
   recurringInvoice,
   onBack,
   onEdit,
+  onToggleStatus,
 }: RecurringInvoiceDetailProps) {
   // Generate mock upcoming invoices
   const upcomingInvoices = useMemo(() => {
@@ -117,18 +119,12 @@ export function RecurringInvoiceDetail({
         </div>
         <div className='ms-auto flex items-center gap-2'>
           {recurringInvoice.status !== 'active' && (
-            <Button
-              variant='outline'
-              onClick={() => toast.info('Activate recurring invoice')}
-            >
+            <Button variant='outline' onClick={onToggleStatus}>
               <Play className='me-1 h-4 w-4' /> Activate
             </Button>
           )}
           {recurringInvoice.status === 'active' && (
-            <Button
-              variant='outline'
-              onClick={() => toast.info('Pause recurring invoice')}
-            >
+            <Button variant='outline' onClick={onToggleStatus}>
               <Pause className='me-1 h-4 w-4' /> Pause
             </Button>
           )}
@@ -217,7 +213,10 @@ export function RecurringInvoiceDetail({
           </CardHeader>
           <CardContent>
             <p className='text-2xl font-bold'>
-              {formatCurrency(recurringInvoice.total)}
+              {formatCurrency(
+                recurringInvoice.total,
+                recurringInvoice.currency ?? 'USD'
+              )}
             </p>
             <p className='text-sm text-muted-foreground'>
               per invoice &middot; {recurringInvoice.currency}
@@ -253,11 +252,17 @@ export function RecurringInvoiceDetail({
                   </TableCell>
                   <TableCell className='text-right'>{item.quantity}</TableCell>
                   <TableCell className='text-right'>
-                    {formatCurrency(item.unit_price)}
+                    {formatCurrency(
+                      item.unit_price,
+                      recurringInvoice.currency ?? 'USD'
+                    )}
                   </TableCell>
                   <TableCell className='text-right'>{item.tax_rate}%</TableCell>
                   <TableCell className='text-right font-medium'>
-                    {formatCurrency(item.amount)}
+                    {formatCurrency(
+                      item.amount,
+                      recurringInvoice.currency ?? 'USD'
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
@@ -290,7 +295,10 @@ export function RecurringInvoiceDetail({
                   <TableCell className='font-medium'>{inv.number}</TableCell>
                   <TableCell>{formatDate(inv.date)}</TableCell>
                   <TableCell>
-                    {formatCurrency(recurringInvoice.total)}
+                    {formatCurrency(
+                      recurringInvoice.total,
+                      recurringInvoice.currency ?? 'USD'
+                    )}
                   </TableCell>
                   <TableCell>
                     <Badge

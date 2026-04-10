@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
-import { toast } from 'sonner'
 import type { Quotation } from '@/lib/types'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { useDeleteQuotation } from '../hooks/use-quotations'
 
 interface DeleteQuotationDialogProps {
   open: boolean
@@ -15,12 +15,16 @@ export function DeleteQuotationDialog({
   quotation,
 }: DeleteQuotationDialogProps) {
   const navigate = useNavigate()
+  const deleteQuotation = useDeleteQuotation()
 
   const handleDelete = () => {
-    // TODO: Replace with actual Supabase mutation
-    toast.success(`Quotation "${quotation?.number}" has been deleted`)
-    onOpenChange(false)
-    navigate({ to: '/quotations' })
+    if (!quotation?.id) return
+    deleteQuotation.mutate(quotation.id, {
+      onSuccess: () => {
+        onOpenChange(false)
+        navigate({ to: '/quotations', replace: true })
+      },
+    })
   }
 
   return (
@@ -32,6 +36,7 @@ export function DeleteQuotationDialog({
       confirmText='Delete'
       destructive
       handleConfirm={handleDelete}
+      isLoading={deleteQuotation.isPending}
       className='sm:max-w-sm'
     />
   )

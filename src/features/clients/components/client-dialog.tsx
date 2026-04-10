@@ -29,8 +29,12 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { useCreateClient, useUpdateClient } from '../hooks/use-clients'
-import type { ClientData, ClientInsertInput } from '../hooks/use-clients'
+import {
+  useCreateClient,
+  useUpdateClient,
+  type ClientData,
+  type ClientInsertInput,
+} from '../hooks/use-clients'
 import { useClients } from './clients-provider'
 
 const formSchema = clientSchema

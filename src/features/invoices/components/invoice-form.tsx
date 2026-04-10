@@ -1,14 +1,17 @@
 /* eslint-disable react-hooks/incompatible-library */
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { format } from 'date-fns'
 import { useForm, FormProvider, type DefaultValues } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { Loader2, ArrowLeft } from 'lucide-react'
 import { toast } from 'sonner'
-import { generateDocumentNumber } from '@/lib/document-number'
+import {
+  generateDocumentNumber,
+  useNextInvoiceNumber,
+} from '@/lib/document-number'
 import { formatCurrency } from '@/lib/formatters'
-import type { Invoice, Client as ClientType } from '@/lib/types'
+import type { Invoice } from '@/lib/types'
 import { invoiceFormSchema, type InvoiceFormValues } from '@/lib/validations'
 import { Button } from '@/components/ui/button'
 import {
@@ -28,41 +31,15 @@ import {
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
-import { ClientSelector } from '@/features/quotations/components/client-selector'
+import {
+  ClientCombobox,
+  type ClientSuggestion,
+} from '@/features/quotations/components/client-combobox'
 import { DiscountInput } from '@/features/quotations/components/discount-input'
 import { LineItemsTable } from '@/features/quotations/components/line-items-table'
 import { TaxSelector } from '@/features/quotations/components/tax-selector'
 import { calculateQuotation } from '@/features/quotations/lib/calculations'
-
-// Mock clients
-const mockClients: ClientType[] = [
-  {
-    id: '1',
-    name: 'John Doe',
-    company: 'Acme Corp',
-    email: 'john@acme.com',
-    phone: '+1 234 567 890',
-    address: '123 Main St',
-    tax_number: '1234567890',
-    notes: '',
-    status: 'active',
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
-    id: '2',
-    name: 'Jane Smith',
-    company: 'Global Inc',
-    email: 'jane@global.com',
-    phone: '+1 987 654 321',
-    address: '456 Oak Ave',
-    tax_number: '0987654321',
-    notes: '',
-    status: 'active',
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-]
+import { useSettings } from '@/features/settings/hooks/use-settings'
 
 const PAYMENT_TERMS = [
   { label: 'Due on Receipt', days: 0 },
@@ -88,6 +65,10 @@ export function InvoiceForm({
 }: InvoiceFormProps) {
   const navigate = useNavigate()
   const isEdit = mode === 'edit'
+
+  const { data: settings } = useSettings()
+  const defaultCurrency = settings?.default_currency ?? 'USD'
+  const { data: nextInvoiceNumber } = useNextInvoiceNumber()
 
   const defaultValues = useMemo<DefaultValues<InvoiceFormValues>>(() => {
     if (initialData) {
@@ -141,9 +122,9 @@ export function InvoiceForm({
         },
       ],
       status: 'draft',
-      currency: 'USD',
+      currency: defaultCurrency,
     }
-  }, [initialData])
+  }, [initialData, defaultCurrency])
 
   const form = useForm<InvoiceFormValues>({
     resolver: zodResolver(invoiceFormSchema) as never,
@@ -155,6 +136,7 @@ export function InvoiceForm({
   const discountType = form.watch('discount_type')
   const discountValue = form.watch('discount_value')
   const taxRate = form.watch('tax_rate')
+  const currency = form.watch('currency')
 
   const calculations = useMemo(() => {
     return calculateQuotation({
@@ -169,11 +151,25 @@ export function InvoiceForm({
     })
   }, [lineItems, discountType, discountValue, taxRate])
 
-  const handleSelectClient = (client: ClientType) => {
+  const [selectedClient, setSelectedClient] = useState<ClientSuggestion | null>(
+    initialData
+      ? {
+          id: initialData.client_id,
+          name: initialData.client_name,
+          company: '',
+          email: initialData.client_email ?? '',
+          phone: '',
+          address: initialData.client_address ?? '',
+        }
+      : null
+  )
+
+  const handleSelectClient = (client: ClientSuggestion) => {
+    setSelectedClient(client)
     form.setValue('client_id', client.id)
     form.setValue('client_name', client.name)
-    form.setValue('client_email', client.email ?? '')
-    form.setValue('client_address', client.address ?? '')
+    form.setValue('client_email', client.email)
+    form.setValue('client_address', client.address)
   }
 
   const handlePaymentTermsChange = (days: number) => {
@@ -190,6 +186,7 @@ export function InvoiceForm({
       id: initialData?.id || crypto.randomUUID(),
       number:
         initialData?.number ||
+        nextInvoiceNumber ||
         generateDocumentNumber('INV', 1, new Date().getFullYear()),
       client_id: data.client_id,
       client_name: data.client_name,
@@ -278,9 +275,8 @@ export function InvoiceForm({
                 </CardDescription>
               </CardHeader>
               <CardContent className='space-y-4'>
-                <ClientSelector
-                  clients={mockClients}
-                  selectedId={form.watch('client_id')}
+                <ClientCombobox
+                  selectedClient={selectedClient}
                   onSelect={handleSelectClient}
                 />
                 <div className='grid grid-cols-2 gap-4'>
@@ -441,28 +437,28 @@ export function InvoiceForm({
                 <div className='flex justify-between text-sm'>
                   <span className='text-muted-foreground'>Subtotal</span>
                   <span className='tabular-nums'>
-                    {formatCurrency(calculations.subtotal)}
+                    {formatCurrency(calculations.subtotal, currency)}
                   </span>
                 </div>
                 {calculations.discountAmount > 0 && (
                   <div className='flex justify-between text-sm text-destructive'>
                     <span>Discount</span>
                     <span className='tabular-nums'>
-                      -{formatCurrency(calculations.discountAmount)}
+                      -{formatCurrency(calculations.discountAmount, currency)}
                     </span>
                   </div>
                 )}
                 <div className='flex justify-between text-sm'>
                   <span>Tax ({taxRate}%)</span>
                   <span className='tabular-nums'>
-                    {formatCurrency(calculations.taxAmount)}
+                    {formatCurrency(calculations.taxAmount, currency)}
                   </span>
                 </div>
                 <Separator />
                 <div className='flex justify-between text-lg font-semibold'>
                   <span>Total</span>
                   <span className='tabular-nums'>
-                    {formatCurrency(calculations.total)}
+                    {formatCurrency(calculations.total, currency)}
                   </span>
                 </div>
 
@@ -478,14 +474,15 @@ export function InvoiceForm({
                     <div className='flex justify-between text-sm'>
                       <span className='text-muted-foreground'>Amount Paid</span>
                       <span className='text-green-600 tabular-nums'>
-                        {formatCurrency(initialData.amount_paid)}
+                        {formatCurrency(initialData.amount_paid, currency)}
                       </span>
                     </div>
                     <div className='flex justify-between font-semibold'>
                       <span>Amount Due</span>
                       <span className='text-destructive tabular-nums'>
                         {formatCurrency(
-                          calculations.total - initialData.amount_paid
+                          calculations.total - initialData.amount_paid,
+                          currency
                         )}
                       </span>
                     </div>

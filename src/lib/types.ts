@@ -173,6 +173,7 @@ export interface CreditNote {
   invoice_number: string
   client_name: string
   amount: number
+  currency?: string
   reason: string
   notes?: string
   status: 'draft' | 'issued' | 'applied' | 'cancelled'
@@ -204,8 +205,6 @@ export interface UserSettings {
   default_tax_rate: number
   default_quotation_terms?: string
   default_invoice_terms?: string
-  company_name?: string
-  company_logo?: string
 }
 
 // --- Audit Log ---

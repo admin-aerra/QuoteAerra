@@ -16,10 +16,15 @@ interface ActivityItem {
 
 interface RecentActivityProps {
   activities: ActivityItem[]
+  currency: string
   isLoading?: boolean
 }
 
-export function RecentActivity({ activities, isLoading }: RecentActivityProps) {
+export function RecentActivity({
+  activities,
+  currency,
+  isLoading,
+}: RecentActivityProps) {
   if (isLoading) {
     return (
       <div className='space-y-4'>
@@ -67,7 +72,7 @@ export function RecentActivity({ activities, isLoading }: RecentActivityProps) {
           <div className='flex items-center gap-3'>
             <StatusBadge status={activity.status} />
             <span className='text-sm font-medium'>
-              {formatCurrency(activity.amount)}
+              {formatCurrency(activity.amount, currency)}
             </span>
           </div>
         </div>

@@ -29,6 +29,8 @@ export function generatePaymentReceiptPDF(
   const marginLeft = 20
   const marginRight = 20
   let y = 25
+  const currency = invoice.currency || 'USD'
+  const c = (amount: number) => formatCurrency(amount, currency)
 
   // --- Header ---
   doc.setFontSize(24)
@@ -55,17 +57,15 @@ export function generatePaymentReceiptPDF(
   doc.setFontSize(10)
   const details: [string, string][] = [
     ['Payment Date:', formatDate(payment.payment_date)],
-    ['Amount Paid:', formatCurrency(payment.amount)],
+    ['Amount Paid:', c(payment.amount)],
     ['Payment Method:', METHOD_LABELS[payment.method] ?? payment.method],
     ['Invoice Number:', invoice.number],
     ['Client:', invoice.client_name],
-    ['Invoice Total:', formatCurrency(invoice.total)],
-    ['Total Paid:', formatCurrency(invoice.amount_paid + payment.amount)],
+    ['Invoice Total:', c(invoice.total)],
+    ['Total Paid:', c(invoice.amount_paid + payment.amount)],
     [
       'Remaining Due:',
-      formatCurrency(
-        Math.max(0, invoice.total - invoice.amount_paid - payment.amount)
-      ),
+      c(Math.max(0, invoice.total - invoice.amount_paid - payment.amount)),
     ],
   ]
 

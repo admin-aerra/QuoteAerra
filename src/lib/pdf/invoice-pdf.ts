@@ -8,6 +8,7 @@ type DocType = Invoice | Quotation
 export function generateInvoicePDF(document: DocType): jsPDF {
   const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
   const inv = document as Invoice
+  const currency = inv.currency || 'USD'
   const pw = pdf.internal.pageSize.getWidth()
   const ml = 20
   const mr = 20
@@ -89,9 +90,9 @@ export function generateInvoicePDF(document: DocType): jsPDF {
   const rows = inv.line_items.map((item) => [
     item.description,
     item.quantity.toString(),
-    formatCurrency(item.unit_price),
+    formatCurrency(item.unit_price, currency),
     `${item.tax_rate}%`,
-    formatCurrency(item.amount),
+    formatCurrency(item.amount, currency),
   ])
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ;(pdf as any).autoTable({
@@ -123,15 +124,21 @@ export function generateInvoicePDF(document: DocType): jsPDF {
 
   const sX = pw - mr - 70
   const sRows: [string, string][] = [
-    ['Subtotal:', formatCurrency(inv.subtotal)],
+    ['Subtotal:', formatCurrency(inv.subtotal, currency)],
   ]
   if (inv.discount_value > 0)
-    sRows.push(['Discount:', `-${formatCurrency(inv.discount_value)}`])
-  sRows.push([`Tax (${inv.tax_rate}%):`, formatCurrency(inv.tax_amount)])
+    sRows.push([
+      'Discount:',
+      `-${formatCurrency(inv.discount_value, currency)}`,
+    ])
+  sRows.push([
+    `Tax (${inv.tax_rate}%):`,
+    formatCurrency(inv.tax_amount, currency),
+  ])
   sRows.push(['', ''])
-  sRows.push(['Total:', formatCurrency(inv.total)])
-  sRows.push(['Amount Paid:', formatCurrency(inv.amount_paid)])
-  sRows.push(['Amount Due:', formatCurrency(inv.amount_due)])
+  sRows.push(['Total:', formatCurrency(inv.total, currency)])
+  sRows.push(['Amount Paid:', formatCurrency(inv.amount_paid, currency)])
+  sRows.push(['Amount Due:', formatCurrency(inv.amount_due, currency)])
 
   pdf.setFontSize(9)
   sRows.forEach(([l, v], i) => {

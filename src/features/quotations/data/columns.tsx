@@ -106,7 +106,10 @@ export function createColumns(_p0: {
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title='Amount' />
       ),
-      cell: ({ row }) => formatCurrency(row.getValue('total')),
+      cell: ({ row }) => {
+        const currency = row.original.currency ?? 'USD'
+        return formatCurrency(row.getValue('total'), currency)
+      },
       enableSorting: true,
     },
     {

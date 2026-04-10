@@ -1,4 +1,4 @@
-import { DollarSign, FileText, AlertTriangle, Users } from 'lucide-react'
+import { Wallet, FileText, AlertTriangle, Users } from 'lucide-react'
 import { formatCurrency } from '@/lib/formatters'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -51,6 +51,7 @@ interface KPICardsProps {
   pendingQuotations: number
   overdueInvoices: number
   totalClients: number
+  currency?: string
   isLoading?: boolean
 }
 
@@ -59,6 +60,7 @@ export function DashboardKPICards({
   pendingQuotations,
   overdueInvoices,
   totalClients,
+  currency = 'USD',
   isLoading = false,
 }: KPICardsProps) {
   return (
@@ -66,9 +68,9 @@ export function DashboardKPICards({
       <KPICardSkeleton isLoading={isLoading}>
         <KPICard
           title='Total Revenue'
-          value={formatCurrency(totalRevenue)}
+          value={formatCurrency(totalRevenue, currency)}
           subtitle='From paid invoices'
-          icon={<DollarSign className='h-4 w-4 text-muted-foreground' />}
+          icon={<Wallet className='h-4 w-4 text-muted-foreground' />}
         />
       </KPICardSkeleton>
       <KPICardSkeleton isLoading={isLoading}>

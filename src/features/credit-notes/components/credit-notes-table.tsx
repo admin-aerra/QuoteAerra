@@ -4,7 +4,6 @@ import {
   type SortingState,
   type VisibilityState,
   type ColumnFiltersState,
-  type PaginationState,
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
@@ -24,10 +23,7 @@ import {
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
 import { createColumns } from '../data/columns'
-
-interface CreditNotesTableProps {
-  data: CreditNote[]
-}
+import { useCreditNotes } from '../hooks/use-credit-notes'
 
 const statusOptions = [
   { label: 'Draft', value: 'draft' },
@@ -36,17 +32,28 @@ const statusOptions = [
   { label: 'Cancelled', value: 'cancelled' },
 ]
 
-export function CreditNotesTable({ data }: CreditNotesTableProps) {
+export function CreditNotesTable() {
   const navigate = useNavigate()
-
   const [rowSelection, setRowSelection] = useState({})
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [sorting, setSorting] = useState<SortingState>([])
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 })
+
+  // Derive status filter from column filters
+  const statusFilter = columnFilters.find((f) => f.id === 'status')
+  const statusValue = statusFilter
+    ? (statusFilter.value as string | null)
+    : null
+
+  const { data, isLoading } = useCreditNotes({
+    page: pagination.pageIndex,
+    pageSize: pagination.pageSize,
+    status: statusValue,
   })
+
+  const creditNotes: CreditNote[] = (data?.data ?? []) as CreditNote[]
+  const totalRows = data?.count ?? 0
 
   const columns = createColumns({
     onEdit: (c) => {
@@ -70,7 +77,7 @@ export function CreditNotesTable({ data }: CreditNotesTableProps) {
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
-    data,
+    data: creditNotes,
     columns,
     state: {
       sorting,
@@ -79,6 +86,9 @@ export function CreditNotesTable({ data }: CreditNotesTableProps) {
       columnFilters,
       pagination,
     },
+    manualPagination: true,
+    manualFiltering: true,
+    pageCount: Math.ceil(totalRows / pagination.pageSize),
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,
@@ -90,6 +100,16 @@ export function CreditNotesTable({ data }: CreditNotesTableProps) {
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
   })
+
+  if (isLoading) {
+    return (
+      <div className='flex flex-1 flex-col gap-4'>
+        <div className='rounded-md border p-8 text-center text-sm text-muted-foreground'>
+          Loading credit notes...
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className='flex flex-1 flex-col gap-4'>

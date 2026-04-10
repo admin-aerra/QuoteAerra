@@ -4,6 +4,20 @@
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase/client'
 
+export interface AuditLogEntry {
+  id: string
+  user_id: string
+  user_name: string
+  user_email: string
+  entity_type: string
+  entity_id: string
+  entity_number: string | null
+  action: string
+  details: string | null
+  ip_address: string | null
+  created_at: string
+}
+
 export function useAuditLogs(options?: {
   page?: number
   pageSize?: number
@@ -50,7 +64,21 @@ export function useAuditLogs(options?: {
         .range(from, to)
 
       if (error) throw error
-      return { data, count: count ?? 0 }
+
+      // Flatten details JSON and enrich with user info
+      const flattened = (data ?? []).map((item) => {
+        const detailsRaw = item.details as Record<string, unknown> | null
+        const details = detailsRaw ? JSON.stringify(detailsRaw) : null
+
+        return {
+          ...item,
+          user_name: 'You',
+          user_email: '',
+          details,
+        }
+      }) as unknown as AuditLogEntry[]
+
+      return { data: flattened, count: count ?? 0 }
     },
   })
 }

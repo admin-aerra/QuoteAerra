@@ -1,19 +1,32 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import {
-  type SortingState,
+  type ColumnDef,
   type VisibilityState,
-  type ColumnFiltersState,
-  type PaginationState,
   flexRender,
   getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
+import {
+  Loader2,
+  MoreHorizontal,
+  Pencil,
+  Trash2,
+  Eye,
+  Copy,
+  Pause,
+  Play,
+} from 'lucide-react'
 import { toast } from 'sonner'
-import type { RecurringInvoice } from '@/lib/types'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
   TableBody,
@@ -24,10 +37,12 @@ import {
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
 import { createColumns } from '../data/columns'
-
-interface RecurringInvoicesTableProps {
-  data: RecurringInvoice[]
-}
+import {
+  type RecurringInvoiceData,
+  useRecurringInvoices,
+  useToggleRecurringInvoiceStatus,
+  useDeleteRecurringInvoice,
+} from '../hooks/use-recurring-invoices'
 
 const statusOptions = [
   { label: 'Active', value: 'active' },
@@ -42,65 +57,179 @@ const frequencyOptions = [
   { label: 'Yearly', value: 'yearly' },
 ]
 
-export function RecurringInvoicesTable({ data }: RecurringInvoicesTableProps) {
-  const navigate = useNavigate()
-
-  const [rowSelection, setRowSelection] = useState({})
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [sorting, setSorting] = useState<SortingState>([])
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
-  })
-
-  const columns = createColumns({
-    onEdit: (r) => {
-      if (r.status === 'active') {
-        toast.info('Pause before editing an active recurring invoice')
-      } else {
-        navigate({ to: `/recurring-invoices/${r.id}/edit` })
-      }
-    },
-    onDelete: () => {
-      toast.info('Delete recurring invoice')
-    },
-    onView: (r) => {
-      navigate({ to: `/recurring-invoices/${r.id}` })
-    },
-    onDuplicate: () => {
-      navigate({ to: '/recurring-invoices/new' })
-      toast.success('Recurring invoice duplicated')
-    },
-    onToggleStatus: (r) => {
-      toast.info(
-        `Toggle ${r.number} to ${r.status === 'active' ? 'paused' : 'active'}`
+function getActionsColumn<T extends { id: string; status: string }>(
+  onView: (item: T) => void,
+  onEdit: (item: T) => void,
+  onDelete: (item: T) => void,
+  onDuplicate: (item: T) => void,
+  onToggleStatus: (item: T) => void
+): ColumnDef<T> {
+  return {
+    id: 'actions',
+    header: 'Actions',
+    cell: ({ row }) => {
+      const item = row.original
+      return (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant='ghost' size='icon' className='h-8 w-8'>
+              <MoreHorizontal className='h-4 w-4' />
+              <span className='sr-only'>Open menu</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align='end'>
+            <DropdownMenuItem onClick={() => onView(item)}>
+              <Eye className='me-2 h-4 w-4' />
+              View Details
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => onEdit(item)}
+              disabled={item.status === 'active'}
+            >
+              <Pencil className='me-2 h-4 w-4' />
+              Edit
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onDuplicate(item)}>
+              <Copy className='me-2 h-4 w-4' />
+              Duplicate
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => onToggleStatus(item)}>
+              {item.status === 'active' ? (
+                <>
+                  <Pause className='me-2 h-4 w-4' /> Pause
+                </>
+              ) : (
+                <>
+                  <Play className='me-2 h-4 w-4' /> Activate
+                </>
+              )}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => onDelete(item)}
+              className='text-destructive focus:text-destructive'
+            >
+              <Trash2 className='me-2 h-4 w-4' />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       )
     },
+    enableSorting: false,
+    enableHiding: false,
+  }
+}
+
+export function RecurringInvoicesTable() {
+  const navigate = useNavigate()
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
+  const [rowSelection, setRowSelection] = useState({})
+  const [globalFilter, setGlobalFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState<string | null>(null)
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 })
+
+  const { data, isLoading, isFetching } = useRecurringInvoices({
+    page: pagination.pageIndex,
+    pageSize: pagination.pageSize,
+    status: statusFilter,
   })
 
-  // eslint-disable-next-line react-hooks/incompatible-library
+  const toggleStatusMutation = useToggleRecurringInvoiceStatus()
+  const deleteMutation = useDeleteRecurringInvoice()
+
+  const items = data?.data ?? []
+  const totalRows = data?.count ?? 0
+
+  const handleView = (item: RecurringInvoiceData) => {
+    navigate({ to: `/recurring-invoices/${item.id}` })
+  }
+
+  const handleEdit = (item: RecurringInvoiceData) => {
+    if (item.status === 'active') {
+      toast.info('Pause before editing an active recurring invoice')
+    } else {
+      navigate({ to: `/recurring-invoices/${item.id}/edit` })
+    }
+  }
+
+  const handleDelete = (item: RecurringInvoiceData) => {
+    deleteMutation.mutate(item.id)
+  }
+
+  const handleDuplicate = (_item: RecurringInvoiceData) => {
+    navigate({ to: '/recurring-invoices/new' })
+    toast.success('Recurring invoice duplicated')
+  }
+
+  const handleToggleStatus = (item: RecurringInvoiceData) => {
+    toggleStatusMutation.mutate({
+      id: item.id,
+      currentStatus: item.status,
+    })
+  }
+
+  const columns: ColumnDef<RecurringInvoiceData>[] = [
+    ...(createColumns({
+      onEdit: (q) => {
+        const item = items.find((i) => i.id === (q as { id: string }).id)
+        if (item) handleEdit(item as RecurringInvoiceData)
+      },
+      onDelete: () => handleDelete({} as RecurringInvoiceData),
+      onView: (q) => {
+        const item = items.find((i) => i.id === (q as { id: string }).id)
+        if (item) handleView(item as RecurringInvoiceData)
+      },
+      onDuplicate: () => handleDuplicate({} as RecurringInvoiceData),
+      onToggleStatus: () => handleToggleStatus({} as RecurringInvoiceData),
+    }) as ColumnDef<RecurringInvoiceData>[]),
+    getActionsColumn<RecurringInvoiceData>(
+      handleView,
+      handleEdit,
+      handleDelete,
+      handleDuplicate,
+      handleToggleStatus
+    ),
+  ]
+
   const table = useReactTable({
-    data,
+    data: items,
     columns,
+    manualPagination: true,
+    manualFiltering: true,
+    pageCount: Math.ceil(totalRows / pagination.pageSize),
     state: {
-      sorting,
       columnVisibility,
       rowSelection,
-      columnFilters,
       pagination,
+      globalFilter,
     },
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
     onPaginationChange: setPagination,
+    onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
   })
+
+  useEffect(() => {
+    const statusFilterValue = table.getColumn('status')?.getFilterValue() as
+      | string
+      | undefined
+    setStatusFilter(statusFilterValue ?? null)
+  }, [table.getState().columnFilters, table])
+
+  if (isLoading) {
+    return (
+      <div className='flex flex-1 flex-col gap-4'>
+        <Skeleton className='h-10 w-full' />
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Skeleton key={i} className='h-12 w-full' />
+        ))}
+      </div>
+    )
+  }
 
   return (
     <div className='flex flex-1 flex-col gap-4'>
@@ -108,11 +237,7 @@ export function RecurringInvoicesTable({ data }: RecurringInvoicesTableProps) {
         table={table}
         searchPlaceholder='Search recurring invoices...'
         filters={[
-          {
-            columnId: 'status',
-            title: 'Status',
-            options: statusOptions,
-          },
+          { columnId: 'status', title: 'Status', options: statusOptions },
           {
             columnId: 'frequency',
             title: 'Frequency',
@@ -120,6 +245,13 @@ export function RecurringInvoicesTable({ data }: RecurringInvoicesTableProps) {
           },
         ]}
       />
+
+      {isFetching && (
+        <div className='flex items-center justify-center gap-2 text-sm text-muted-foreground'>
+          <Loader2 className='h-4 w-4 animate-spin' />
+          Refreshing...
+        </div>
+      )}
 
       <div className='rounded-md border'>
         <Table>

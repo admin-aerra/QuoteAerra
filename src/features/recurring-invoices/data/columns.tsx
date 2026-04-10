@@ -1,15 +1,6 @@
 import { type ColumnDef } from '@tanstack/react-table'
-import { Pencil, Trash2, Eye, Copy, MoreHorizontal, Play } from 'lucide-react'
 import { formatDate, formatCurrency } from '@/lib/formatters'
 import type { RecurringInvoice } from '@/lib/types'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { DataTableColumnHeader } from '@/components/data-table'
 
@@ -18,52 +9,6 @@ const FREQUENCY_LABELS: Record<string, string> = {
   monthly: 'Monthly',
   quarterly: 'Quarterly',
   yearly: 'Yearly',
-}
-
-interface RecurringInvoiceActionsProps {
-  recurringInvoice: RecurringInvoice
-  onEdit: () => void
-  onDelete: () => void
-  onView: () => void
-  onDuplicate: () => void
-  onToggleStatus: () => void
-}
-
-export function RecurringInvoiceActions({
-  recurringInvoice: _recurringInvoice,
-  onEdit,
-  onDelete,
-  onView,
-  onDuplicate,
-  onToggleStatus,
-}: RecurringInvoiceActionsProps) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant='ghost' className='h-8 w-8 p-0'>
-          <MoreHorizontal className='h-4 w-4' />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align='end'>
-        <DropdownMenuItem onClick={onView}>
-          <Eye className='me-2 h-4 w-4' /> View
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={onEdit}>
-          <Pencil className='me-2 h-4 w-4' /> Edit
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={onDuplicate}>
-          <Copy className='me-2 h-4 w-4' /> Duplicate
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={onToggleStatus}>
-          <Play className='me-2 h-4 w-4' /> Toggle Status
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant='destructive' onClick={onDelete}>
-          <Trash2 className='me-2 h-4 w-4' /> Delete
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
 }
 
 interface ColumnActions {
@@ -76,7 +21,7 @@ interface ColumnActions {
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function createColumns(
-  actions: ColumnActions
+  _actions: ColumnActions
 ): ColumnDef<RecurringInvoice>[] {
   return [
     {
@@ -105,7 +50,12 @@ export function createColumns(
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title='Amount' />
       ),
-      cell: ({ row }) => formatCurrency(row.getValue('total')),
+      cell: ({ row }) => {
+        const currency =
+          ((row.original as unknown as Record<string, unknown>)
+            .currency as string) ?? 'USD'
+        return formatCurrency(row.getValue('total'), currency)
+      },
       enableSorting: true,
     },
     {
@@ -145,20 +95,6 @@ export function createColumns(
         return (value as string[]).includes(row.getValue(id) as string)
       },
       enableSorting: true,
-    },
-    {
-      id: 'actions',
-      cell: ({ row }) => (
-        <RecurringInvoiceActions
-          recurringInvoice={row.original}
-          onEdit={() => actions.onEdit(row.original)}
-          onDelete={actions.onDelete}
-          onView={() => actions.onView(row.original)}
-          onDuplicate={actions.onDuplicate}
-          onToggleStatus={() => actions.onToggleStatus(row.original)}
-        />
-      ),
-      enableHiding: false,
     },
   ]
 }

@@ -154,13 +154,16 @@ function QuotationPreview({ id }: { id: string }) {
                       {item.quantity}
                     </TableCell>
                     <TableCell className='text-right'>
-                      {formatCurrency(item.unit_price)}
+                      {formatCurrency(
+                        item.unit_price,
+                        quotation.currency ?? 'USD'
+                      )}
                     </TableCell>
                     <TableCell className='text-right'>
                       {item.tax_rate}%
                     </TableCell>
                     <TableCell className='text-right font-medium'>
-                      {formatCurrency(item.amount)}
+                      {formatCurrency(item.amount, quotation.currency ?? 'USD')}
                     </TableCell>
                   </TableRow>
                 )
@@ -172,7 +175,10 @@ function QuotationPreview({ id }: { id: string }) {
               <div className='flex justify-between text-sm'>
                 <span className='text-muted-foreground'>Subtotal</span>
                 <span className='tabular-nums'>
-                  {formatCurrency(quotation.subtotal)}
+                  {formatCurrency(
+                    quotation.subtotal,
+                    quotation.currency ?? 'USD'
+                  )}
                 </span>
               </div>
               {quotation.discount_value > 0 && (
@@ -188,7 +194,8 @@ function QuotationPreview({ id }: { id: string }) {
                     {formatCurrency(
                       quotation.discount_type === 'percentage'
                         ? quotation.subtotal * (quotation.discount_value / 100)
-                        : quotation.discount_value
+                        : quotation.discount_value,
+                      quotation.currency ?? 'USD'
                     )}
                   </span>
                 </div>
@@ -196,14 +203,17 @@ function QuotationPreview({ id }: { id: string }) {
               <div className='flex justify-between text-sm'>
                 <span>Tax ({quotation.tax_rate}%)</span>
                 <span className='tabular-nums'>
-                  {formatCurrency(quotation.tax_amount)}
+                  {formatCurrency(
+                    quotation.tax_amount,
+                    quotation.currency ?? 'USD'
+                  )}
                 </span>
               </div>
               <Separator />
               <div className='flex justify-between text-xl font-bold'>
                 <span>Total</span>
                 <span className='tabular-nums'>
-                  {formatCurrency(quotation.total)}
+                  {formatCurrency(quotation.total, quotation.currency ?? 'USD')}
                 </span>
               </div>
             </div>

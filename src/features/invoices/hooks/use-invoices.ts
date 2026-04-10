@@ -44,6 +44,9 @@ export type InvoiceUpdate = Partial<
   Omit<InvoiceData, 'id' | 'user_id' | 'created_at' | 'updated_at'>
 >
 
+// Types for mutations (user_id is injected automatically)
+export type InvoiceInsertInput = Omit<InvoiceInsert, 'user_id'>
+
 // --- Queries ---
 
 export function useInvoices(options?: {
@@ -127,15 +130,20 @@ export function useCreateInvoice() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (data: InvoiceInsert) => {
+    mutationFn: async (data: InvoiceInsertInput) => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       const { data: result, error } = await supabase
         .from('invoices')
-        .insert(data)
+        .insert({ ...data, user_id: user.id })
         .select()
         .single()
 
       if (error) throw error
-      return result
+      return result as InvoiceData
     },
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ['invoices'] })
@@ -223,6 +231,11 @@ export function useRecordPayment() {
       method: string
       notes?: string
     }) => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       const { invoice_id, amount, payment_date, method, notes } = data
 
       // Insert payment
@@ -232,8 +245,9 @@ export function useRecordPayment() {
           invoice_id,
           amount,
           payment_date,
-          method,
+          payment_method: method,
           notes,
+          user_id: user.id,
         })
         .select()
         .single()

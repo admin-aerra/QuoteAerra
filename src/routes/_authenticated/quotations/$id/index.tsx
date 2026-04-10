@@ -43,13 +43,17 @@ import {
 } from '@/components/ui/table'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
+import { ShareDialog } from '@/components/share-dialog'
 import { DeleteQuotationDialog } from '@/features/quotations/components/delete-quotation-dialog'
-import { useQuotation } from '@/features/quotations/hooks/use-quotations'
-import type { QuotationData } from '@/features/quotations/hooks/use-quotations'
+import {
+  useQuotation,
+  type QuotationData,
+} from '@/features/quotations/hooks/use-quotations'
 
 function QuotationDetail({ id, now }: { id: string; now: number }) {
   const navigate = useNavigate()
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
   const [selectedQuotation, setSelectedQuotation] =
     useState<QuotationData | null>(null)
 
@@ -154,18 +158,7 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
                 >
                   <Download className='me-2 h-4 w-4' /> Download PDF
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => {
-                    if (quotation.share_token) {
-                      navigator.clipboard.writeText(
-                        `${window.location.origin}/q/${quotation.share_token}`
-                      )
-                      toast.success('Share link copied')
-                    } else {
-                      toast.info('No share link available')
-                    }
-                  }}
-                >
+                <DropdownMenuItem onClick={() => setShareOpen(true)}>
                   <Share2 className='me-2 h-4 w-4' /> Share Link
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -245,7 +238,7 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
             </CardHeader>
             <CardContent>
               <p className='text-2xl font-bold'>
-                {formatCurrency(quotation.total)}
+                {formatCurrency(quotation.total, quotation.currency ?? 'USD')}
               </p>
               <p className='text-sm text-muted-foreground'>
                 {quotation.currency} &middot; Version {quotation.version}
@@ -284,13 +277,19 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
                         {item.quantity}
                       </TableCell>
                       <TableCell className='text-right'>
-                        {formatCurrency(item.unit_price)}
+                        {formatCurrency(
+                          item.unit_price,
+                          quotation.currency ?? 'USD'
+                        )}
                       </TableCell>
                       <TableCell className='text-right'>
                         {item.tax_rate}%
                       </TableCell>
                       <TableCell className='text-right font-medium'>
-                        {formatCurrency(item.amount)}
+                        {formatCurrency(
+                          item.amount,
+                          quotation.currency ?? 'USD'
+                        )}
                       </TableCell>
                     </TableRow>
                   )
@@ -310,7 +309,10 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
               <div className='flex justify-between text-sm'>
                 <span className='text-muted-foreground'>Subtotal</span>
                 <span className='tabular-nums'>
-                  {formatCurrency(quotation.subtotal)}
+                  {formatCurrency(
+                    quotation.subtotal,
+                    quotation.currency ?? 'USD'
+                  )}
                 </span>
               </div>
               {quotation.discount_value > 0 && (
@@ -327,7 +329,8 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
                     {formatCurrency(
                       quotation.discount_type === 'percentage'
                         ? quotation.subtotal * (quotation.discount_value / 100)
-                        : quotation.discount_value
+                        : quotation.discount_value,
+                      quotation.currency ?? 'USD'
                     )}
                   </span>
                 </div>
@@ -335,14 +338,17 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
               <div className='flex justify-between text-sm'>
                 <span>Tax ({quotation.tax_rate}%)</span>
                 <span className='tabular-nums'>
-                  {formatCurrency(quotation.tax_amount)}
+                  {formatCurrency(
+                    quotation.tax_amount,
+                    quotation.currency ?? 'USD'
+                  )}
                 </span>
               </div>
               <Separator />
               <div className='flex justify-between text-lg font-semibold'>
                 <span>Total</span>
                 <span className='tabular-nums'>
-                  {formatCurrency(quotation.total)}
+                  {formatCurrency(quotation.total, quotation.currency ?? 'USD')}
                 </span>
               </div>
             </div>
@@ -407,6 +413,14 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
         quotation={selectedQuotation as import('@/lib/types').Quotation | null}
+      />
+
+      <ShareDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        entityType='quotation'
+        entityId={quotation?.id ?? ''}
+        existingToken={quotation?.share_token ?? undefined}
       />
     </>
   )

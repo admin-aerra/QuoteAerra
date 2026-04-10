@@ -1,10 +1,9 @@
-import { useState, useMemo } from 'react'
+import { useEffect } from 'react'
 import { format } from 'date-fns'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router'
 import { Loader2, ArrowLeft } from 'lucide-react'
-import { toast } from 'sonner'
 import { formatCurrency } from '@/lib/formatters'
 import { downloadPaymentReceiptPDF } from '@/lib/pdf/payment-receipt'
 import type { Invoice, Payment } from '@/lib/types'
@@ -35,10 +34,14 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
-import { invoices } from '@/features/invoices/data/mock-data'
+import {
+  useInvoice,
+  useRecordPayment,
+} from '@/features/invoices/hooks/use-invoices'
 import {
   determineInvoiceStatus,
   calculateAmountDue,
@@ -56,56 +59,86 @@ const PAYMENT_METHODS = [
 function RecordPayment() {
   const navigate = useNavigate()
   const { id } = Route.useParams()
-  const [isSubmitting, setIsSubmitting] = useState(false)
-
-  const invoice = useMemo(() => invoices.find((q) => q.id === id) ?? null, [id])
-
-  if (!invoice) throw notFound()
+  const { data: invoice, isLoading } = useInvoice(id)
+  const recordPayment = useRecordPayment()
 
   const form = useForm<PaymentFormValues>({
     resolver: zodResolver(paymentSchema) as never,
     defaultValues: {
-      amount: invoice.amount_due,
+      amount: 0,
       payment_date: format(new Date(), 'yyyy-MM-dd'),
       method: 'bank_transfer',
       notes: '',
     },
   })
 
+  // Update form when invoice data loads
+  useEffect(() => {
+    if (invoice) {
+      form.reset({
+        amount:
+          ((invoice as Record<string, unknown>).amount_due as number) ?? 0,
+        payment_date: format(new Date(), 'yyyy-MM-dd'),
+        method: 'bank_transfer',
+        notes: '',
+      })
+    }
+  }, [invoice, form])
+
+  if (isLoading) {
+    return (
+      <>
+        <Header fixed />
+        <Main className='flex flex-1 flex-col gap-6'>
+          <Skeleton className='h-96 w-full' />
+        </Main>
+      </>
+    )
+  }
+
+  if (!invoice) throw notFound()
+
   function onSubmit(data: PaymentFormValues) {
     if (!invoice) return
-    setIsSubmitting(true)
-    // TODO: Replace with Supabase mutation
-    setTimeout(() => {
-      const newAmountPaid = invoice.amount_paid + data.amount
-      const newAmountDue = calculateAmountDue(invoice.total, newAmountPaid)
-      determineInvoiceStatus(
-        invoice.total,
-        newAmountPaid,
-        invoice.status,
-        invoice.due_date
-      )
-
-      const updatedInvoice: Invoice = {
-        ...invoice,
-        amount_paid: newAmountPaid,
-        amount_due: newAmountDue,
-      }
-      const mockPayment: Payment = {
-        id: crypto.randomUUID(),
+    recordPayment.mutate(
+      {
         invoice_id: id,
         amount: data.amount,
         payment_date: data.payment_date,
         method: data.method,
         notes: data.notes,
-        created_at: new Date().toISOString(),
-      }
-      downloadPaymentReceiptPDF(updatedInvoice, mockPayment)
+      },
+      {
+        onSuccess: () => {
+          const newAmountPaid = invoice.amount_paid + data.amount
+          const newAmountDue = calculateAmountDue(invoice.total, newAmountPaid)
+          const newStatus = determineInvoiceStatus(
+            invoice.total,
+            newAmountPaid,
+            invoice.status,
+            invoice.due_date
+          )
 
-      toast.success('Payment recorded successfully — receipt downloaded')
-      setIsSubmitting(false)
-      navigate({ to: `/invoices/${id}` })
-    }, 500)
+          const updatedInvoice: Invoice = {
+            ...invoice,
+            amount_paid: newAmountPaid,
+            amount_due: newAmountDue,
+            status: newStatus,
+          }
+          const mockPayment: Payment = {
+            id: crypto.randomUUID(),
+            invoice_id: id,
+            amount: data.amount,
+            payment_date: data.payment_date,
+            method: data.method,
+            notes: data.notes,
+            created_at: new Date().toISOString(),
+          }
+          downloadPaymentReceiptPDF(updatedInvoice, mockPayment)
+          navigate({ to: `/invoices/${id}` })
+        },
+      }
+    )
   }
 
   return (
@@ -165,7 +198,10 @@ function RecordPayment() {
                           <p className='text-sm text-muted-foreground'>
                             Amount due:{' '}
                             <span className='font-medium text-destructive'>
-                              {formatCurrency(invoice.amount_due)}
+                              {formatCurrency(
+                                invoice.amount_due,
+                                invoice.currency ?? 'USD'
+                              )}
                             </span>
                           </p>
                           <FormMessage />
@@ -243,9 +279,11 @@ function RecordPayment() {
                 <Button
                   type='submit'
                   form='payment-form'
-                  disabled={isSubmitting}
+                  disabled={recordPayment.isPending}
                 >
-                  {isSubmitting && <Loader2 className='me-1 animate-spin' />}
+                  {recordPayment.isPending && (
+                    <Loader2 className='me-1 animate-spin' />
+                  )}
                   Record Payment
                 </Button>
               </CardFooter>
@@ -262,20 +300,26 @@ function RecordPayment() {
                 <div className='flex justify-between text-sm'>
                   <span className='text-muted-foreground'>Total</span>
                   <span className='font-medium tabular-nums'>
-                    {formatCurrency(invoice.total)}
+                    {formatCurrency(invoice.total, invoice.currency ?? 'USD')}
                   </span>
                 </div>
                 <div className='flex justify-between text-sm'>
                   <span className='text-muted-foreground'>Paid</span>
                   <span className='text-green-600 tabular-nums'>
-                    {formatCurrency(invoice.amount_paid)}
+                    {formatCurrency(
+                      invoice.amount_paid,
+                      invoice.currency ?? 'USD'
+                    )}
                   </span>
                 </div>
                 <Separator />
                 <div className='flex justify-between font-semibold'>
                   <span>Due</span>
                   <span className='text-destructive tabular-nums'>
-                    {formatCurrency(invoice.amount_due)}
+                    {formatCurrency(
+                      invoice.amount_due,
+                      invoice.currency ?? 'USD'
+                    )}
                   </span>
                 </div>
               </CardContent>

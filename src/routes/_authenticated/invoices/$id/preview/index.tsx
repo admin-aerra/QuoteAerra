@@ -1,12 +1,13 @@
-import { useMemo } from 'react'
 import { format, isPast } from 'date-fns'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { ArrowLeft, Printer, Download } from 'lucide-react'
 import { formatDate, formatCurrency } from '@/lib/formatters'
 import { downloadInvoicePDF } from '@/lib/pdf/invoice-pdf'
+import type { InvoiceItem } from '@/lib/types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { StatusBadge } from '@/components/ui/status-badge'
 import {
   Table,
@@ -16,10 +17,20 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { invoices } from '@/features/invoices/data/mock-data'
+import { useInvoice } from '@/features/invoices/hooks/use-invoices'
 
 function InvoicePreview({ id }: { id: string }) {
-  const invoice = useMemo(() => invoices.find((q) => q.id === id) ?? null, [id])
+  const { data: invoice, isLoading } = useInvoice(id)
+
+  if (isLoading) {
+    return (
+      <div className='min-h-screen bg-muted/30'>
+        <div className='mx-auto max-w-5xl p-8'>
+          <Skeleton className='h-96 w-full rounded-xl' />
+        </div>
+      </div>
+    )
+  }
 
   if (!invoice) throw notFound()
 
@@ -122,18 +133,18 @@ function InvoicePreview({ id }: { id: string }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {invoice.line_items.map((item) => (
+              {invoice.line_items.map((item: InvoiceItem) => (
                 <TableRow key={item.id}>
                   <TableCell className='font-medium'>
                     {item.description}
                   </TableCell>
                   <TableCell className='text-right'>{item.quantity}</TableCell>
                   <TableCell className='text-right'>
-                    {formatCurrency(item.unit_price)}
+                    {formatCurrency(item.unit_price, invoice.currency ?? 'USD')}
                   </TableCell>
                   <TableCell className='text-right'>{item.tax_rate}%</TableCell>
                   <TableCell className='text-right font-medium'>
-                    {formatCurrency(item.amount)}
+                    {formatCurrency(item.amount, invoice.currency ?? 'USD')}
                   </TableCell>
                 </TableRow>
               ))}
@@ -144,40 +155,53 @@ function InvoicePreview({ id }: { id: string }) {
               <div className='flex justify-between text-sm'>
                 <span className='text-muted-foreground'>Subtotal</span>
                 <span className='tabular-nums'>
-                  {formatCurrency(invoice.subtotal)}
+                  {formatCurrency(invoice.subtotal, invoice.currency ?? 'USD')}
                 </span>
               </div>
               {invoice.discount_value > 0 && (
                 <div className='flex justify-between text-sm text-destructive'>
                   <span>Discount</span>
                   <span className='tabular-nums'>
-                    -{formatCurrency(invoice.discount_value)}
+                    -
+                    {formatCurrency(
+                      invoice.discount_value,
+                      invoice.currency ?? 'USD'
+                    )}
                   </span>
                 </div>
               )}
               <div className='flex justify-between text-sm'>
                 <span>Tax ({invoice.tax_rate}%)</span>
                 <span className='tabular-nums'>
-                  {formatCurrency(invoice.tax_amount)}
+                  {formatCurrency(
+                    invoice.tax_amount,
+                    invoice.currency ?? 'USD'
+                  )}
                 </span>
               </div>
               <Separator />
               <div className='flex justify-between text-xl font-bold'>
                 <span>Total</span>
                 <span className='tabular-nums'>
-                  {formatCurrency(invoice.total)}
+                  {formatCurrency(invoice.total, invoice.currency ?? 'USD')}
                 </span>
               </div>
               <div className='flex justify-between text-sm'>
                 <span className='text-muted-foreground'>Amount Paid</span>
                 <span className='text-green-600 tabular-nums'>
-                  {formatCurrency(invoice.amount_paid)}
+                  {formatCurrency(
+                    invoice.amount_paid,
+                    invoice.currency ?? 'USD'
+                  )}
                 </span>
               </div>
               <div className='flex justify-between font-semibold'>
                 <span>Amount Due</span>
                 <span className='text-destructive tabular-nums'>
-                  {formatCurrency(invoice.amount_due)}
+                  {formatCurrency(
+                    invoice.amount_due,
+                    invoice.currency ?? 'USD'
+                  )}
                 </span>
               </div>
             </div>

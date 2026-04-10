@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS payments (
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   amount numeric(12,2) NOT NULL,
   payment_date date NOT NULL DEFAULT CURRENT_DATE,
-  method text NOT NULL,
+  payment_method text NOT NULL,
   notes text,
   created_at timestamptz NOT NULL DEFAULT now()
 );

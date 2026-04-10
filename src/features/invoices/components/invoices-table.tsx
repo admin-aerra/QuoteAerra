@@ -1,19 +1,31 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import {
-  type SortingState,
+  type ColumnDef,
   type VisibilityState,
-  type ColumnFiltersState,
-  type PaginationState,
   flexRender,
   getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
-import { toast } from 'sonner'
-import type { Invoice } from '@/lib/types'
+import {
+  Loader2,
+  MoreHorizontal,
+  Pencil,
+  Trash2,
+  Eye,
+  Copy,
+  CreditCard,
+  Download,
+} from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
   TableBody,
@@ -24,10 +36,7 @@ import {
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
 import { createColumns } from '../data/columns'
-
-interface InvoicesTableProps {
-  data: Invoice[]
-}
+import { type InvoiceData, useInvoices } from '../hooks/use-invoices'
 
 const statusOptions = [
   { label: 'Draft', value: 'draft' },
@@ -39,66 +48,177 @@ const statusOptions = [
   { label: 'Refunded', value: 'refunded' },
 ]
 
-export function InvoicesTable({ data }: InvoicesTableProps) {
+function getActionsColumn<T extends { id: string; status: string }>(
+  onView: (item: T) => void,
+  onEdit: (item: T) => void,
+  onDelete: (item: T) => void,
+  onDuplicate: (item: T) => void,
+  onRecordPayment: (item: T) => void,
+  onDownloadPdf: (item: T) => void
+): ColumnDef<T> {
+  return {
+    id: 'actions',
+    header: 'Actions',
+    cell: ({ row }) => {
+      const item = row.original
+      return (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant='ghost' size='icon' className='h-8 w-8'>
+              <MoreHorizontal className='h-4 w-4' />
+              <span className='sr-only'>Open menu</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align='end'>
+            <DropdownMenuItem onClick={() => onView(item)}>
+              <Eye className='me-2 h-4 w-4' />
+              View Details
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => onEdit(item)}
+              disabled={item.status !== 'draft'}
+            >
+              <Pencil className='me-2 h-4 w-4' />
+              Edit
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onDuplicate(item)}>
+              <Copy className='me-2 h-4 w-4' />
+              Duplicate
+            </DropdownMenuItem>
+            {item.status !== 'paid' && item.status !== 'cancelled' && (
+              <DropdownMenuItem onClick={() => onRecordPayment(item)}>
+                <CreditCard className='me-2 h-4 w-4' />
+                Record Payment
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => onDownloadPdf(item)}>
+              <Download className='me-2 h-4 w-4' />
+              Download PDF
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => onDelete(item)}
+              className='text-destructive focus:text-destructive'
+            >
+              <Trash2 className='me-2 h-4 w-4' />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )
+    },
+    enableSorting: false,
+    enableHiding: false,
+  }
+}
+
+export function InvoicesTable() {
   const navigate = useNavigate()
-
-  const [rowSelection, setRowSelection] = useState({})
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [sorting, setSorting] = useState<SortingState>([])
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
+  const [rowSelection, setRowSelection] = useState({})
+  const [globalFilter, setGlobalFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState<string | null>(null)
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 })
+
+  const { data, isLoading, isFetching } = useInvoices({
+    page: pagination.pageIndex,
+    pageSize: pagination.pageSize,
+    search: globalFilter || undefined,
+    status: statusFilter,
   })
 
-  const columns = createColumns({
-    onEdit: (q) => {
-      if (q.status === 'draft') {
-        navigate({ to: `/invoices/${q.id}/edit` })
-      } else {
-        toast.info('Only draft invoices can be edited')
-      }
-    },
-    onDelete: () => {
-      toast.info('Delete invoice')
-    },
-    onView: (q) => {
-      navigate({ to: `/invoices/${q.id}` })
-    },
-    onDuplicate: () => {
-      navigate({ to: '/invoices/new' })
-      toast.success('Invoice duplicated — edit the details')
-    },
-    onRecordPayment: (q) => {
-      navigate({ to: `/invoices/${q.id}/payment` })
-    },
-    onDownloadPdf: () => {
-      toast.info('PDF download coming soon')
-    },
-  })
+  const invoices = data?.data ?? []
+  const totalRows = data?.count ?? 0
 
-  // eslint-disable-next-line react-hooks/incompatible-library
+  const handleView = (item: InvoiceData) => {
+    navigate({ to: `/invoices/${item.id}` })
+  }
+
+  const handleEdit = (item: InvoiceData) => {
+    if (item.status === 'draft') {
+      navigate({ to: `/invoices/${item.id}/edit` })
+    }
+  }
+
+  const handleDelete = (_item: InvoiceData) => {
+    // TODO: Open delete dialog
+  }
+
+  const handleDuplicate = (_item: InvoiceData) => {
+    navigate({ to: '/invoices/new' })
+  }
+
+  const handleRecordPayment = (item: InvoiceData) => {
+    navigate({ to: `/invoices/${item.id}/payment` })
+  }
+
+  const handleDownloadPdf = (_item: InvoiceData) => {
+    // TODO: PDF download
+  }
+
+  const columns: ColumnDef<InvoiceData>[] = [
+    ...(createColumns({
+      onEdit: (q) => {
+        const item = invoices.find((i) => i.id === (q as { id: string }).id)
+        if (item) handleEdit(item)
+      },
+      onDelete: () => handleDelete({} as InvoiceData),
+      onView: (q) => {
+        const item = invoices.find((i) => i.id === (q as { id: string }).id)
+        if (item) handleView(item)
+      },
+      onDuplicate: () => handleDuplicate({} as InvoiceData),
+      onRecordPayment: () => handleRecordPayment({} as InvoiceData),
+      onDownloadPdf: () => handleDownloadPdf({} as InvoiceData),
+    }) as ColumnDef<InvoiceData>[]),
+    getActionsColumn<InvoiceData>(
+      handleView,
+      handleEdit,
+      handleDelete,
+      handleDuplicate,
+      handleRecordPayment,
+      handleDownloadPdf
+    ),
+  ]
+
   const table = useReactTable({
-    data,
+    data: invoices,
     columns,
+    manualPagination: true,
+    manualFiltering: true,
+    pageCount: Math.ceil(totalRows / pagination.pageSize),
     state: {
-      sorting,
       columnVisibility,
       rowSelection,
-      columnFilters,
       pagination,
+      globalFilter,
     },
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
     onPaginationChange: setPagination,
+    onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
   })
+
+  useEffect(() => {
+    const statusFilterValue = table.getColumn('status')?.getFilterValue() as
+      | string
+      | undefined
+    setStatusFilter(statusFilterValue ?? null)
+  }, [table.getState().columnFilters, table])
+
+  if (isLoading) {
+    return (
+      <div className='flex flex-1 flex-col gap-4'>
+        <Skeleton className='h-10 w-full' />
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Skeleton key={i} className='h-12 w-full' />
+        ))}
+      </div>
+    )
+  }
 
   return (
     <div className='flex flex-1 flex-col gap-4'>
@@ -113,6 +233,13 @@ export function InvoicesTable({ data }: InvoicesTableProps) {
           },
         ]}
       />
+
+      {isFetching && (
+        <div className='flex items-center justify-center gap-2 text-sm text-muted-foreground'>
+          <Loader2 className='h-4 w-4 animate-spin' />
+          Refreshing...
+        </div>
+      )}
 
       <div className='rounded-md border'>
         <Table>

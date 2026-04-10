@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useState } from 'react'
 import { isPast } from 'date-fns'
 import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router'
 import {
@@ -31,6 +31,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { StatusBadge } from '@/components/ui/status-badge'
 import {
   Table,
@@ -42,18 +43,38 @@ import {
 } from '@/components/ui/table'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
+import { ShareDialog } from '@/components/share-dialog'
 import { PaymentHistoryTable } from '@/features/invoices/components/payment-history-table'
-import { invoices } from '@/features/invoices/data/mock-data'
-import { generateMockPayments } from '@/features/invoices/lib/status-utils'
+import {
+  useInvoice,
+  useInvoicePayments,
+} from '@/features/invoices/hooks/use-invoices'
 
 function InvoiceDetail({ id }: { id: string }) {
   const navigate = useNavigate()
+  const [shareOpen, setShareOpen] = useState(false)
+  const { data: invoice, isLoading } = useInvoice(id)
+  const { data: payments } = useInvoicePayments(id)
 
-  const invoice = useMemo(() => invoices.find((q) => q.id === id) ?? null, [id])
-
-  if (!invoice) {
-    throw notFound()
+  if (isLoading) {
+    return (
+      <>
+        <Header fixed />
+        <Main className='flex flex-1 flex-col gap-6'>
+          <Skeleton className='h-10 w-full' />
+          <Skeleton className='h-40 w-full' />
+          <Skeleton className='h-40 w-full' />
+          <Skeleton className='h-40 w-full' />
+        </Main>
+      </>
+    )
   }
+
+  if (!invoice) throw notFound()
+
+  const amountDue =
+    Number((invoice as Record<string, unknown>).total ?? 0) -
+    Number((invoice as Record<string, unknown>).amount_paid ?? 0)
 
   const isOverdue =
     isPast(new Date(invoice.due_date)) &&
@@ -95,7 +116,7 @@ function InvoiceDetail({ id }: { id: string }) {
                 Edit
               </Button>
             )}
-            {invoice.amount_due > 0 && (
+            {amountDue > 0 && (
               <Button
                 variant='default'
                 onClick={() =>
@@ -128,16 +149,7 @@ function InvoiceDetail({ id }: { id: string }) {
                 >
                   <Download className='me-2 h-4 w-4' /> Download PDF
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => {
-                    if (invoice.share_token) {
-                      navigator.clipboard.writeText(
-                        `${window.location.origin}/i/${invoice.share_token}`
-                      )
-                      toast.success('Share link copied')
-                    }
-                  }}
-                >
+                <DropdownMenuItem onClick={() => setShareOpen(true)}>
                   <Share2 className='me-2 h-4 w-4' /> Share Link
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -203,19 +215,22 @@ function InvoiceDetail({ id }: { id: string }) {
               <div className='flex justify-between text-sm'>
                 <span className='text-muted-foreground'>Total</span>
                 <span className='font-bold'>
-                  {formatCurrency(invoice.total)}
+                  {formatCurrency(invoice.total, invoice.currency ?? 'USD')}
                 </span>
               </div>
               <div className='flex justify-between text-sm'>
                 <span className='text-muted-foreground'>Paid</span>
                 <span className='text-green-600'>
-                  {formatCurrency(invoice.amount_paid)}
+                  {formatCurrency(
+                    invoice.amount_paid,
+                    invoice.currency ?? 'USD'
+                  )}
                 </span>
               </div>
               <div className='flex justify-between text-sm'>
                 <span className='text-muted-foreground'>Due</span>
                 <span className='font-medium text-destructive'>
-                  {formatCurrency(invoice.amount_due)}
+                  {formatCurrency(amountDue, invoice.currency ?? 'USD')}
                 </span>
               </div>
             </CardContent>
@@ -242,7 +257,16 @@ function InvoiceDetail({ id }: { id: string }) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {invoice.line_items.map((item) => (
+                {(
+                  invoice.line_items as unknown as Array<{
+                    id: string
+                    description: string
+                    quantity: number
+                    unit_price: number
+                    tax_rate: number
+                    amount: number
+                  }>
+                ).map((item) => (
                   <TableRow key={item.id}>
                     <TableCell className='font-medium'>
                       {item.description}
@@ -251,13 +275,16 @@ function InvoiceDetail({ id }: { id: string }) {
                       {item.quantity}
                     </TableCell>
                     <TableCell className='text-right'>
-                      {formatCurrency(item.unit_price)}
+                      {formatCurrency(
+                        item.unit_price,
+                        invoice.currency ?? 'USD'
+                      )}
                     </TableCell>
                     <TableCell className='text-right'>
                       {item.tax_rate}%
                     </TableCell>
                     <TableCell className='text-right font-medium'>
-                      {formatCurrency(item.amount)}
+                      {formatCurrency(item.amount, invoice.currency ?? 'USD')}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -276,28 +303,35 @@ function InvoiceDetail({ id }: { id: string }) {
               <div className='flex justify-between text-sm'>
                 <span className='text-muted-foreground'>Subtotal</span>
                 <span className='tabular-nums'>
-                  {formatCurrency(invoice.subtotal)}
+                  {formatCurrency(invoice.subtotal, invoice.currency ?? 'USD')}
                 </span>
               </div>
               {invoice.discount_value > 0 && (
                 <div className='flex justify-between text-sm text-destructive'>
                   <span>Discount</span>
                   <span className='tabular-nums'>
-                    -{formatCurrency(invoice.discount_value)}
+                    -
+                    {formatCurrency(
+                      invoice.discount_value,
+                      invoice.currency ?? 'USD'
+                    )}
                   </span>
                 </div>
               )}
               <div className='flex justify-between text-sm'>
                 <span>Tax ({invoice.tax_rate}%)</span>
                 <span className='tabular-nums'>
-                  {formatCurrency(invoice.tax_amount)}
+                  {formatCurrency(
+                    invoice.tax_amount,
+                    invoice.currency ?? 'USD'
+                  )}
                 </span>
               </div>
               <Separator />
               <div className='flex justify-between text-lg font-semibold'>
                 <span>Total</span>
                 <span className='tabular-nums'>
-                  {formatCurrency(invoice.total)}
+                  {formatCurrency(invoice.total, invoice.currency ?? 'USD')}
                 </span>
               </div>
             </div>
@@ -313,7 +347,7 @@ function InvoiceDetail({ id }: { id: string }) {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <PaymentHistoryTable payments={generateMockPayments(invoice.id)} />
+            <PaymentHistoryTable payments={payments ?? []} />
           </CardContent>
         </Card>
 
@@ -340,6 +374,18 @@ function InvoiceDetail({ id }: { id: string }) {
           </Card>
         )}
       </Main>
+
+      <ShareDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        entityType='invoice'
+        entityId={invoice?.id ?? ''}
+        existingToken={
+          (invoice as Record<string, unknown>)?.share_token as
+            | string
+            | undefined
+        }
+      />
     </>
   )
 }

@@ -5,9 +5,9 @@ import { useForm, FormProvider, type DefaultValues } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { Loader2, ArrowLeft } from 'lucide-react'
-import { toast } from 'sonner'
-import { generateDocumentNumber } from '@/lib/document-number'
+import { useNextQuotationNumber } from '@/lib/document-number'
 import { formatCurrency } from '@/lib/formatters'
+import type { Json } from '@/lib/supabase/database.types'
 import type { Quotation } from '@/lib/types'
 import {
   quotationFormSchema,
@@ -31,6 +31,12 @@ import {
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
+import { useSettings } from '@/features/settings/hooks/use-settings'
+import {
+  useCreateQuotation,
+  useUpdateQuotation,
+  type QuotationInsertInput,
+} from '../hooks/use-quotations'
 import { calculateQuotation } from '../lib/calculations'
 import { ClientCombobox, type ClientSuggestion } from './client-combobox'
 import { DiscountInput } from './discount-input'
@@ -40,18 +46,19 @@ import { TaxSelector } from './tax-selector'
 interface QuotationFormProps {
   initialData?: Quotation
   mode: 'create' | 'edit'
-  onSubmit: (data: QuotationFormValues) => void
-  isSubmitting: boolean
 }
 
-export function QuotationForm({
-  initialData,
-  mode,
-  onSubmit,
-  isSubmitting,
-}: QuotationFormProps) {
+export function QuotationForm({ initialData, mode }: QuotationFormProps) {
   const navigate = useNavigate()
   const isEdit = mode === 'edit'
+
+  const createMutation = useCreateQuotation()
+  const updateMutation = useUpdateQuotation(initialData?.id ?? '')
+  const isSubmitting = createMutation.isPending || updateMutation.isPending
+
+  const { data: settings } = useSettings()
+  const defaultCurrency = settings?.default_currency ?? 'USD'
+  const { data: nextQuotationNumber } = useNextQuotationNumber()
 
   const defaultValues = useMemo<DefaultValues<QuotationFormValues>>(() => {
     if (initialData) {
@@ -105,9 +112,9 @@ export function QuotationForm({
         },
       ],
       status: 'draft',
-      currency: 'USD',
+      currency: defaultCurrency,
     }
-  }, [initialData])
+  }, [initialData, defaultCurrency])
 
   const form = useForm<QuotationFormValues>({
     resolver: zodResolver(quotationFormSchema) as never,
@@ -115,21 +122,22 @@ export function QuotationForm({
     mode: 'onChange',
   })
 
-  const lineItems = form.watch('line_items')
+  const lineItems = form.watch('line_items') ?? []
   const discountType = form.watch('discount_type')
-  const discountValue = form.watch('discount_value')
-  const taxRate = form.watch('tax_rate')
+  const discountValue = form.watch('discount_value') ?? 0
+  const taxRate = form.watch('tax_rate') ?? 0
 
+  const currency = form.watch('currency')
   const calculations = useMemo(() => {
     return calculateQuotation({
-      lineItems: lineItems.map((item) => ({
-        quantity: item.quantity,
-        unitPrice: item.unit_price,
-        taxRate: item.tax_rate,
+      lineItems: (lineItems ?? []).map((item) => ({
+        quantity: Number(item.quantity) || 0,
+        unitPrice: Number(item.unit_price) || 0,
+        taxRate: Number(item.tax_rate) || 0,
       })),
       discountType: discountType ?? null,
-      discountValue,
-      taxRate,
+      discountValue: Number(discountValue) || 0,
+      taxRate: Number(taxRate) || 0,
     })
   }, [lineItems, discountType, discountValue, taxRate])
 
@@ -155,15 +163,15 @@ export function QuotationForm({
   }
 
   function handleSubmit(data: QuotationFormValues) {
-    const quotation: Quotation = {
-      id: initialData?.id || crypto.randomUUID(),
+    const quotationData: QuotationInsertInput = {
       number:
         initialData?.number ||
-        generateDocumentNumber('QT', 1, new Date().getFullYear()),
-      client_id: data.client_id,
+        nextQuotationNumber ||
+        `QT-${new Date().getFullYear()}-${String(Date.now()).slice(-6)}`,
+      client_id: data.client_id || null,
       client_name: data.client_name,
-      client_email: data.client_email || '',
-      client_address: data.client_address || '',
+      client_email: data.client_email || null,
+      client_address: data.client_address || null,
       issue_date: data.issue_date,
       valid_until: data.valid_until,
       subtotal: calculations.subtotal,
@@ -174,24 +182,25 @@ export function QuotationForm({
       total: calculations.total,
       currency: data.currency,
       status: data.status,
-      line_items: data.line_items,
-      notes: data.notes,
-      terms_and_conditions: data.terms_and_conditions,
+      line_items: data.line_items as Json,
+      notes: data.notes || null,
+      terms_and_conditions: data.terms_and_conditions || null,
       version: (initialData?.version ?? 0) + 1,
-      created_at: initialData?.created_at ?? new Date().toISOString(),
-      updated_at: new Date().toISOString(),
     }
 
-    onSubmit({ ...data, client_name: quotation.client_name })
-
-    toast.success(
-      isEdit
-        ? `Quotation "${quotation.number}" updated successfully`
-        : `Quotation "${quotation.number}" created successfully`
-    )
-
-    // Navigate back to list on success
-    navigate({ to: '/quotations', replace: true })
+    if (isEdit && initialData) {
+      updateMutation.mutate(quotationData, {
+        onSuccess: () => {
+          navigate({ to: '/quotations', replace: true })
+        },
+      })
+    } else {
+      createMutation.mutate(quotationData, {
+        onSuccess: () => {
+          navigate({ to: '/quotations', replace: true })
+        },
+      })
+    }
   }
 
   return (
@@ -388,28 +397,28 @@ export function QuotationForm({
                 <div className='flex justify-between text-sm'>
                   <span className='text-muted-foreground'>Subtotal</span>
                   <span className='tabular-nums'>
-                    {formatCurrency(calculations.subtotal)}
+                    {formatCurrency(calculations.subtotal, currency)}
                   </span>
                 </div>
                 {calculations.discountAmount > 0 && (
                   <div className='flex justify-between text-sm text-destructive'>
                     <span>Discount</span>
                     <span className='tabular-nums'>
-                      -{formatCurrency(calculations.discountAmount)}
+                      -{formatCurrency(calculations.discountAmount, currency)}
                     </span>
                   </div>
                 )}
                 <div className='flex justify-between text-sm'>
                   <span>Tax ({taxRate}%)</span>
                   <span className='tabular-nums'>
-                    {formatCurrency(calculations.taxAmount)}
+                    {formatCurrency(calculations.taxAmount, currency)}
                   </span>
                 </div>
                 <Separator />
                 <div className='flex justify-between text-lg font-semibold'>
                   <span>Total</span>
                   <span className='tabular-nums'>
-                    {formatCurrency(calculations.total)}
+                    {formatCurrency(calculations.total, currency)}
                   </span>
                 </div>
 

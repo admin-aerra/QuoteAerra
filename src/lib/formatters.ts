@@ -2,6 +2,7 @@
 // QMaker Formatters
 // ========================================
 import { format, type DateArg } from 'date-fns'
+import { getCurrencyLocale, getCurrencySymbol } from '@/lib/currency'
 
 /**
  * Format a date string or timestamp
@@ -50,13 +51,14 @@ export function formatRelativeDate(
 }
 
 /**
- * Format a number as currency
+ * Format a number as currency.
+ * Auto-detects the locale from the currency code for proper formatting.
  */
 export function formatCurrency(
   amount: number,
-  currency: string = 'USD',
-  locale: string = 'en-US'
+  currency: string = 'USD'
 ): string {
+  const locale = getCurrencyLocale(currency)
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
@@ -64,6 +66,11 @@ export function formatCurrency(
     maximumFractionDigits: 2,
   }).format(amount)
 }
+
+/**
+ * Get the currency symbol for a given currency code.
+ */
+export { getCurrencySymbol }
 
 /**
  * Format a number with thousands separator

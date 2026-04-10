@@ -8,7 +8,6 @@ import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { InvoicesPrimaryButtons } from '@/features/invoices/components/invoices-primary-buttons'
 import { InvoicesTable } from '@/features/invoices/components/invoices-table'
-import { invoices } from '@/features/invoices/data/mock-data'
 
 const searchSchema = z.object({
   page: z.coerce.number().optional(),
@@ -39,7 +38,7 @@ export function Invoices() {
           </div>
           <InvoicesPrimaryButtons />
         </div>
-        <InvoicesTable data={invoices} />
+        <InvoicesTable />
       </Main>
     </>
   )

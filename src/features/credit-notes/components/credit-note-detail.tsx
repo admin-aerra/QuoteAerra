@@ -114,7 +114,7 @@ export function CreditNoteDetail({
           </CardHeader>
           <CardContent>
             <p className='text-2xl font-bold text-destructive'>
-              {formatCurrency(creditNote.amount)}
+              {formatCurrency(creditNote.amount, creditNote.currency ?? 'USD')}
             </p>
             <p className='text-sm text-muted-foreground'>Credit amount</p>
           </CardContent>

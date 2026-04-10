@@ -18,12 +18,11 @@ export interface SettingsData {
   default_tax_rate: number
   default_quotation_terms: string | null
   default_invoice_terms: string | null
-  company_name: string | null
-  company_logo: string | null
   created_at: string
   updated_at: string
 }
 
+// For mutations — user_id is auto-injected
 export type SettingsUpsert = Omit<
   SettingsData,
   'id' | 'created_at' | 'updated_at'
@@ -52,11 +51,16 @@ export function useUpsertSettings() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (data: SettingsUpsert) => {
+    mutationFn: async (data: Omit<SettingsUpsert, 'user_id'>) => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+      if (!user) throw new Error('Not authenticated')
+
       // Upsert: insert if not exists, update if exists
       const { data: result, error } = await supabase
         .from('settings')
-        .upsert(data, { onConflict: 'user_id' })
+        .upsert({ ...data, user_id: user.id }, { onConflict: 'user_id' })
         .select()
         .single()
 

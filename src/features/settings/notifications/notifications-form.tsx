@@ -1,8 +1,10 @@
+import { useEffect } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import type { Json } from '@/lib/supabase/database.types'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -13,7 +15,9 @@ import {
   FormLabel,
 } from '@/components/ui/form'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
+import { useSettings, useUpsertSettings } from '../hooks/use-settings'
 
 const notificationsFormSchema = z.object({
   quotation_viewed: z.boolean().default(true),
@@ -29,19 +33,6 @@ const notificationsFormSchema = z.object({
 })
 
 type NotificationsFormValues = z.infer<typeof notificationsFormSchema>
-
-const defaultValues: Partial<NotificationsFormValues> = {
-  quotation_viewed: true,
-  quotation_accepted: true,
-  quotation_rejected: true,
-  quotation_expired: true,
-  payment_received: true,
-  payment_partial: true,
-  invoice_overdue: true,
-  invoice_upcoming: false,
-  marketing_emails: false,
-  security_emails: true,
-}
 
 function NotificationToggle({
   title,
@@ -68,14 +59,96 @@ function NotificationToggle({
 }
 
 export function NotificationsForm() {
+  const { data: settings, isLoading } = useSettings()
+  const upsertMutation = useUpsertSettings()
+
+  // Extract notification preferences from settings JSON
+  const notificationPrefs = ((settings as Record<string, unknown>)
+    ?.notification_preferences ?? {}) as Record<string, boolean>
+
+  const formDefaultValues: Partial<NotificationsFormValues> = {
+    quotation_viewed: notificationPrefs.quotation_viewed ?? true,
+    quotation_accepted: notificationPrefs.quotation_accepted ?? true,
+    quotation_rejected: notificationPrefs.quotation_rejected ?? true,
+    quotation_expired: notificationPrefs.quotation_expired ?? true,
+    payment_received: notificationPrefs.payment_received ?? true,
+    payment_partial: notificationPrefs.payment_partial ?? true,
+    invoice_overdue: notificationPrefs.invoice_overdue ?? true,
+    invoice_upcoming: notificationPrefs.invoice_upcoming ?? false,
+    marketing_emails: notificationPrefs.marketing_emails ?? false,
+    security_emails: notificationPrefs.security_emails ?? true,
+  }
+
   const form = useForm<NotificationsFormValues>({
     resolver: zodResolver(notificationsFormSchema) as never,
-    defaultValues,
+    defaultValues: formDefaultValues,
   })
 
-  function onSubmit(_data: NotificationsFormValues) {
-    // TODO: Replace with actual Supabase mutation
+  useEffect(() => {
+    if (settings) {
+      const prefs = ((settings as Record<string, unknown>)
+        ?.notification_preferences ?? {}) as Record<string, boolean>
+      form.reset({
+        quotation_viewed: prefs.quotation_viewed ?? true,
+        quotation_accepted: prefs.quotation_accepted ?? true,
+        quotation_rejected: prefs.quotation_rejected ?? true,
+        quotation_expired: prefs.quotation_expired ?? true,
+        payment_received: prefs.payment_received ?? true,
+        payment_partial: prefs.payment_partial ?? true,
+        invoice_overdue: prefs.invoice_overdue ?? true,
+        invoice_upcoming: prefs.invoice_upcoming ?? false,
+        marketing_emails: prefs.marketing_emails ?? false,
+        security_emails: prefs.security_emails ?? true,
+      })
+    }
+  }, [settings, form])
+
+  function onSubmit(data: NotificationsFormValues) {
+    const notificationPrefs = {
+      quotation_viewed: data.quotation_viewed,
+      quotation_accepted: data.quotation_accepted,
+      quotation_rejected: data.quotation_rejected,
+      quotation_expired: data.quotation_expired,
+      payment_received: data.payment_received,
+      payment_partial: data.payment_partial,
+      invoice_overdue: data.invoice_overdue,
+      invoice_upcoming: data.invoice_upcoming,
+      marketing_emails: data.marketing_emails,
+      security_emails: data.security_emails,
+    } as Json
+
+    upsertMutation.mutate({
+      quotation_prefix: settings?.quotation_prefix ?? 'QT',
+      invoice_prefix: settings?.invoice_prefix ?? 'INV',
+      quotation_start_number: settings?.quotation_start_number ?? 1,
+      invoice_start_number: settings?.invoice_start_number ?? 1,
+      default_validity_days: settings?.default_validity_days ?? 30,
+      default_due_days: settings?.default_due_days ?? 30,
+      default_currency: settings?.default_currency ?? 'USD',
+      default_tax_rate: settings?.default_tax_rate ?? 0,
+      default_quotation_terms: settings?.default_quotation_terms ?? null,
+      default_invoice_terms: settings?.default_invoice_terms ?? null,
+    })
+
+    // For now, store notification preferences in a separate localStorage fallback
+    // since the settings table doesn't have dedicated notification columns
+    localStorage.setItem(
+      'notification_preferences',
+      JSON.stringify(notificationPrefs)
+    )
     toast.success('Notification preferences updated')
+  }
+
+  if (isLoading) {
+    return (
+      <div className='space-y-8'>
+        <Skeleton className='h-6 w-40' />
+        {Array.from({ length: 6 }).map((_, i) => (
+          <Skeleton key={i} className='h-16 w-full rounded-lg border' />
+        ))}
+        <Skeleton className='h-10 w-40' />
+      </div>
+    )
   }
 
   return (
@@ -225,8 +298,8 @@ export function NotificationsForm() {
           </div>
         </div>
 
-        <Button type='submit' disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting && (
+        <Button type='submit' disabled={upsertMutation.isPending}>
+          {upsertMutation.isPending && (
             <Loader2 className='me-1 animate-spin' />
           )}
           Update notifications

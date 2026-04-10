@@ -1,5 +1,4 @@
 import { formatDate } from '@/lib/formatters'
-import type { AuditLog } from '@/lib/types'
 import { Badge } from '@/components/ui/badge'
 import {
   Dialog,
@@ -10,9 +9,10 @@ import {
 } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { StatusBadge } from '@/components/ui/status-badge'
+import type { AuditLogEntry } from '../hooks/use-audit-logs'
 
 interface AuditLogDetailDialogProps {
-  log: AuditLog | null
+  log: AuditLogEntry | null
   open: boolean
   onOpenChange: (open: boolean) => void
 }
@@ -69,7 +69,7 @@ export function AuditLogDetailDialog({
           {/* Action Details */}
           <div className='space-y-2'>
             <h4 className='text-sm font-medium text-muted-foreground'>
-              Action
+              Details
             </h4>
             <p className='text-sm'>{log.details ?? 'No details available'}</p>
           </div>

@@ -18,10 +18,15 @@ interface TopClient {
 
 interface TopClientsProps {
   clients: TopClient[]
+  currency?: string
   isLoading?: boolean
 }
 
-export function TopClients({ clients, isLoading }: TopClientsProps) {
+export function TopClients({
+  clients,
+  currency = 'USD',
+  isLoading,
+}: TopClientsProps) {
   if (isLoading) {
     return (
       <Card>
@@ -81,7 +86,7 @@ export function TopClients({ clients, isLoading }: TopClientsProps) {
                 </div>
               </div>
               <span className='text-sm font-semibold'>
-                {formatCurrency(client.totalRevenue)}
+                {formatCurrency(client.totalRevenue, currency)}
               </span>
             </div>
           ))}

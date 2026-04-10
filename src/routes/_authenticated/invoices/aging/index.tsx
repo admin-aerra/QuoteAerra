@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { Skeleton } from '@/components/ui/skeleton'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
@@ -7,9 +8,12 @@ import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { AgingReportTable } from '@/features/invoices/components/aging-report-table'
 import { AgingSummaryCards } from '@/features/invoices/components/aging-summary-cards'
-import { invoices } from '@/features/invoices/data/mock-data'
+import { useInvoices } from '@/features/invoices/hooks/use-invoices'
 
 export function AgingReport() {
+  const { data, isLoading } = useInvoices({ pageSize: 1000 })
+  const invoices = data?.data ?? []
+
   return (
     <>
       <Header fixed>
@@ -29,11 +33,24 @@ export function AgingReport() {
           </p>
         </div>
 
-        {/* Summary Cards */}
-        <AgingSummaryCards invoices={invoices} />
+        {isLoading ? (
+          <>
+            <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className='h-28 w-full rounded-xl' />
+              ))}
+            </div>
+            <Skeleton className='h-96 w-full rounded-xl' />
+          </>
+        ) : (
+          <>
+            {/* Summary Cards */}
+            <AgingSummaryCards invoices={invoices} />
 
-        {/* Detailed Aging Table */}
-        <AgingReportTable invoices={invoices} />
+            {/* Detailed Aging Table */}
+            <AgingReportTable invoices={invoices} />
+          </>
+        )}
       </Main>
     </>
   )
