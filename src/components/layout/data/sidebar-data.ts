@@ -7,7 +7,6 @@ import {
   ScrollText,
   Settings,
   HelpCircle,
-  FileBadge,
   Archive,
   Command,
   Palette,
@@ -15,11 +14,6 @@ import {
 import { type SidebarData } from '../types'
 
 export const sidebarData: SidebarData = {
-  user: {
-    name: 'Admin',
-    email: 'admin@qmaker.app',
-    avatar: '/avatars/shadcn.jpg',
-  },
   teams: [
     {
       name: 'QMaker',
@@ -65,37 +59,6 @@ export const sidebarData: SidebarData = {
           title: 'Templates',
           url: '/templates',
           icon: Palette,
-        },
-      ],
-    },
-    {
-      title: 'Pages',
-      items: [
-        {
-          title: 'Auth',
-          icon: FileBadge,
-          items: [
-            {
-              title: 'Sign In',
-              url: '/sign-in',
-            },
-            {
-              title: 'Sign In (2 Col)',
-              url: '/sign-in-2',
-            },
-            {
-              title: 'Sign Up',
-              url: '/sign-up',
-            },
-            {
-              title: 'Forgot Password',
-              url: '/forgot-password',
-            },
-            {
-              title: 'OTP',
-              url: '/otp',
-            },
-          ],
         },
         {
           title: 'Help Center',

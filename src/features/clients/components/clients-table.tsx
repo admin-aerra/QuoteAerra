@@ -25,6 +25,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
+import { DataTable } from '@/components/data-table/data-table'
 import { getClientColumns } from '../data/columns'
 import { type ClientData, useClients } from '../hooks/use-clients'
 import { useClients as useClientsContext } from './clients-provider'
@@ -170,7 +171,7 @@ export function ClientsTable() {
         ]}
       />
 
-      <div className='rounded-md border'>
+      <DataTable>
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -218,7 +219,7 @@ export function ClientsTable() {
             )}
           </TableBody>
         </Table>
-      </div>
+      </DataTable>
       <DataTablePagination table={table} />
     </div>
   )

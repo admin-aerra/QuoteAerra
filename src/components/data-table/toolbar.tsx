@@ -30,56 +30,68 @@ export function DataTableToolbar<TData>({
     table.getState().columnFilters.length > 0 || table.getState().globalFilter
 
   return (
-    <div className='flex items-center justify-between'>
-      <div className='flex flex-1 flex-col-reverse items-start gap-y-2 sm:flex-row sm:items-center sm:space-x-2'>
-        {searchKey ? (
-          <Input
-            placeholder={searchPlaceholder}
-            value={
-              (table.getColumn(searchKey)?.getFilterValue() as string) ?? ''
-            }
-            onChange={(event) =>
-              table.getColumn(searchKey)?.setFilterValue(event.target.value)
-            }
-            className='h-8 w-[150px] lg:w-[250px]'
-          />
-        ) : (
-          <Input
-            placeholder={searchPlaceholder}
-            value={table.getState().globalFilter ?? ''}
-            onChange={(event) => table.setGlobalFilter(event.target.value)}
-            className='h-8 w-[150px] lg:w-[250px]'
-          />
-        )}
-        <div className='flex gap-x-2'>
-          {filters.map((filter) => {
-            const column = table.getColumn(filter.columnId)
-            if (!column) return null
-            return (
-              <DataTableFacetedFilter
-                key={filter.columnId}
-                column={column}
-                title={filter.title}
-                options={filter.options}
-              />
-            )
-          })}
+    <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+      {/* Search and filters stack on mobile */}
+      <div className='flex flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:space-x-2'>
+        {/* Search input - full width on mobile */}
+        <div className='w-full min-w-10/44 sm:w-auto sm:max-w-sm sm:flex-1'>
+          {searchKey ? (
+            <Input
+              placeholder={searchPlaceholder}
+              value={
+                (table.getColumn(searchKey)?.getFilterValue() as string) ?? ''
+              }
+              onChange={(event) =>
+                table.getColumn(searchKey)?.setFilterValue(event.target.value)
+              }
+              className='h-9 min-h-9 w-full'
+            />
+          ) : (
+            <Input
+              placeholder={searchPlaceholder}
+              value={table.getState().globalFilter ?? ''}
+              onChange={(event) => table.setGlobalFilter(event.target.value)}
+              className='h-9 min-h-9 w-full'
+            />
+          )}
         </div>
-        {isFiltered && (
-          <Button
-            variant='ghost'
-            onClick={() => {
-              table.resetColumnFilters()
-              table.setGlobalFilter('')
-            }}
-            className='h-8 px-2 lg:px-3'
-          >
-            Reset
-            <Cross2Icon className='ms-2 h-4 w-4' />
-          </Button>
-        )}
+
+        {/* Filter buttons - wrap on mobile */}
+        <div className='flex w-full flex-wrap items-center-safe justify-between gap-2'>
+          <div className='flex gap-2'>
+            {filters.map((filter) => {
+              const column = table.getColumn(filter.columnId)
+              if (!column) return null
+              return (
+                <DataTableFacetedFilter
+                  key={filter.columnId}
+                  column={column}
+                  title={filter.title}
+                  options={filter.options}
+                />
+              )
+            })}
+            {isFiltered && (
+              <Button
+                variant='ghost'
+                onClick={() => {
+                  table.resetColumnFilters()
+                  table.setGlobalFilter('')
+                }}
+                className='h-9 min-h-9 px-3'
+              >
+                Reset
+                <Cross2Icon className='ms-2 size-4' />
+              </Button>
+            )}
+          </div>
+
+          {/* View options - right-aligned on desktop, inline on mobile */}
+          <div className='sm:ms-auto'>
+            <DataTableViewOptions table={table} />
+          </div>
+        </div>
       </div>
-      <DataTableViewOptions table={table} />
     </div>
   )
 }

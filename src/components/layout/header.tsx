@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
+import { SearchIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useSearch } from '@/context/search-provider'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
+import { Button } from '@/components/ui/button'
 
 type HeaderProps = React.HTMLAttributes<HTMLElement> & {
   fixed?: boolean
@@ -10,6 +13,7 @@ type HeaderProps = React.HTMLAttributes<HTMLElement> & {
 
 export function Header({ className, fixed, children, ...props }: HeaderProps) {
   const [offset, setOffset] = useState(0)
+  const { setOpen } = useSearch()
 
   useEffect(() => {
     const onScroll = () => {
@@ -41,8 +45,23 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
             'after:absolute after:inset-0 after:-z-10 after:bg-background/20 after:backdrop-blur-lg'
         )}
       >
-        <SidebarTrigger variant='outline' className='max-md:scale-125' />
+        {/* Sidebar trigger with proper 44×44px touch target on mobile */}
+        <div className='flex h-11 w-11 items-center justify-center md:h-auto md:w-auto'>
+          <SidebarTrigger variant='outline' className='size-7' />
+        </div>
         <Separator orientation='vertical' className='h-6' />
+        
+        {/* Mobile search icon - opens CommandMenu */}
+        <Button
+          variant='ghost'
+          size='icon'
+          className='flex md:hidden h-11 w-11'
+          onClick={() => setOpen(true)}
+          aria-label='Search'
+        >
+          <SearchIcon size={20} />
+        </Button>
+        
         {children}
       </div>
     </header>

@@ -36,6 +36,61 @@
       font-size: 16px !important;
     }
   }
+
+  /* --- Touch Optimization for Mobile Devices --- */
+  /* Prevent double-tap zoom on buttons and links (WCAG 2.5.5 Target Size) */
+  @media (hover: none) and (pointer: coarse) {
+    button,
+    a,
+    [role='button'],
+    input[type='submit'],
+    input[type='reset'],
+    input[type='button'],
+    input[type='checkbox'],
+    input[type='radio'],
+    select {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Suppress hover states on touch devices - they persist after tap */
+    button:hover,
+    a:hover,
+    [role='button']:hover {
+      @media (hover: none) {
+        background-color: transparent;
+        color: inherit;
+      }
+    }
+  }
+}
+
+@utility mobile-touch-target {
+  /* Ensures minimum 44x44px touch target for accessibility */
+  min-height: 44px;
+  min-width: 44px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@utility form-grid {
+  /* Responsive form grid: 1 column on mobile, 2 columns on md+ */
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@utility form-grid-3 {
+  /* Responsive form grid: 1 column on mobile, 3 columns on lg+ */
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 @utility container {

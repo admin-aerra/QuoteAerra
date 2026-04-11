@@ -15,7 +15,7 @@ const RANGES: { value: DateRange; label: string }[] = [
 
 export function DateRangeFilter({ value, onChange }: DateRangeFilterProps) {
   return (
-    <div className='flex items-center gap-1 rounded-lg bg-muted p-1'>
+    <div className='flex items-center justify-around gap-1 rounded-lg bg-muted p-1'>
       {RANGES.map((range) => (
         <Button
           key={range.value}

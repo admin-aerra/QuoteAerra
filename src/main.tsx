@@ -9,8 +9,9 @@ import {
 import { RouterProvider, createRouter } from '@tanstack/react-router'
 import { AuthSessionMissingError } from '@supabase/supabase-js'
 import { toast } from 'sonner'
-import { useAuthStore } from '@/stores/auth-store'
+import { initAuthListener, useAuthStore } from '@/stores/auth-store'
 import { handleServerError } from '@/lib/handle-server-error'
+import { supabase } from '@/lib/supabase/client'
 import { DirectionProvider } from './context/direction-provider'
 import { FontProvider } from './context/font-provider'
 import { ThemeProvider } from './context/theme-provider'
@@ -99,6 +100,28 @@ declare module '@tanstack/react-router' {
     router: typeof router
   }
 }
+
+// Initialize auth state listener and fetch initial session
+async function initializeApp() {
+  // Set up auth state change listener
+  initAuthListener()
+  
+  // Fetch initial session to populate user data
+  try {
+    const { data: { session } } = await supabase.auth.getSession()
+    if (session?.user) {
+      useAuthStore.getState().setUser(session.user)
+    } else {
+      useAuthStore.getState().setUser(null)
+    }
+  } catch {
+    // If session fetch fails, set auth state to not authenticated
+    useAuthStore.getState().setUser(null)
+  }
+}
+
+// Run initialization
+initializeApp()
 
 // Render the app
 const rootElement = document.getElementById('root')!

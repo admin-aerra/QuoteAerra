@@ -85,7 +85,6 @@ export function Dashboard() {
       <Header fixed>
         <Search />
         <div className='ms-auto flex items-center space-x-4'>
-          <DateRangeFilter value={dateRange} onChange={setDateRange} />
           <ThemeSwitch />
           <ConfigDrawer />
           <ProfileDropdown />
@@ -93,12 +92,15 @@ export function Dashboard() {
       </Header>
 
       <Main className='flex flex-1 flex-col gap-6'>
-        {/* Page Header */}
-        <div>
-          <h1 className='text-2xl font-bold tracking-tight'>Dashboard</h1>
-          <p className='text-muted-foreground'>
-            Overview of your business metrics and recent activity.
-          </p>
+        {/* Page Header with Date Range Filter */}
+        <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+          <div>
+            <h1 className='text-2xl font-bold tracking-tight'>Dashboard</h1>
+            <p className='text-muted-foreground'>
+              Overview of your business metrics and recent activity.
+            </p>
+          </div>
+          <DateRangeFilter value={dateRange} onChange={setDateRange} />
         </div>
 
         {/* KPI Cards */}
