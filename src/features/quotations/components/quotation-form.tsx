@@ -1,10 +1,11 @@
 /* eslint-disable react-hooks/incompatible-library */
 import { useMemo, useState } from 'react'
-import { format } from 'date-fns'
+import { format, parseISO } from 'date-fns'
 import { useForm, FormProvider, type DefaultValues } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { Loader2, ArrowLeft } from 'lucide-react'
+import { CURRENCIES } from '@/lib/currency'
 import { useNextQuotationNumber } from '@/lib/document-number'
 import { formatCurrency } from '@/lib/formatters'
 import type { Json } from '@/lib/supabase/database.types'
@@ -21,6 +22,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { DatePicker } from '@/components/ui/date-picker'
 import {
   FormControl,
   FormField,
@@ -28,7 +30,13 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { useSettings } from '@/features/settings/hooks/use-settings'
@@ -250,10 +258,44 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
             {/* Client & Dates */}
             <Card>
               <CardHeader>
-                <CardTitle>Client & Dates</CardTitle>
-                <CardDescription>
-                  Select the client and set the validity period.
-                </CardDescription>
+                <div className='flex items-center justify-between'>
+                  <div>
+                    <CardTitle>Client & Dates</CardTitle>
+                    <CardDescription>
+                      Select the client and set the validity period.
+                    </CardDescription>
+                  </div>
+                  <FormField
+                    control={form.control}
+                    name='currency'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className='text-xs'>Currency</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          value={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder='Select' />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {CURRENCIES.map((currency) => (
+                              <SelectItem
+                                key={currency.value}
+                                value={currency.value}
+                              >
+                                {currency.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
               </CardHeader>
               <CardContent className='space-y-4'>
                 <ClientCombobox
@@ -268,7 +310,13 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
                       <FormItem>
                         <FormLabel>Issue Date *</FormLabel>
                         <FormControl>
-                          <Input type='date' {...field} />
+                          <DatePicker
+                            date={field.value ? parseISO(field.value) : undefined}
+                            onSelect={(date) =>
+                              field.onChange(date ? format(date, 'yyyy-MM-dd') : '')
+                            }
+                            placeholder='Select issue date'
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -281,26 +329,19 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
                       <FormItem>
                         <FormLabel>Valid Until *</FormLabel>
                         <FormControl>
-                          <Input type='date' {...field} />
+                          <DatePicker
+                            date={field.value ? parseISO(field.value) : undefined}
+                            onSelect={(date) =>
+                              field.onChange(date ? format(date, 'yyyy-MM-dd') : '')
+                            }
+                            placeholder='Select valid until date'
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
                 </div>
-                <FormField
-                  control={form.control}
-                  name='currency'
-                  render={({ field }) => (
-                    <FormItem className='max-w-xs'>
-                      <FormLabel>Currency</FormLabel>
-                      <FormControl>
-                        <Input placeholder='USD' {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
               </CardContent>
             </Card>
 

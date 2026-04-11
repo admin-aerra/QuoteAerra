@@ -13,14 +13,16 @@ export function LineItemsTable() {
 
   const lineItems = watch('line_items') ?? []
 
-  const handleFieldChange = (index: number) => {
+  const handleFieldChange = (index: number, fieldName?: 'quantity' | 'unit_price', fieldValue?: number) => {
     const item = lineItems[index]
     if (item) {
-      const amount = calculateLineItemAmount(
-        Number(item.quantity) || 0,
-        Number(item.unit_price) || 0
-      )
-      setValue(`line_items.${index}.amount`, amount, { shouldDirty: true })
+      // Use the new field value if provided, otherwise use the current watched value
+      const quantity = fieldName === 'quantity' ? (Number(fieldValue) || 0) : (Number(item.quantity) || 0)
+      const unitPrice = fieldName === 'unit_price' ? (Number(fieldValue) || 0) : (Number(item.unit_price) || 0)
+      
+      const amount = calculateLineItemAmount(quantity, unitPrice)
+      // Update the entire line item object to ensure proper reactivity
+      setValue(`line_items.${index}`, { ...item, quantity, unit_price: unitPrice, amount }, { shouldDirty: true, shouldTouch: true })
     }
   }
 
@@ -87,10 +89,11 @@ export function LineItemsTable() {
                     valueAsNumber: true,
                   })}
                   onChange={(e) => {
+                    const value = Number(e.target.value) || 0
                     register(`line_items.${index}.quantity`, {
                       valueAsNumber: true,
                     }).onChange(e)
-                    handleFieldChange(index)
+                    handleFieldChange(index, 'quantity', value)
                   }}
                   className='border-0 bg-transparent text-center shadow-none focus-visible:ring-0'
                 />
@@ -104,10 +107,11 @@ export function LineItemsTable() {
                     valueAsNumber: true,
                   })}
                   onChange={(e) => {
+                    const value = Number(e.target.value) || 0
                     register(`line_items.${index}.unit_price`, {
                       valueAsNumber: true,
                     }).onChange(e)
-                    handleFieldChange(index)
+                    handleFieldChange(index, 'unit_price', value)
                   }}
                   className='border-0 bg-transparent text-center shadow-none focus-visible:ring-0'
                 />

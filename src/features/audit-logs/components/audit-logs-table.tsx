@@ -49,12 +49,15 @@ interface AuditLogsTableProps {
 export function AuditLogsTable({ onViewDetails }: AuditLogsTableProps) {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
   const [rowSelection, setRowSelection] = useState({})
-  const [globalFilter, setGlobalFilter] = useState('')
   const [entityFilter, setEntityFilter] = useState<string | null>(null)
   const [actionFilter, setActionFilter] = useState<string | null>(null)
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 15 })
 
-  const { data, isLoading, isFetching } = useAuditLogs({
+  const [columnFilters, setColumnFilters] = useState<
+    Array<{ id: string; value: unknown }>
+  >([])
+
+  const { data, isLoading, isFetching, error } = useAuditLogs({
     page: pagination.pageIndex,
     pageSize: pagination.pageSize,
     entityType: entityFilter,
@@ -78,13 +81,13 @@ export function AuditLogsTable({ onViewDetails }: AuditLogsTableProps) {
       columnVisibility,
       rowSelection,
       pagination,
-      globalFilter,
+      columnFilters,
     },
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
     onColumnVisibilityChange: setColumnVisibility,
     onPaginationChange: setPagination,
-    onGlobalFilterChange: setGlobalFilter,
+    onColumnFiltersChange: setColumnFilters,
     getCoreRowModel: getCoreRowModel(),
   })
 
@@ -97,7 +100,22 @@ export function AuditLogsTable({ onViewDetails }: AuditLogsTableProps) {
       | undefined
     setEntityFilter(entityVal ?? null)
     setActionFilter(actionVal ?? null)
-  }, [table.getState().columnFilters, table])
+  }, [columnFilters])
+
+  if (error) {
+    return (
+      <div className='flex flex-1 items-center justify-center'>
+        <div className='text-center'>
+          <p className='text-sm text-destructive'>
+            Failed to load audit logs. Please try again.
+          </p>
+          <p className='mt-2 text-xs text-muted-foreground'>
+            {(error as Error).message}
+          </p>
+        </div>
+      </div>
+    )
+  }
 
   if (isLoading) {
     return (
@@ -114,7 +132,6 @@ export function AuditLogsTable({ onViewDetails }: AuditLogsTableProps) {
     <div className='flex flex-1 flex-col gap-4'>
       <DataTableToolbar
         table={table}
-        searchPlaceholder='Search audit logs...'
         filters={[
           {
             columnId: 'entity_type',

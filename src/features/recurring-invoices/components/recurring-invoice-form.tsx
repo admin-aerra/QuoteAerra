@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/incompatible-library */
 import { useMemo, useState } from 'react'
 import { z } from 'zod'
-import { format, addMonths, addWeeks, addQuarters, addYears } from 'date-fns'
+import { format, parseISO, addMonths, addWeeks, addQuarters, addYears } from 'date-fns'
 import { useForm, FormProvider, type DefaultValues } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
@@ -17,6 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { DatePicker } from '@/components/ui/date-picker'
 import {
   FormControl,
   FormField,
@@ -178,22 +179,22 @@ export function RecurringInvoiceForm({
     mode: 'onChange',
   })
 
-  const lineItems = form.watch('line_items')
-  const taxRate = form.watch('tax_rate')
+  const lineItems = form.watch('line_items') ?? []
+  const taxRate = form.watch('tax_rate') ?? 0
   const startDate = form.watch('start_date')
   const frequency = form.watch('frequency')
   const currency = form.watch('currency')
 
   const calculations = useMemo(() => {
     return calculateQuotation({
-      lineItems: lineItems.map((item) => ({
-        quantity: item.quantity,
-        unitPrice: item.unit_price,
-        taxRate: item.tax_rate,
+      lineItems: (lineItems ?? []).map((item) => ({
+        quantity: Number(item.quantity) || 0,
+        unitPrice: Number(item.unit_price) || 0,
+        taxRate: Number(item.tax_rate) || 0,
       })),
       discountType: null,
       discountValue: 0,
-      taxRate,
+      taxRate: Number(taxRate) || 0,
     })
   }, [lineItems, taxRate])
 
@@ -306,7 +307,13 @@ export function RecurringInvoiceForm({
                       <FormItem>
                         <FormLabel>Start Date *</FormLabel>
                         <FormControl>
-                          <Input type='date' {...field} />
+                          <DatePicker
+                            date={field.value ? parseISO(field.value) : undefined}
+                            onSelect={(date) =>
+                              field.onChange(date ? format(date, 'yyyy-MM-dd') : '')
+                            }
+                            placeholder='Select start date'
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -319,10 +326,12 @@ export function RecurringInvoiceForm({
                       <FormItem>
                         <FormLabel>End Date</FormLabel>
                         <FormControl>
-                          <Input
-                            type='date'
-                            {...field}
-                            value={field.value ?? ''}
+                          <DatePicker
+                            date={field.value ? parseISO(field.value) : undefined}
+                            onSelect={(date) =>
+                              field.onChange(date ? format(date, 'yyyy-MM-dd') : '')
+                            }
+                            placeholder='Select end date (optional)'
                           />
                         </FormControl>
                         <FormMessage />
