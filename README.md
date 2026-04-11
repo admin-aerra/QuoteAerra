@@ -2,8 +2,6 @@
 
 A comprehensive web application for creating, managing, and tracking business quotations and invoices. Built with React, Vite, TanStack Router, and shadcn/ui.
 
-![QMaker Dashboard](public/images/qmaker-preview.png)
-
 ## Features
 
 - **Dashboard** — Real-time KPIs, revenue charts, status distribution, recent activity, top clients, and upcoming deadlines
