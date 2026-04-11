@@ -105,10 +105,12 @@ declare module '@tanstack/react-router' {
 async function initializeApp() {
   // Set up auth state change listener
   initAuthListener()
-  
+
   // Fetch initial session to populate user data
   try {
-    const { data: { session } } = await supabase.auth.getSession()
+    const {
+      data: { session },
+    } = await supabase.auth.getSession()
     if (session?.user) {
       useAuthStore.getState().setUser(session.user)
     } else {

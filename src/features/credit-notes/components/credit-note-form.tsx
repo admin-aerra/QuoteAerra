@@ -383,7 +383,7 @@ export function CreditNoteForm({ initialData, mode }: CreditNoteFormProps) {
 
           {/* Summary Sidebar */}
           <div className='space-y-6'>
-            <Card className='sticky top-4'>
+            <Card className='lg:sticky lg:top-4'>
               <CardHeader>
                 <CardTitle>Summary</CardTitle>
                 <CardDescription>Credit note overview.</CardDescription>

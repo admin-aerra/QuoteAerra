@@ -81,7 +81,7 @@ export function AuditLogDetailDialog({
             <h4 className='text-sm font-medium text-muted-foreground'>
               Metadata
             </h4>
-            <div className='grid grid-cols-2 gap-2 text-sm'>
+            <div className='grid grid-cols-1 gap-2 text-sm md:grid-cols-2'>
               <div>
                 <p className='text-muted-foreground'>Entity ID</p>
                 <p className='font-mono text-xs'>{log.entity_id}</p>

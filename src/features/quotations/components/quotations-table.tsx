@@ -34,6 +34,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
+import { DataTable } from '@/components/data-table/data-table'
 import { createColumns } from '../data/columns'
 import { type QuotationData, useQuotations } from '../hooks/use-quotations'
 import { DeleteQuotationDialog } from './delete-quotation-dialog'
@@ -229,7 +230,7 @@ export function QuotationsTable() {
         ]}
       />
 
-      <div className='rounded-md border'>
+      <DataTable>
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -279,7 +280,7 @@ export function QuotationsTable() {
             )}
           </TableBody>
         </Table>
-      </div>
+      </DataTable>
       <DataTablePagination table={table} />
       <DeleteQuotationDialog
         open={deleteOpen}

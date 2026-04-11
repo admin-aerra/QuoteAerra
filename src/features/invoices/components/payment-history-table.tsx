@@ -37,7 +37,7 @@ export function PaymentHistoryTable({ payments }: PaymentHistoryTableProps) {
   const totalPaid = payments.reduce((sum, p) => sum + p.amount, 0)
 
   return (
-    <div className='space-y-3'>
+    <div className='overflow-x-auto rounded-md border'>
       <Table>
         <TableHeader>
           <TableRow>

@@ -158,7 +158,7 @@ export function ClientDialog() {
             onSubmit={form.handleSubmit(onSubmit)}
             className='space-y-4'
           >
-            <div className='grid grid-cols-2 gap-4'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <FormField
                 control={form.control}
                 name='name'
@@ -187,7 +187,7 @@ export function ClientDialog() {
               />
             </div>
 
-            <div className='grid grid-cols-2 gap-4'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <FormField
                 control={form.control}
                 name='email'
@@ -237,7 +237,7 @@ export function ClientDialog() {
               )}
             />
 
-            <div className='grid grid-cols-2 gap-4'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <FormField
                 control={form.control}
                 name='tax_number'

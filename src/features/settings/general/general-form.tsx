@@ -117,7 +117,7 @@ export function GeneralForm() {
         <div className='space-y-4'>
           <h3 className='text-lg font-medium'>Document Numbering</h3>
           <Separator />
-          <div className='grid grid-cols-2 gap-4'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
             <FormField
               control={form.control}
               name='quotation_prefix'
@@ -151,7 +151,7 @@ export function GeneralForm() {
               )}
             />
           </div>
-          <div className='grid grid-cols-2 gap-4'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
             <FormField
               control={form.control}
               name='quotation_start_number'
@@ -191,7 +191,7 @@ export function GeneralForm() {
         <div className='space-y-4'>
           <h3 className='text-lg font-medium'>Default Dates</h3>
           <Separator />
-          <div className='grid grid-cols-2 gap-4'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
             <FormField
               control={form.control}
               name='default_validity_days'
@@ -231,7 +231,7 @@ export function GeneralForm() {
         <div className='space-y-4'>
           <h3 className='text-lg font-medium'>Defaults</h3>
           <Separator />
-          <div className='grid grid-cols-2 gap-4'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
             <FormField
               control={form.control}
               name='country_code'

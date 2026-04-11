@@ -6,10 +6,7 @@ import { supabase } from '@/lib/supabase/client'
 
 // --- KPI Cards ---
 
-export function useDashboardKPIs(dateRange?: {
-  from: string
-  to: string
-}) {
+export function useDashboardKPIs(dateRange?: { from: string; to: string }) {
   return useQuery({
     queryKey: ['dashboard-kpis', dateRange],
     queryFn: async () => {
@@ -129,10 +126,7 @@ export function useStatusDistribution() {
       // Count by status
       const statusCounts = new Map<string, number>()
       ;[...(qtData ?? []), ...(invData ?? [])].forEach((item) => {
-        statusCounts.set(
-          item.status,
-          (statusCounts.get(item.status) ?? 0) + 1
-        )
+        statusCounts.set(item.status, (statusCounts.get(item.status) ?? 0) + 1)
       })
 
       return Array.from(statusCounts.entries()).map(([status, count]) => ({
@@ -232,9 +226,7 @@ export function useUpcomingDeadlines(daysAhead: number = 30) {
     queryKey: ['dashboard-upcoming-deadlines', daysAhead],
     queryFn: async () => {
       const today = new Date().toISOString().split('T')[0]
-      const futureDate = new Date(
-        Date.now() + daysAhead * 24 * 60 * 60 * 1000
-      )
+      const futureDate = new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000)
         .toISOString()
         .split('T')[0]
 

@@ -53,102 +53,105 @@ export function LineItemsTable() {
         </Button>
       </div>
 
-      <div className='rounded-md border'>
-        {/* Header */}
-        <div className='grid grid-cols-12 gap-4 border-b bg-muted/50 px-4 py-3 text-sm font-medium text-muted-foreground'>
-          <div className='col-span-5'>Description</div>
-          <div className='col-span-2 text-center'>Quantity</div>
-          <div className='col-span-2 text-center'>Unit Price</div>
-          <div className='col-span-1 text-center'>Tax %</div>
-          <div className='col-span-1 text-right'>Amount</div>
-          <div className='col-span-1 w-12' />
-        </div>
-
-        {/* Rows */}
-        {fields.map((field, index) => (
-          <div
-            key={field.id}
-            className='grid grid-cols-12 items-center gap-4 border-b px-4 py-2 last:border-b-0'
-          >
-            <div className='col-span-5'>
-              <Input
-                {...register(`line_items.${index}.description`)}
-                placeholder='Item description'
-                className='border-0 bg-transparent px-0 shadow-none focus-visible:ring-0'
-              />
-            </div>
-            <div className='col-span-2'>
-              <Input
-                type='number'
-                min={0}
-                {...register(`line_items.${index}.quantity`, {
-                  valueAsNumber: true,
-                })}
-                onChange={(e) => {
-                  register(`line_items.${index}.quantity`, {
-                    valueAsNumber: true,
-                  }).onChange(e)
-                  handleFieldChange(index)
-                }}
-                className='border-0 bg-transparent text-center shadow-none focus-visible:ring-0'
-              />
-            </div>
-            <div className='col-span-2'>
-              <Input
-                type='number'
-                min={0}
-                step='0.01'
-                {...register(`line_items.${index}.unit_price`, {
-                  valueAsNumber: true,
-                })}
-                onChange={(e) => {
-                  register(`line_items.${index}.unit_price`, {
-                    valueAsNumber: true,
-                  }).onChange(e)
-                  handleFieldChange(index)
-                }}
-                className='border-0 bg-transparent text-center shadow-none focus-visible:ring-0'
-              />
-            </div>
-            <div className='col-span-1'>
-              <Input
-                type='number'
-                min={0}
-                max={100}
-                {...register(`line_items.${index}.tax_rate`, {
-                  valueAsNumber: true,
-                })}
-                onChange={(e) => {
-                  register(`line_items.${index}.tax_rate`, {
-                    valueAsNumber: true,
-                  }).onChange(e)
-                  handleFieldChange(index)
-                }}
-                className='border-0 bg-transparent text-center shadow-none focus-visible:ring-0'
-              />
-            </div>
-            <div className='col-span-1 text-right font-mono text-sm tabular-nums'>
-              {(Number(lineItems[index]?.amount) || 0).toFixed(2)}
-            </div>
-            <div className='col-span-1 flex justify-end'>
-              <Button
-                type='button'
-                variant='ghost'
-                size='icon'
-                className='h-8 w-8'
-                onClick={() => remove(index)}
-                disabled={fields.length === 1}
-              >
-                <Trash2 className='h-4 w-4' />
-              </Button>
-            </div>
+      {/* Horizontal scroll on mobile for the grid */}
+      <div className='overflow-x-auto rounded-md border'>
+        <div className='min-w-[640px]'>
+          {/* Header */}
+          <div className='grid grid-cols-12 gap-4 border-b bg-muted/50 px-4 py-3 text-sm font-medium text-muted-foreground'>
+            <div className='col-span-5'>Description</div>
+            <div className='col-span-2 text-center'>Quantity</div>
+            <div className='col-span-2 text-center'>Unit Price</div>
+            <div className='col-span-1 text-center'>Tax %</div>
+            <div className='col-span-1 text-right'>Amount</div>
+            <div className='col-span-1 w-12' />
           </div>
-        ))}
 
-        {/* Subtotal footer */}
-        <div className='flex justify-end px-4 py-3 text-sm'>
-          <span className='me-4 text-muted-foreground'>Subtotal:</span>
-          <span className='font-semibold'>{subtotal.toFixed(2)}</span>
+          {/* Rows */}
+          {fields.map((field, index) => (
+            <div
+              key={field.id}
+              className='grid grid-cols-12 items-center gap-4 border-b px-4 py-2 last:border-b-0'
+            >
+              <div className='col-span-5'>
+                <Input
+                  {...register(`line_items.${index}.description`)}
+                  placeholder='Item description'
+                  className='border-0 bg-transparent px-0 shadow-none focus-visible:ring-0'
+                />
+              </div>
+              <div className='col-span-2'>
+                <Input
+                  type='number'
+                  min={0}
+                  {...register(`line_items.${index}.quantity`, {
+                    valueAsNumber: true,
+                  })}
+                  onChange={(e) => {
+                    register(`line_items.${index}.quantity`, {
+                      valueAsNumber: true,
+                    }).onChange(e)
+                    handleFieldChange(index)
+                  }}
+                  className='border-0 bg-transparent text-center shadow-none focus-visible:ring-0'
+                />
+              </div>
+              <div className='col-span-2'>
+                <Input
+                  type='number'
+                  min={0}
+                  step='0.01'
+                  {...register(`line_items.${index}.unit_price`, {
+                    valueAsNumber: true,
+                  })}
+                  onChange={(e) => {
+                    register(`line_items.${index}.unit_price`, {
+                      valueAsNumber: true,
+                    }).onChange(e)
+                    handleFieldChange(index)
+                  }}
+                  className='border-0 bg-transparent text-center shadow-none focus-visible:ring-0'
+                />
+              </div>
+              <div className='col-span-1'>
+                <Input
+                  type='number'
+                  min={0}
+                  max={100}
+                  {...register(`line_items.${index}.tax_rate`, {
+                    valueAsNumber: true,
+                  })}
+                  onChange={(e) => {
+                    register(`line_items.${index}.tax_rate`, {
+                      valueAsNumber: true,
+                    }).onChange(e)
+                    handleFieldChange(index)
+                  }}
+                  className='border-0 bg-transparent text-center shadow-none focus-visible:ring-0'
+                />
+              </div>
+              <div className='col-span-1 text-right font-mono text-sm tabular-nums'>
+                {(Number(lineItems[index]?.amount) || 0).toFixed(2)}
+              </div>
+              <div className='col-span-1 flex justify-end'>
+                <Button
+                  type='button'
+                  variant='ghost'
+                  size='icon'
+                  className='h-8 w-8'
+                  onClick={() => remove(index)}
+                  disabled={fields.length === 1}
+                >
+                  <Trash2 className='h-4 w-4' />
+                </Button>
+              </div>
+            </div>
+          ))}
+
+          {/* Subtotal footer */}
+          <div className='flex justify-end px-4 py-3 text-sm'>
+            <span className='me-4 text-muted-foreground'>Subtotal:</span>
+            <span className='font-semibold'>{subtotal.toFixed(2)}</span>
+          </div>
         </div>
       </div>
     </div>

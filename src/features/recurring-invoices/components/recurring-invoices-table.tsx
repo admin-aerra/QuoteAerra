@@ -36,6 +36,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
+import { DataTable } from '@/components/data-table/data-table'
 import { createColumns } from '../data/columns'
 import {
   type RecurringInvoiceData,
@@ -253,7 +254,7 @@ export function RecurringInvoicesTable() {
         </div>
       )}
 
-      <div className='rounded-md border'>
+      <DataTable>
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -303,7 +304,7 @@ export function RecurringInvoicesTable() {
             )}
           </TableBody>
         </Table>
-      </div>
+      </DataTable>
       <DataTablePagination table={table} />
     </div>
   )

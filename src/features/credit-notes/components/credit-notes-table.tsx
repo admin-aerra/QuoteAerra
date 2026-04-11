@@ -22,6 +22,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
+import { DataTable } from '@/components/data-table/data-table'
 import { createColumns } from '../data/columns'
 import { useCreditNotes } from '../hooks/use-credit-notes'
 
@@ -125,7 +126,7 @@ export function CreditNotesTable() {
         ]}
       />
 
-      <div className='rounded-md border'>
+      <DataTable>
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -175,7 +176,7 @@ export function CreditNotesTable() {
             )}
           </TableBody>
         </Table>
-      </div>
+      </DataTable>
       <DataTablePagination table={table} />
     </div>
   )

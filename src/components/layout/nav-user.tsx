@@ -26,8 +26,8 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { SignOutDialog } from '@/components/sign-out-dialog'
 import { Skeleton } from '@/components/ui/skeleton'
+import { SignOutDialog } from '@/components/sign-out-dialog'
 
 type NavUserProps = {
   user?: never // No longer accepts user prop - reads from useAuthStore
@@ -39,19 +39,19 @@ type NavUserProps = {
  */
 function getDisplayName(user: User | null): string {
   if (!user) return 'User'
-  
+
   // Try user_metadata.full_name first
   const fullName = user.user_metadata?.full_name
   if (fullName && typeof fullName === 'string' && fullName.trim()) {
     return fullName.trim()
   }
-  
+
   // Fallback to email username
   if (user.email) {
     const emailUsername = user.email.split('@')[0]
     if (emailUsername) return emailUsername
   }
-  
+
   // Final fallback
   return 'User'
 }
@@ -81,7 +81,7 @@ function getAvatarUrl(user: User | null): string | undefined {
 export function NavUser(_props: NavUserProps) {
   const { isMobile } = useSidebar()
   const [open, setOpen] = useDialogState()
-  
+
   // Read from Supabase auth store
   const user = useAuthStore((state) => state.user)
   const isLoading = useAuthStore((state) => state.isLoading)
@@ -99,7 +99,7 @@ export function NavUser(_props: NavUserProps) {
         <SidebarMenuItem>
           <SidebarMenuButton
             size='lg'
-            className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground pointer-events-none'
+            className='pointer-events-none data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
             disabled
           >
             <Skeleton className='h-8 w-8 rounded-lg' />
@@ -177,10 +177,14 @@ export function NavUser(_props: NavUserProps) {
                 <div className='flex items-center gap-2 px-1 py-1.5 text-start text-sm'>
                   <Avatar className='h-8 w-8 rounded-lg'>
                     <AvatarImage src={avatarUrl} alt={displayName} />
-                    <AvatarFallback className='rounded-lg'>{initials}</AvatarFallback>
+                    <AvatarFallback className='rounded-lg'>
+                      {initials}
+                    </AvatarFallback>
                   </Avatar>
                   <div className='grid flex-1 text-start text-sm leading-tight'>
-                    <span className='truncate font-semibold'>{displayName}</span>
+                    <span className='truncate font-semibold'>
+                      {displayName}
+                    </span>
                     <span className='truncate text-xs'>{user.email}</span>
                   </div>
                 </div>

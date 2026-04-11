@@ -72,7 +72,7 @@ export function TemplatePreview({ template, onBack }: TemplatePreviewProps) {
           <Separator className='mb-6' />
 
           {/* Bill To Section */}
-          <div className='mb-6 grid grid-cols-2 gap-6'>
+          <div className='mb-6 grid grid-cols-1 gap-6 md:grid-cols-2'>
             <div>
               <p className='mb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase'>
                 Bill To

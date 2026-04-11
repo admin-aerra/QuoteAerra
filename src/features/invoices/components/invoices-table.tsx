@@ -35,6 +35,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
+import { DataTable } from '@/components/data-table/data-table'
 import { createColumns } from '../data/columns'
 import { type InvoiceData, useInvoices } from '../hooks/use-invoices'
 
@@ -241,7 +242,7 @@ export function InvoicesTable() {
         </div>
       )}
 
-      <div className='rounded-md border'>
+      <DataTable>
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -291,7 +292,7 @@ export function InvoicesTable() {
             )}
           </TableBody>
         </Table>
-      </div>
+      </DataTable>
       <DataTablePagination table={table} />
     </div>
   )

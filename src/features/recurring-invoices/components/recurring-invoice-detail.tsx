@@ -234,40 +234,46 @@ export function RecurringInvoiceDetail({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Description</TableHead>
-                <TableHead className='text-right'>Qty</TableHead>
-                <TableHead className='text-right'>Unit Price</TableHead>
-                <TableHead className='text-right'>Tax</TableHead>
-                <TableHead className='text-right'>Amount</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {recurringInvoice.line_items.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className='font-medium'>
-                    {item.description}
-                  </TableCell>
-                  <TableCell className='text-right'>{item.quantity}</TableCell>
-                  <TableCell className='text-right'>
-                    {formatCurrency(
-                      item.unit_price,
-                      recurringInvoice.currency ?? 'USD'
-                    )}
-                  </TableCell>
-                  <TableCell className='text-right'>{item.tax_rate}%</TableCell>
-                  <TableCell className='text-right font-medium'>
-                    {formatCurrency(
-                      item.amount,
-                      recurringInvoice.currency ?? 'USD'
-                    )}
-                  </TableCell>
+          <div className='overflow-x-auto'>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Description</TableHead>
+                  <TableHead className='text-right'>Qty</TableHead>
+                  <TableHead className='text-right'>Unit Price</TableHead>
+                  <TableHead className='text-right'>Tax</TableHead>
+                  <TableHead className='text-right'>Amount</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {recurringInvoice.line_items.map((item) => (
+                  <TableRow key={item.id}>
+                    <TableCell className='font-medium'>
+                      {item.description}
+                    </TableCell>
+                    <TableCell className='text-right'>
+                      {item.quantity}
+                    </TableCell>
+                    <TableCell className='text-right'>
+                      {formatCurrency(
+                        item.unit_price,
+                        recurringInvoice.currency ?? 'USD'
+                      )}
+                    </TableCell>
+                    <TableCell className='text-right'>
+                      {item.tax_rate}%
+                    </TableCell>
+                    <TableCell className='text-right font-medium'>
+                      {formatCurrency(
+                        item.amount,
+                        recurringInvoice.currency ?? 'USD'
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 
@@ -280,37 +286,41 @@ export function RecurringInvoiceDetail({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Invoice #</TableHead>
-                <TableHead>Due Date</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {upcomingInvoices.map((inv, i) => (
-                <TableRow key={i}>
-                  <TableCell className='font-medium'>{inv.number}</TableCell>
-                  <TableCell>{formatDate(inv.date)}</TableCell>
-                  <TableCell>
-                    {formatCurrency(
-                      recurringInvoice.total,
-                      recurringInvoice.currency ?? 'USD'
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={inv.status === 'pending' ? 'default' : 'outline'}
-                    >
-                      {inv.status}
-                    </Badge>
-                  </TableCell>
+          <div className='overflow-x-auto'>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Invoice #</TableHead>
+                  <TableHead>Due Date</TableHead>
+                  <TableHead>Amount</TableHead>
+                  <TableHead>Status</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {upcomingInvoices.map((inv, i) => (
+                  <TableRow key={i}>
+                    <TableCell className='font-medium'>{inv.number}</TableCell>
+                    <TableCell>{formatDate(inv.date)}</TableCell>
+                    <TableCell>
+                      {formatCurrency(
+                        recurringInvoice.total,
+                        recurringInvoice.currency ?? 'USD'
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={
+                          inv.status === 'pending' ? 'default' : 'outline'
+                        }
+                      >
+                        {inv.status}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 

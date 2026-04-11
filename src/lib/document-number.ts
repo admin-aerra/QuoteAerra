@@ -37,7 +37,12 @@ export function useNextQuotationNumber() {
   const { data: settings } = useSettings()
 
   return useQuery({
-    queryKey: ['document-number', 'quotation'],
+    queryKey: [
+      'document-number',
+      'quotation',
+      settings?.quotation_start_number,
+      settings?.quotation_prefix,
+    ],
     queryFn: async () => {
       const { count, error } = await supabase
         .from('quotations')
@@ -65,7 +70,12 @@ export function useNextInvoiceNumber() {
   const { data: settings } = useSettings()
 
   return useQuery({
-    queryKey: ['document-number', 'invoice'],
+    queryKey: [
+      'document-number',
+      'invoice',
+      settings?.invoice_start_number,
+      settings?.invoice_prefix,
+    ],
     queryFn: async () => {
       const { count, error } = await supabase
         .from('invoices')

@@ -34,8 +34,10 @@ import {
 } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
-import type { ClientSuggestion } from '@/features/quotations/components/client-combobox'
-import { ClientCombobox } from '@/features/quotations/components/client-combobox'
+import {
+  ClientCombobox,
+  type ClientSuggestion,
+} from '@/features/quotations/components/client-combobox'
 import { LineItemsTable } from '@/features/quotations/components/line-items-table'
 import { TaxSelector } from '@/features/quotations/components/tax-selector'
 import { calculateQuotation } from '@/features/quotations/lib/calculations'
@@ -296,7 +298,7 @@ export function RecurringInvoiceForm({
                   selectedClient={selectedClient}
                   onSelect={handleSelectClient}
                 />
-                <div className='grid grid-cols-3 gap-4'>
+                <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
                   <FormField
                     control={form.control}
                     name='start_date'
@@ -426,7 +428,7 @@ export function RecurringInvoiceForm({
 
           {/* Summary Sidebar */}
           <div className='space-y-6'>
-            <Card className='sticky top-4'>
+            <Card className='lg:sticky lg:top-4'>
               <CardHeader>
                 <CardTitle>Summary</CardTitle>
                 <CardDescription>Live calculation preview.</CardDescription>

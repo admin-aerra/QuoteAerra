@@ -96,7 +96,7 @@ export function AccountForm() {
         <div className='space-y-4'>
           <h3 className='text-lg font-medium'>Preferences</h3>
           <Separator />
-          <div className='grid grid-cols-2 gap-4'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
             <FormField
               control={form.control}
               name='language'
@@ -181,7 +181,7 @@ export function AccountForm() {
               </FormItem>
             )}
           />
-          <div className='grid grid-cols-2 gap-4'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
             <FormField
               control={form.control}
               name='new_password'

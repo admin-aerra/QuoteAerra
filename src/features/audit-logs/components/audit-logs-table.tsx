@@ -17,6 +17,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
+import { DataTable } from '@/components/data-table/data-table'
 import { createColumns } from '../data/columns'
 import { useAuditLogs, type AuditLogEntry } from '../hooks/use-audit-logs'
 
@@ -131,7 +132,7 @@ export function AuditLogsTable({ onViewDetails }: AuditLogsTableProps) {
         </div>
       )}
 
-      <div className='rounded-md border'>
+      <DataTable>
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -178,7 +179,7 @@ export function AuditLogsTable({ onViewDetails }: AuditLogsTableProps) {
             )}
           </TableBody>
         </Table>
-      </div>
+      </DataTable>
       <DataTablePagination table={table} />
     </div>
   )

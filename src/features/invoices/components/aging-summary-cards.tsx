@@ -127,7 +127,7 @@ export function AgingSummaryCards({ invoices }: AgingSummaryCardsProps) {
       </Card>
 
       {/* Bucket Cards */}
-      <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5'>
+      <div className='grid grid-cols-1 gap-4 max-md:grid-cols-1 sm:grid-cols-2 lg:grid-cols-5'>
         {BUCKETS.map((bucket) => {
           const data = summary[bucket.key]
           return (

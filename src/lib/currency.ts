@@ -1,8 +1,8 @@
 // ========================================
 // Currency & Locale Configuration
 // ========================================
-import currencySymbolMap from 'currency-symbol-map'
 import { getNames } from 'country-list'
+import currencySymbolMap from 'currency-symbol-map'
 
 // Common currencies with their display info
 export const CURRENCIES = [
@@ -125,7 +125,9 @@ export const CURRENCY_LOCALE_MAP: Record<string, string> = {
  * Falls back to the currency code if no symbol is found.
  */
 export function getCurrencySymbol(currencyCode: string): string {
-  const symbol = currencySymbolMap(currencyCode as keyof typeof currencySymbolMap)
+  const symbol = currencySymbolMap(
+    currencyCode as keyof typeof currencySymbolMap
+  )
   return symbol || currencyCode
 }
 

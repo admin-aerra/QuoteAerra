@@ -60,7 +60,7 @@ export function ProfileForm() {
         <div className='space-y-4'>
           <h3 className='text-lg font-medium'>Personal Information</h3>
           <Separator />
-          <div className='grid grid-cols-2 gap-4'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
             <FormField
               control={form.control}
               name='first_name'
@@ -88,7 +88,7 @@ export function ProfileForm() {
               )}
             />
           </div>
-          <div className='grid grid-cols-2 gap-4'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
             <FormField
               control={form.control}
               name='email'
@@ -160,7 +160,7 @@ export function ProfileForm() {
               </FormItem>
             )}
           />
-          <div className='grid grid-cols-2 gap-4'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
             <FormField
               control={form.control}
               name='company_tax_id'

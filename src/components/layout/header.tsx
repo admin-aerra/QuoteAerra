@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { SearchIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useSearch } from '@/context/search-provider'
+import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
-import { Button } from '@/components/ui/button'
 
 type HeaderProps = React.HTMLAttributes<HTMLElement> & {
   fixed?: boolean
@@ -50,18 +50,18 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
           <SidebarTrigger variant='outline' className='size-7' />
         </div>
         <Separator orientation='vertical' className='h-6' />
-        
+
         {/* Mobile search icon - opens CommandMenu */}
         <Button
           variant='ghost'
           size='icon'
-          className='flex md:hidden h-11 w-11'
+          className='flex h-11 w-11 md:hidden'
           onClick={() => setOpen(true)}
           aria-label='Search'
         >
           <SearchIcon size={20} />
         </Button>
-        
+
         {children}
       </div>
     </header>

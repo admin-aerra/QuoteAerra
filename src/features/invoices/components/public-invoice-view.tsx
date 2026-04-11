@@ -69,7 +69,7 @@ export function PublicInvoiceView({ token }: PublicInvoiceViewProps) {
       <CardContent>
         <p className='text-lg font-medium'>{data.client_name}</p>
         <p className='text-muted-foreground'>{data.client_email}</p>
-        <div className='mt-4 flex gap-4'>
+        <div className='mt-4 flex flex-col gap-4 md:flex-row'>
           <div>
             <p className='text-sm text-muted-foreground'>Total</p>
             <p className='text-2xl font-bold'>

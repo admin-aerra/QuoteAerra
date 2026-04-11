@@ -279,7 +279,7 @@ export function InvoiceForm({
                   selectedClient={selectedClient}
                   onSelect={handleSelectClient}
                 />
-                <div className='grid grid-cols-2 gap-4'>
+                <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
                   <FormField
                     control={form.control}
                     name='issue_date'
@@ -360,7 +360,7 @@ export function InvoiceForm({
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className='grid grid-cols-2 gap-6'>
+                <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
                   <TaxSelector
                     value={form.watch('tax_rate')}
                     onChange={(val) => form.setValue('tax_rate', val)}
@@ -428,7 +428,7 @@ export function InvoiceForm({
 
           {/* Summary Sidebar */}
           <div className='space-y-6'>
-            <Card className='sticky top-4'>
+            <Card className='lg:sticky lg:top-4'>
               <CardHeader>
                 <CardTitle>Summary</CardTitle>
                 <CardDescription>Live calculation preview.</CardDescription>

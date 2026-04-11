@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { Copy, Check, Link, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
+import {
+  useGenerateShareToken,
+  useDeleteShareToken,
+} from '@/hooks/use-share-token'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -11,7 +15,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { useGenerateShareToken, useDeleteShareToken } from '@/hooks/use-share-token'
 
 interface ShareDialogProps {
   open: boolean
@@ -51,11 +54,14 @@ export function ShareDialog({
   }
 
   const handleRevoke = () => {
-    deleteMutation.mutate({ entityType, entityId }, {
-      onSuccess: () => {
-        toast.success('Share link revoked')
-      },
-    })
+    deleteMutation.mutate(
+      { entityType, entityId },
+      {
+        onSuccess: () => {
+          toast.success('Share link revoked')
+        },
+      }
+    )
   }
 
   return (
@@ -73,8 +79,14 @@ export function ShareDialog({
 
         <div className='space-y-4'>
           {!shareToken ? (
-            <Button onClick={handleGenerate} className='w-full' disabled={generateMutation.isPending}>
-              {generateMutation.isPending ? 'Generating...' : 'Generate Share Link'}
+            <Button
+              onClick={handleGenerate}
+              className='w-full'
+              disabled={generateMutation.isPending}
+            >
+              {generateMutation.isPending
+                ? 'Generating...'
+                : 'Generate Share Link'}
             </Button>
           ) : (
             <>
