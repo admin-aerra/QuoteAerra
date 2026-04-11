@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { format, addDays } from 'date-fns'
+import { format, parseISO, addDays } from 'date-fns'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router'
@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { DatePicker } from '@/components/ui/date-picker'
 import {
   Form,
   FormControl,
@@ -21,7 +22,6 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { StatusBadge } from '@/components/ui/status-badge'
@@ -260,7 +260,13 @@ function ConvertQuotationToInvoice() {
                       <FormItem>
                         <FormLabel>Issue Date *</FormLabel>
                         <FormControl>
-                          <Input type='date' {...field} />
+                          <DatePicker
+                            date={field.value ? parseISO(field.value) : undefined}
+                            onSelect={(date) =>
+                              field.onChange(date ? format(date, 'yyyy-MM-dd') : '')
+                            }
+                            placeholder='Select issue date'
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -273,7 +279,13 @@ function ConvertQuotationToInvoice() {
                       <FormItem>
                         <FormLabel>Due Date *</FormLabel>
                         <FormControl>
-                          <Input type='date' {...field} />
+                          <DatePicker
+                            date={field.value ? parseISO(field.value) : undefined}
+                            onSelect={(date) =>
+                              field.onChange(date ? format(date, 'yyyy-MM-dd') : '')
+                            }
+                            placeholder='Select due date'
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

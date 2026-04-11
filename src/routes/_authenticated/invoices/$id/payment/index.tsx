@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { format } from 'date-fns'
+import { format, parseISO } from 'date-fns'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router'
@@ -17,6 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { DatePicker } from '@/components/ui/date-picker'
 import {
   Form,
   FormControl,
@@ -215,7 +216,13 @@ function RecordPayment() {
                         <FormItem>
                           <FormLabel>Payment Date *</FormLabel>
                           <FormControl>
-                            <Input type='date' {...field} />
+                            <DatePicker
+                              date={field.value ? parseISO(field.value) : undefined}
+                              onSelect={(date) =>
+                                field.onChange(date ? format(date, 'yyyy-MM-dd') : '')
+                              }
+                              placeholder='Select payment date'
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>

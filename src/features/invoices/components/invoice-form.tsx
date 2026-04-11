@@ -1,11 +1,12 @@
 /* eslint-disable react-hooks/incompatible-library */
 import { useMemo, useState } from 'react'
-import { format } from 'date-fns'
+import { format, parseISO } from 'date-fns'
 import { useForm, FormProvider, type DefaultValues } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { Loader2, ArrowLeft } from 'lucide-react'
 import { toast } from 'sonner'
+import { CURRENCIES } from '@/lib/currency'
 import {
   generateDocumentNumber,
   useNextInvoiceNumber,
@@ -21,6 +22,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { DatePicker } from '@/components/ui/date-picker'
 import {
   FormControl,
   FormField,
@@ -28,7 +30,13 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -132,22 +140,22 @@ export function InvoiceForm({
     mode: 'onChange',
   })
 
-  const lineItems = form.watch('line_items')
+  const lineItems = form.watch('line_items') ?? []
   const discountType = form.watch('discount_type')
-  const discountValue = form.watch('discount_value')
-  const taxRate = form.watch('tax_rate')
+  const discountValue = form.watch('discount_value') ?? 0
+  const taxRate = form.watch('tax_rate') ?? 0
   const currency = form.watch('currency')
 
   const calculations = useMemo(() => {
     return calculateQuotation({
-      lineItems: lineItems.map((item) => ({
-        quantity: item.quantity,
-        unitPrice: item.unit_price,
-        taxRate: item.tax_rate,
+      lineItems: (lineItems ?? []).map((item) => ({
+        quantity: Number(item.quantity) || 0,
+        unitPrice: Number(item.unit_price) || 0,
+        taxRate: Number(item.tax_rate) || 0,
       })),
       discountType: discountType ?? null,
-      discountValue,
-      taxRate,
+      discountValue: Number(discountValue) || 0,
+      taxRate: Number(taxRate) || 0,
     })
   }, [lineItems, discountType, discountValue, taxRate])
 
@@ -269,10 +277,44 @@ export function InvoiceForm({
             {/* Client & Dates */}
             <Card>
               <CardHeader>
-                <CardTitle>Client & Dates</CardTitle>
-                <CardDescription>
-                  Select the client and set invoice dates.
-                </CardDescription>
+                <div className='flex items-center justify-between'>
+                  <div>
+                    <CardTitle>Client & Dates</CardTitle>
+                    <CardDescription>
+                      Select the client and set invoice dates.
+                    </CardDescription>
+                  </div>
+                  <FormField
+                    control={form.control}
+                    name='currency'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className='text-xs'>Currency</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          value={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder='Select' />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {CURRENCIES.map((currency) => (
+                              <SelectItem
+                                key={currency.value}
+                                value={currency.value}
+                              >
+                                {currency.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
               </CardHeader>
               <CardContent className='space-y-4'>
                 <ClientCombobox
@@ -287,7 +329,13 @@ export function InvoiceForm({
                       <FormItem>
                         <FormLabel>Issue Date *</FormLabel>
                         <FormControl>
-                          <Input type='date' {...field} />
+                          <DatePicker
+                            date={field.value ? parseISO(field.value) : undefined}
+                            onSelect={(date) =>
+                              field.onChange(date ? format(date, 'yyyy-MM-dd') : '')
+                            }
+                            placeholder='Select issue date'
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -300,7 +348,13 @@ export function InvoiceForm({
                       <FormItem>
                         <FormLabel>Due Date *</FormLabel>
                         <FormControl>
-                          <Input type='date' {...field} />
+                          <DatePicker
+                            date={field.value ? parseISO(field.value) : undefined}
+                            onSelect={(date) =>
+                              field.onChange(date ? format(date, 'yyyy-MM-dd') : '')
+                            }
+                            placeholder='Select due date'
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -327,20 +381,6 @@ export function InvoiceForm({
                     ))}
                   </div>
                 </div>
-
-                <FormField
-                  control={form.control}
-                  name='currency'
-                  render={({ field }) => (
-                    <FormItem className='max-w-xs'>
-                      <FormLabel>Currency</FormLabel>
-                      <FormControl>
-                        <Input placeholder='USD' {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
               </CardContent>
             </Card>
 
