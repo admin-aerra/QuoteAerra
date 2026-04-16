@@ -4,6 +4,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { logAudit } from '@/lib/audit-logger'
+import { generateDocumentNumber } from '@/lib/document-number'
 import { supabase } from '@/lib/supabase/client'
 import type { Json } from '@/lib/supabase/database.types'
 
@@ -257,6 +258,30 @@ export function useConvertToInvoice() {
       } = await supabase.auth.getUser()
       if (!user) throw new Error('Not authenticated')
 
+      // Fetch settings
+      const { data: settings, error: settingsError } = await supabase
+        .from('settings')
+        .select('*')
+        .single()
+
+      if (settingsError && settingsError.code !== 'PGRST116') {
+        throw settingsError
+      }
+
+      // Count existing invoices
+      const { count: invoiceCount, error: countError } = await supabase
+        .from('invoices')
+        .select('*', { count: 'exact', head: true })
+
+      if (countError) throw countError
+
+      // Generate invoice number from settings
+      const prefix = settings?.invoice_prefix ?? 'INV'
+      const startNumber = settings?.invoice_start_number ?? 1
+      const sequence = startNumber + (invoiceCount ?? 0)
+      const year = new Date().getFullYear()
+      const invoiceNumber = generateDocumentNumber(prefix, sequence, year)
+
       // Fetch quotation data
       const { data: qt, error: qtError } = await supabase
         .from('quotations')
@@ -265,11 +290,6 @@ export function useConvertToInvoice() {
         .single()
 
       if (qtError) throw qtError
-
-      // Generate invoice number
-      const invoiceNumber = `INV-${new Date().getFullYear()}-${String(
-        Date.now()
-      ).slice(-6)}`
 
       // Create invoice from quotation
       const invoiceData = {

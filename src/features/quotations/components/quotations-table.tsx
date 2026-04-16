@@ -14,6 +14,7 @@ import {
   Eye,
   Copy,
   Download,
+  Loader2,
 } from 'lucide-react'
 import type { Quotation } from '@/lib/types'
 import { Button } from '@/components/ui/button'
@@ -24,7 +25,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
   TableBody,
@@ -207,11 +207,8 @@ export function QuotationsTable() {
 
   if (isLoading) {
     return (
-      <div className='flex flex-1 flex-col gap-4'>
-        <Skeleton className='h-10 w-full' />
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className='h-12 w-full' />
-        ))}
+      <div className='flex h-[450px] w-full items-center justify-center'>
+        <Loader2 className='h-8 w-8 animate-spin text-primary' />
       </div>
     )
   }

@@ -234,34 +234,38 @@ export function InvoiceForm({
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(handleSubmit)}>
         {/* Page Header */}
-        <div className='flex items-center gap-4'>
-          <Button
-            type='button'
-            variant='ghost'
-            size='icon'
-            onClick={() => navigate({ to: '/invoices' })}
-          >
-            <ArrowLeft className='h-4 w-4' />
-          </Button>
-          <div>
-            <h2 className='text-2xl font-bold tracking-tight'>
-              {isEdit ? 'Edit Invoice' : 'New Invoice'}
-            </h2>
-            <p className='text-muted-foreground'>
-              {isEdit
-                ? `Editing ${initialData?.number}`
-                : 'Create a professional invoice for your client.'}
-            </p>
+        <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+          <div className='flex items-center gap-4'>
+            <Button
+              type='button'
+              variant='ghost'
+              size='icon'
+              onClick={() => navigate({ to: '/invoices' })}
+              className='-ms-2'
+            >
+              <ArrowLeft className='h-4 w-4' />
+            </Button>
+            <div>
+              <h2 className='text-2xl font-bold tracking-tight'>
+                {isEdit ? 'Edit Invoice' : 'New Invoice'}
+              </h2>
+              <p className='hidden text-muted-foreground sm:block'>
+                {isEdit
+                  ? `Editing ${initialData?.number}`
+                  : 'Create a professional invoice for your client.'}
+              </p>
+            </div>
           </div>
-          <div className='ms-auto flex items-center gap-2'>
+          <div className='flex items-center gap-2 sm:ms-auto'>
             <Button
               type='button'
               variant='outline'
               onClick={() => navigate({ to: '/invoices' })}
+              className='flex-1 sm:flex-none'
             >
               Cancel
             </Button>
-            <Button type='submit' disabled={isSubmitting}>
+            <Button type='submit' disabled={isSubmitting} className='flex-1 sm:flex-none'>
               {isSubmitting && <Loader2 className='me-1 animate-spin' />}
               {isEdit ? 'Update' : 'Create'}
             </Button>
@@ -271,13 +275,13 @@ export function InvoiceForm({
         <Separator className='my-6' />
 
         {/* Two-column layout */}
-        <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
+        <div className='grid grid-cols-1 gap-6 pb-24 lg:grid-cols-3 lg:pb-0'>
           {/* Main Column */}
           <div className='space-y-6 lg:col-span-2'>
             {/* Client & Dates */}
             <Card>
               <CardHeader>
-                <div className='flex items-center justify-between'>
+                <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
                   <div>
                     <CardTitle>Client & Dates</CardTitle>
                     <CardDescription>
@@ -288,7 +292,7 @@ export function InvoiceForm({
                     control={form.control}
                     name='currency'
                     render={({ field }) => (
-                      <FormItem>
+                      <FormItem className='w-full sm:w-32'>
                         <FormLabel className='text-xs'>Currency</FormLabel>
                         <Select
                           onValueChange={field.onChange}
@@ -375,6 +379,7 @@ export function InvoiceForm({
                         variant='outline'
                         size='sm'
                         onClick={() => handlePaymentTermsChange(term.days)}
+                        className='flex-1 sm:flex-none'
                       >
                         {term.label}
                       </Button>
@@ -386,8 +391,10 @@ export function InvoiceForm({
 
             {/* Line Items */}
             <Card>
-              <CardContent className='pt-6'>
-                <LineItemsTable />
+              <CardContent className='p-0 sm:p-6'>
+                <div className='p-4 sm:p-0'>
+                  <LineItemsTable />
+                </div>
               </CardContent>
             </Card>
 
@@ -395,7 +402,7 @@ export function InvoiceForm({
             <Card>
               <CardHeader>
                 <CardTitle>Discount & Tax</CardTitle>
-                <CardDescription>
+                <CardDescription className='hidden sm:block'>
                   Configure discount and tax settings.
                 </CardDescription>
               </CardHeader>
@@ -421,7 +428,7 @@ export function InvoiceForm({
             <Card>
               <CardHeader>
                 <CardTitle>Notes & Terms</CardTitle>
-                <CardDescription>
+                <CardDescription className='hidden sm:block'>
                   Add internal notes and terms & conditions.
                 </CardDescription>
               </CardHeader>
@@ -466,9 +473,9 @@ export function InvoiceForm({
             </Card>
           </div>
 
-          {/* Summary Sidebar */}
-          <div className='space-y-6'>
-            <Card className='lg:sticky lg:top-4'>
+          {/* Summary Sidebar - Desktop */}
+          <div className='hidden space-y-6 lg:block'>
+            <Card className='sticky top-4'>
               <CardHeader>
                 <CardTitle>Summary</CardTitle>
                 <CardDescription>Live calculation preview.</CardDescription>
@@ -553,6 +560,29 @@ export function InvoiceForm({
                 )}
               </CardContent>
             </Card>
+          </div>
+        </div>
+
+        {/* Mobile Sticky Summary Bar */}
+        <div className='fixed bottom-0 left-0 right-0 z-50 border-t bg-background p-4 shadow-lg lg:hidden'>
+          <div className='mx-auto flex max-w-lg items-center justify-between gap-4'>
+            <div className='flex flex-col'>
+              <span className='text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>
+                Total Amount
+              </span>
+              <span className='text-xl font-bold'>
+                {formatCurrency(calculations.total, currency)}
+              </span>
+            </div>
+            <Button
+              type='submit'
+              size='lg'
+              className='flex-1 shadow-sm'
+              disabled={isSubmitting}
+            >
+              {isSubmitting && <Loader2 className='me-2 animate-spin' />}
+              {isEdit ? 'Update' : 'Create'}
+            </Button>
           </div>
         </div>
       </form>

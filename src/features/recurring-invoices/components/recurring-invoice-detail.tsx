@@ -101,34 +101,36 @@ export function RecurringInvoiceDetail({
   return (
     <>
       {/* Header */}
-      <div className='flex items-center gap-4'>
-        <Button variant='ghost' size='icon' onClick={onBack}>
-          <ArrowLeft className='h-4 w-4' />
-        </Button>
-        <div>
-          <div className='flex items-center gap-2'>
-            <h2 className='text-2xl font-bold tracking-tight'>
-              {recurringInvoice.number}
-            </h2>
-            <StatusBadge status={recurringInvoice.status} />
+      <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+        <div className='flex items-center gap-4'>
+          <Button variant='ghost' size='icon' onClick={onBack} className='-ms-2'>
+            <ArrowLeft className='h-4 w-4' />
+          </Button>
+          <div>
+            <div className='flex items-center gap-2'>
+              <h2 className='text-2xl font-bold tracking-tight'>
+                {recurringInvoice.number}
+              </h2>
+              <StatusBadge status={recurringInvoice.status} />
+            </div>
+            <p className='text-sm text-muted-foreground'>
+              {recurringInvoice.client_name} &middot;{' '}
+              {FREQUENCY_LABELS[recurringInvoice.frequency]}
+            </p>
           </div>
-          <p className='text-sm text-muted-foreground'>
-            {recurringInvoice.client_name} &middot;{' '}
-            {FREQUENCY_LABELS[recurringInvoice.frequency]}
-          </p>
         </div>
-        <div className='ms-auto flex items-center gap-2'>
+        <div className='flex items-center gap-2 sm:ms-auto'>
           {recurringInvoice.status !== 'active' && (
-            <Button variant='outline' onClick={onToggleStatus}>
+            <Button variant='outline' onClick={onToggleStatus} className='flex-1 sm:flex-none'>
               <Play className='me-1 h-4 w-4' /> Activate
             </Button>
           )}
           {recurringInvoice.status === 'active' && (
-            <Button variant='outline' onClick={onToggleStatus}>
+            <Button variant='outline' onClick={onToggleStatus} className='flex-1 sm:flex-none'>
               <Pause className='me-1 h-4 w-4' /> Pause
             </Button>
           )}
-          <Button variant='outline' onClick={onEdit}>
+          <Button variant='outline' onClick={onEdit} className='flex-1 sm:flex-none'>
             <Pencil className='me-1 h-4 w-4' /> Edit
           </Button>
 
@@ -167,7 +169,7 @@ export function RecurringInvoiceDetail({
       <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
         <Card>
           <CardHeader className='pb-2'>
-            <CardTitle className='text-sm font-medium'>Client</CardTitle>
+            <CardTitle className='text-sm font-medium uppercase text-muted-foreground tracking-wider'>Client</CardTitle>
           </CardHeader>
           <CardContent>
             <p className='font-medium'>{recurringInvoice.client_name}</p>
@@ -178,7 +180,7 @@ export function RecurringInvoiceDetail({
         </Card>
         <Card>
           <CardHeader className='pb-2'>
-            <CardTitle className='text-sm font-medium'>Schedule</CardTitle>
+            <CardTitle className='text-sm font-medium uppercase text-muted-foreground tracking-wider'>Schedule</CardTitle>
           </CardHeader>
           <CardContent className='space-y-1'>
             <div className='flex justify-between text-sm'>
@@ -209,7 +211,7 @@ export function RecurringInvoiceDetail({
         </Card>
         <Card>
           <CardHeader className='pb-2'>
-            <CardTitle className='text-sm font-medium'>Amount</CardTitle>
+            <CardTitle className='text-sm font-medium uppercase text-muted-foreground tracking-wider'>Amount</CardTitle>
           </CardHeader>
           <CardContent>
             <p className='text-2xl font-bold'>
@@ -233,15 +235,15 @@ export function RecurringInvoiceDetail({
             {recurringInvoice.line_items.length} item(s) per invoice
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className='p-0 sm:p-6'>
           <div className='overflow-x-auto'>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Description</TableHead>
+                  <TableHead className='min-w-[200px]'>Description</TableHead>
                   <TableHead className='text-right'>Qty</TableHead>
                   <TableHead className='text-right'>Unit Price</TableHead>
-                  <TableHead className='text-right'>Tax</TableHead>
+                  <TableHead className='hidden text-right sm:table-cell'>Tax</TableHead>
                   <TableHead className='text-right'>Amount</TableHead>
                 </TableRow>
               </TableHeader>
@@ -260,7 +262,7 @@ export function RecurringInvoiceDetail({
                         recurringInvoice.currency ?? 'USD'
                       )}
                     </TableCell>
-                    <TableCell className='text-right'>
+                    <TableCell className='hidden text-right sm:table-cell'>
                       {item.tax_rate}%
                     </TableCell>
                     <TableCell className='text-right font-medium'>
@@ -285,15 +287,15 @@ export function RecurringInvoiceDetail({
             Next {upcomingInvoices.length} scheduled invoices
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className='p-0 sm:p-6'>
           <div className='overflow-x-auto'>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Invoice #</TableHead>
+                  <TableHead className='min-w-[150px]'>Invoice #</TableHead>
                   <TableHead>Due Date</TableHead>
-                  <TableHead>Amount</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead className='text-right'>Amount</TableHead>
+                  <TableHead className='text-right'>Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -301,17 +303,18 @@ export function RecurringInvoiceDetail({
                   <TableRow key={i}>
                     <TableCell className='font-medium'>{inv.number}</TableCell>
                     <TableCell>{formatDate(inv.date)}</TableCell>
-                    <TableCell>
+                    <TableCell className='text-right'>
                       {formatCurrency(
                         recurringInvoice.total,
                         recurringInvoice.currency ?? 'USD'
                       )}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className='text-right'>
                       <Badge
                         variant={
                           inv.status === 'pending' ? 'default' : 'outline'
                         }
+                        className='text-[10px]'
                       >
                         {inv.status}
                       </Badge>

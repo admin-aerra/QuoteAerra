@@ -101,52 +101,54 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
   return (
     <>
       <Header fixed>
-        <div className='flex items-center gap-4'>
-          <Button
-            variant='ghost'
-            size='icon'
-            onClick={() => navigate({ to: '/quotations' })}
-          >
-            <ArrowLeft className='h-4 w-4' />
-          </Button>
-          <div>
-            <div className='flex items-center gap-2'>
-              <h2 className='text-2xl font-bold tracking-tight'>
-                {quotation.number}
-              </h2>
-              <StatusBadge status={quotation.status} />
-              {isExpired && <Badge variant='destructive'>Expired</Badge>}
+        <div className='flex w-full items-center justify-between gap-2'>
+          <div className='flex items-center gap-2 overflow-hidden'>
+            <Button
+              variant='ghost'
+              size='icon'
+              onClick={() => navigate({ to: '/quotations' })}
+              className='-ms-2 h-8 w-8'
+            >
+              <ArrowLeft className='h-4 w-4' />
+            </Button>
+            <div className='flex flex-col overflow-hidden'>
+              <div className='flex items-center gap-2'>
+                <h2 className='truncate text-sm font-bold tracking-tight sm:text-xl'>
+                  {quotation.number}
+                </h2>
+                <StatusBadge status={quotation.status} className='h-4 px-1 text-[9px] uppercase' />
+              </div>
             </div>
-            <p className='text-sm text-muted-foreground'>
-              {quotation.client_name} &middot; Created{' '}
-              {formatDate(quotation.created_at)}
-            </p>
           </div>
-          <div className='ms-auto flex items-center gap-2'>
+          <div className='flex items-center gap-1.5'>
             {quotation.status === 'draft' && (
               <Button
                 variant='outline'
+                size='sm'
                 onClick={() =>
                   navigate({ to: `/quotations/${quotation.id}/edit` })
                 }
+                className='h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm'
               >
-                <Pencil className='me-1 h-4 w-4' />
-                Edit
+                <Pencil className='me-1 h-3 w-3' />
+                <span className='hidden sm:inline'>Edit</span>
               </Button>
             )}
             <Button
               variant='outline'
+              size='sm'
               onClick={() =>
                 navigate({ to: `/quotations/${quotation.id}/preview` })
               }
+              className='h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm'
             >
-              <Eye className='me-1 h-4 w-4' />
-              Preview
+              <Eye className='me-1 h-3 w-3' />
+              <span>Preview</span>
             </Button>
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant='outline' size='icon'>
+                <Button variant='outline' size='icon' className='h-8 w-8'>
                   <MoreHorizontal className='h-4 w-4' />
                 </Button>
               </DropdownMenuTrigger>
@@ -188,127 +190,163 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
         </div>
       </Header>
 
-      <Main className='flex flex-1 flex-col gap-6'>
-        {/* Info Cards */}
-        <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
-          <Card>
-            <CardHeader className='pb-2'>
-              <CardTitle className='text-sm font-medium'>Client</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className='font-medium'>{quotation.client_name}</p>
-              <p className='text-sm text-muted-foreground'>
-                {quotation.client_email}
-              </p>
-              {quotation.client_address && (
-                <p className='text-sm text-muted-foreground'>
-                  {quotation.client_address}
-                </p>
-              )}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className='pb-2'>
-              <CardTitle className='text-sm font-medium'>Dates</CardTitle>
-            </CardHeader>
-            <CardContent className='space-y-1'>
-              <div className='flex justify-between text-sm'>
-                <span className='text-muted-foreground'>Issue</span>
-                <span>{formatDate(quotation.issue_date)}</span>
-              </div>
-              <div className='flex justify-between text-sm'>
-                <span className='text-muted-foreground'>Valid Until</span>
-                <span>{formatDate(quotation.valid_until)}</span>
-              </div>
-              <div className='flex justify-between text-sm'>
-                <span className='text-muted-foreground'>Days Left</span>
-                <span
-                  className={
-                    daysRemaining <= 0 ? 'font-medium text-destructive' : ''
-                  }
-                >
-                  {daysRemaining > 0 ? `${daysRemaining} days` : 'Expired'}
-                </span>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className='pb-2'>
-              <CardTitle className='text-sm font-medium'>Total</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className='text-2xl font-bold'>
+      <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
+        {/* Quick Info Summary */}
+        <div className='grid grid-cols-1 gap-4 lg:grid-cols-3'>
+          <div className='flex flex-col gap-4 lg:col-span-2'>
+            <Card className='overflow-hidden shadow-none sm:shadow-sm'>
+              <CardContent className='p-0'>
+                <div className='flex flex-col divide-y sm:flex-row sm:divide-x sm:divide-y-0'>
+                  <div className='flex-1 p-4 sm:p-6'>
+                    <h3 className='mb-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>
+                      Client Information
+                    </h3>
+                    <p className='text-lg font-bold leading-none'>
+                      {quotation.client_name}
+                    </p>
+                    <p className='mt-1 text-sm text-muted-foreground'>
+                      {quotation.client_email}
+                    </p>
+                    {quotation.client_address && (
+                      <p className='mt-2 text-xs text-muted-foreground line-clamp-2'>
+                        {quotation.client_address}
+                      </p>
+                    )}
+                  </div>
+                  <div className='flex-1 p-4 sm:p-6'>
+                    <h3 className='mb-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>
+                      Quotation Dates
+                    </h3>
+                    <div className='space-y-2'>
+                      <div className='flex justify-between text-sm'>
+                        <span className='text-muted-foreground'>Issue Date</span>
+                        <span className='font-medium'>{formatDate(quotation.issue_date)}</span>
+                      </div>
+                      <div className='flex justify-between text-sm'>
+                        <span className='text-muted-foreground'>Valid Until</span>
+                        <span className='font-medium'>{formatDate(quotation.valid_until)}</span>
+                      </div>
+                      <div className='flex justify-between text-sm'>
+                        <span className='text-muted-foreground'>Validity</span>
+                        <Badge variant={daysRemaining <= 0 ? 'destructive' : 'secondary'} className='h-5 px-1.5 text-[10px]'>
+                          {daysRemaining > 0 ? `${daysRemaining} days left` : 'Expired'}
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card className='flex flex-col justify-center bg-primary/[0.03] p-6 shadow-none sm:shadow-sm'>
+            <h3 className='mb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>
+              Total Amount
+            </h3>
+            <div className='flex items-baseline gap-2'>
+              <span className='text-3xl font-black tracking-tight'>
                 {formatCurrency(quotation.total, quotation.currency ?? 'USD')}
-              </p>
-              <p className='text-sm text-muted-foreground'>
-                {quotation.currency} &middot; Version {quotation.version}
-              </p>
-            </CardContent>
+              </span>
+              <span className='text-xs font-medium text-muted-foreground uppercase'>
+                {quotation.currency}
+              </span>
+            </div>
+            <div className='mt-4 flex items-center gap-2 border-t pt-4'>
+              <div className='flex flex-col'>
+                <span className='text-[10px] uppercase text-muted-foreground'>Status</span>
+                <span className='text-xs font-bold capitalize'>{quotation.status}</span>
+              </div>
+              <Separator orientation='vertical' className='h-8 mx-2' />
+              <div className='flex flex-col'>
+                <span className='text-[10px] uppercase text-muted-foreground'>Version</span>
+                <span className='text-xs font-bold'>{quotation.version}</span>
+              </div>
+            </div>
           </Card>
         </div>
 
         {/* Line Items */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Line Items</CardTitle>
-            <CardDescription>
-              {quotation.line_items.length} item(s) in this quotation.
-            </CardDescription>
+        <Card className='shadow-none sm:shadow-sm'>
+          <CardHeader className='pb-3'>
+            <div className='flex items-center justify-between'>
+              <CardTitle className='text-base font-bold'>Line Items</CardTitle>
+              <Badge variant='outline' className='font-mono text-[10px]'>
+                {quotation.line_items.length} Items
+              </Badge>
+            </div>
           </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Description</TableHead>
-                  <TableHead className='text-right'>Qty</TableHead>
-                  <TableHead className='text-right'>Unit Price</TableHead>
-                  <TableHead className='text-right'>Tax</TableHead>
-                  <TableHead className='text-right'>Amount</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {quotation.line_items.map(
-                  (item: import('@/lib/types').QuotationItem) => (
-                    <TableRow key={item.id}>
-                      <TableCell className='font-medium'>
-                        {item.description}
-                      </TableCell>
-                      <TableCell className='text-right'>
-                        {item.quantity}
-                      </TableCell>
-                      <TableCell className='text-right'>
-                        {formatCurrency(
-                          item.unit_price,
-                          quotation.currency ?? 'USD'
-                        )}
-                      </TableCell>
-                      <TableCell className='text-right'>
-                        {item.tax_rate}%
-                      </TableCell>
-                      <TableCell className='text-right font-medium'>
-                        {formatCurrency(
-                          item.amount,
-                          quotation.currency ?? 'USD'
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  )
-                )}
-              </TableBody>
-            </Table>
+          <CardContent className='p-0 sm:p-6'>
+            {/* Desktop Table View */}
+            <div className='hidden sm:block'>
+              <Table>
+                <TableHeader>
+                  <TableRow className='bg-muted/30'>
+                    <TableHead className='font-bold'>Description</TableHead>
+                    <TableHead className='text-right font-bold'>Qty</TableHead>
+                    <TableHead className='text-right font-bold'>Unit Price</TableHead>
+                    <TableHead className='text-right font-bold'>Amount</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {quotation.line_items.map(
+                    (item: import('@/lib/types').QuotationItem) => (
+                      <TableRow key={item.id}>
+                        <TableCell className='font-medium'>
+                          {item.description}
+                        </TableCell>
+                        <TableCell className='text-right'>
+                          {item.quantity}
+                        </TableCell>
+                        <TableCell className='text-right'>
+                          {formatCurrency(
+                            item.unit_price,
+                            quotation.currency ?? 'USD'
+                          )}
+                        </TableCell>
+                        <TableCell className='text-right font-bold'>
+                          {formatCurrency(
+                            item.amount,
+                            quotation.currency ?? 'USD'
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    )
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* Mobile List View */}
+            <div className='flex flex-col divide-y sm:hidden'>
+              {quotation.line_items.map(
+                (item: import('@/lib/types').QuotationItem) => (
+                  <div key={item.id} className='flex flex-col p-4'>
+                    <p className='font-bold text-sm'>{item.description}</p>
+                    <div className='mt-2 flex items-center justify-between'>
+                      <div className='text-xs text-muted-foreground'>
+                        {item.quantity} &times; {formatCurrency(item.unit_price, quotation.currency ?? 'USD')}
+                      </div>
+                      <div className='font-bold'>
+                        {formatCurrency(item.amount, quotation.currency ?? 'USD')}
+                      </div>
+                    </div>
+                  </div>
+                )
+              )}
+            </div>
           </CardContent>
         </Card>
 
         {/* Financial Summary */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Financial Summary</CardTitle>
+        <Card className='shadow-none sm:shadow-sm'>
+          <CardHeader className='pb-3'>
+            <CardTitle className='text-base font-bold'>Financial Summary</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className='mx-auto max-w-sm space-y-2'>
-              <div className='flex justify-between text-sm'>
-                <span className='text-muted-foreground'>Subtotal</span>
-                <span className='tabular-nums'>
+            <div className='ms-auto max-w-md space-y-2'>
+              <div className='flex justify-between text-sm text-muted-foreground'>
+                <span>Subtotal</span>
+                <span className='font-medium text-foreground'>
                   {formatCurrency(
                     quotation.subtotal,
                     quotation.currency ?? 'USD'
@@ -324,7 +362,7 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
                       : 'fixed'}
                     )
                   </span>
-                  <span className='tabular-nums'>
+                  <span className='font-medium'>
                     -
                     {formatCurrency(
                       quotation.discount_type === 'percentage'
@@ -335,19 +373,19 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
                   </span>
                 </div>
               )}
-              <div className='flex justify-between text-sm'>
+              <div className='flex justify-between text-sm text-muted-foreground'>
                 <span>Tax ({quotation.tax_rate}%)</span>
-                <span className='tabular-nums'>
+                <span className='font-medium text-foreground'>
                   {formatCurrency(
                     quotation.tax_amount,
                     quotation.currency ?? 'USD'
                   )}
                 </span>
               </div>
-              <Separator />
-              <div className='flex justify-between text-lg font-semibold'>
+              <Separator className='my-2' />
+              <div className='flex justify-between text-lg font-black'>
                 <span>Total</span>
-                <span className='tabular-nums'>
+                <span className='text-primary'>
                   {formatCurrency(quotation.total, quotation.currency ?? 'USD')}
                 </span>
               </div>
