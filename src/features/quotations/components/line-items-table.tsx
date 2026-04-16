@@ -13,16 +13,30 @@ export function LineItemsTable() {
 
   const lineItems = watch('line_items') ?? []
 
-  const handleFieldChange = (index: number, fieldName?: 'quantity' | 'unit_price', fieldValue?: number) => {
+  const handleFieldChange = (
+    index: number,
+    fieldName?: 'quantity' | 'unit_price',
+    fieldValue?: number
+  ) => {
     const item = lineItems[index]
     if (item) {
       // Use the new field value if provided, otherwise use the current watched value
-      const quantity = fieldName === 'quantity' ? (Number(fieldValue) || 0) : (Number(item.quantity) || 0)
-      const unitPrice = fieldName === 'unit_price' ? (Number(fieldValue) || 0) : (Number(item.unit_price) || 0)
-      
+      const quantity =
+        fieldName === 'quantity'
+          ? Number(fieldValue) || 0
+          : Number(item.quantity) || 0
+      const unitPrice =
+        fieldName === 'unit_price'
+          ? Number(fieldValue) || 0
+          : Number(item.unit_price) || 0
+
       const amount = calculateLineItemAmount(quantity, unitPrice)
       // Update the entire line item object to ensure proper reactivity
-      setValue(`line_items.${index}`, { ...item, quantity, unit_price: unitPrice, amount }, { shouldDirty: true, shouldTouch: true })
+      setValue(
+        `line_items.${index}`,
+        { ...item, quantity, unit_price: unitPrice, amount },
+        { shouldDirty: true, shouldTouch: true }
+      )
     }
   }
 
@@ -162,7 +176,7 @@ export function LineItemsTable() {
           >
             <div className='flex items-start justify-between gap-2'>
               <div className='flex-1'>
-                <label className='text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>
+                <label className='text-[10px] font-bold tracking-wider text-muted-foreground uppercase'>
                   Description
                 </label>
                 <Input
@@ -185,7 +199,7 @@ export function LineItemsTable() {
 
             <div className='grid grid-cols-2 gap-4'>
               <div>
-                <label className='text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>
+                <label className='text-[10px] font-bold tracking-wider text-muted-foreground uppercase'>
                   Quantity
                 </label>
                 <Input
@@ -205,7 +219,7 @@ export function LineItemsTable() {
                 />
               </div>
               <div>
-                <label className='text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>
+                <label className='text-[10px] font-bold tracking-wider text-muted-foreground uppercase'>
                   Unit Price
                 </label>
                 <Input
@@ -229,7 +243,7 @@ export function LineItemsTable() {
 
             <div className='flex items-center justify-between border-t pt-3'>
               <div className='flex items-center gap-2'>
-                <label className='text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>
+                <label className='text-[10px] font-bold tracking-wider text-muted-foreground uppercase'>
                   Tax %
                 </label>
                 <Input
@@ -249,7 +263,7 @@ export function LineItemsTable() {
                 />
               </div>
               <div className='text-right'>
-                <label className='block text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>
+                <label className='block text-[10px] font-bold tracking-wider text-muted-foreground uppercase'>
                   Amount
                 </label>
                 <span className='font-mono font-bold'>
@@ -261,7 +275,7 @@ export function LineItemsTable() {
         ))}
       </div>
 
-      <div className='flex justify-end px-4 py-3 text-sm border-t md:border-t-0'>
+      <div className='flex justify-end border-t px-4 py-3 text-sm md:border-t-0'>
         <span className='me-4 text-muted-foreground'>Subtotal:</span>
         <span className='font-semibold'>{subtotal.toFixed(2)}</span>
       </div>
