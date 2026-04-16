@@ -78,22 +78,23 @@ END $$;
 -- Prevents function hijacking by explicitly setting search path to public.
 -- ==============================================================================
 DO $$ 
+DECLARE
+  r record;
 BEGIN
-  IF EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'expire_old_quotations') THEN
-    ALTER FUNCTION expire_old_quotations() SET search_path = public;
-  END IF;
-  
-  IF EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'generate_document_number') THEN
-    ALTER FUNCTION generate_document_number() SET search_path = public;
-  END IF;
-  
-  IF EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'convert_quotation_to_invoice') THEN
-    ALTER FUNCTION convert_quotation_to_invoice() SET search_path = public;
-  END IF;
-  
-  IF EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'update_updated_at_column') THEN
-    ALTER FUNCTION update_updated_at_column() SET search_path = public;
-  END IF;
+  FOR r IN 
+    SELECT p.oid::regprocedure AS func_sig
+    FROM pg_proc p
+    JOIN pg_namespace n ON p.pronamespace = n.oid
+    WHERE p.proname IN (
+      'expire_old_quotations', 
+      'generate_document_number', 
+      'convert_quotation_to_invoice', 
+      'update_updated_at_column'
+    )
+      AND n.nspname = 'public'
+  LOOP
+    EXECUTE 'ALTER FUNCTION ' || r.func_sig || ' SET search_path = public;';
+  END LOOP;
 END $$;
 
 
