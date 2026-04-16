@@ -261,9 +261,13 @@ function ConvertQuotationToInvoice() {
                         <FormLabel>Issue Date *</FormLabel>
                         <FormControl>
                           <DatePicker
-                            date={field.value ? parseISO(field.value) : undefined}
+                            date={
+                              field.value ? parseISO(field.value) : undefined
+                            }
                             onSelect={(date) =>
-                              field.onChange(date ? format(date, 'yyyy-MM-dd') : '')
+                              field.onChange(
+                                date ? format(date, 'yyyy-MM-dd') : ''
+                              )
                             }
                             placeholder='Select issue date'
                           />
@@ -280,9 +284,13 @@ function ConvertQuotationToInvoice() {
                         <FormLabel>Due Date *</FormLabel>
                         <FormControl>
                           <DatePicker
-                            date={field.value ? parseISO(field.value) : undefined}
+                            date={
+                              field.value ? parseISO(field.value) : undefined
+                            }
                             onSelect={(date) =>
-                              field.onChange(date ? format(date, 'yyyy-MM-dd') : '')
+                              field.onChange(
+                                date ? format(date, 'yyyy-MM-dd') : ''
+                              )
                             }
                             placeholder='Select due date'
                           />

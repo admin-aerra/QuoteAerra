@@ -13,7 +13,6 @@ interface ColumnActions {
   onDownloadPdf: () => void
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
 export function createColumns(_actions: ColumnActions): ColumnDef<Invoice>[] {
   return [
     {

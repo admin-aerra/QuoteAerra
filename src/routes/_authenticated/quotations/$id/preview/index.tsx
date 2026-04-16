@@ -6,7 +6,6 @@ import { formatDate, formatCurrency } from '@/lib/formatters'
 import { downloadInvoicePDF } from '@/lib/pdf/invoice-pdf'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { StatusBadge } from '@/components/ui/status-badge'
 import {
@@ -61,24 +60,52 @@ function QuotationPreview({ id }: { id: string }) {
             <div className='overflow-hidden'>
               <h3 className='truncate font-semibold'>{quotation.number}</h3>
               <div className='flex items-center gap-2'>
-                <StatusBadge status={quotation.status} className='h-5 px-1.5 text-[10px]' />
-                {isExpired && <Badge variant='destructive' className='h-5 px-1.5 text-[10px]'>Expired</Badge>}
+                <StatusBadge
+                  status={quotation.status}
+                  className='h-5 px-1.5 text-[10px]'
+                />
+                {isExpired && (
+                  <Badge
+                    variant='destructive'
+                    className='h-5 px-1.5 text-[10px]'
+                  >
+                    Expired
+                  </Badge>
+                )}
               </div>
             </div>
           </div>
           <div className='flex items-center gap-2'>
-            <Button variant='outline' size='sm' onClick={handlePrint} className='hidden sm:flex'>
+            <Button
+              variant='outline'
+              size='sm'
+              onClick={handlePrint}
+              className='hidden sm:flex'
+            >
               <Printer className='me-1 h-4 w-4' />
               Print
             </Button>
-            <Button variant='outline' size='icon' onClick={handlePrint} className='sm:hidden'>
+            <Button
+              variant='outline'
+              size='icon'
+              onClick={handlePrint}
+              className='sm:hidden'
+            >
               <Printer className='h-4 w-4' />
             </Button>
-            <Button size='sm' onClick={handleDownloadPdf} className='hidden sm:flex'>
+            <Button
+              size='sm'
+              onClick={handleDownloadPdf}
+              className='hidden sm:flex'
+            >
               <Download className='me-1 h-4 w-4' />
               Download
             </Button>
-            <Button size='icon' onClick={handleDownloadPdf} className='sm:hidden'>
+            <Button
+              size='icon'
+              onClick={handleDownloadPdf}
+              className='sm:hidden'
+            >
               <Download className='h-4 w-4' />
             </Button>
           </div>
@@ -91,10 +118,10 @@ function QuotationPreview({ id }: { id: string }) {
           {/* Header Section */}
           <div className='mb-12 flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between'>
             <div className='flex flex-col gap-2'>
-              <div className='inline-flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-white font-black text-xl'>
+              <div className='inline-flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-xl font-black text-white'>
                 Q
               </div>
-              <h1 className='mt-4 text-4xl font-black tracking-tighter uppercase text-foreground'>
+              <h1 className='mt-4 text-4xl font-black tracking-tighter text-foreground uppercase'>
                 Quotation
               </h1>
               <p className='text-lg font-bold text-primary'>
@@ -102,11 +129,15 @@ function QuotationPreview({ id }: { id: string }) {
               </p>
             </div>
             <div className='flex flex-col gap-1 sm:text-right'>
-              <p className='text-sm font-black uppercase tracking-widest text-foreground'>Your Company Name</p>
-              <div className='text-xs text-muted-foreground leading-relaxed'>
+              <p className='text-sm font-black tracking-widest text-foreground uppercase'>
+                Your Company Name
+              </p>
+              <div className='text-xs leading-relaxed text-muted-foreground'>
                 <p>123 Business Street</p>
                 <p>New York, NY 10001</p>
-                <p className='mt-1 font-medium text-foreground'>contact@company.com</p>
+                <p className='mt-1 font-medium text-foreground'>
+                  contact@company.com
+                </p>
                 <p>+1 (555) 000-0000</p>
               </div>
             </div>
@@ -115,37 +146,51 @@ function QuotationPreview({ id }: { id: string }) {
           {/* Billing & Info Section */}
           <div className='mb-12 grid grid-cols-1 gap-10 border-y border-muted py-10 sm:grid-cols-2'>
             <div className='flex flex-col gap-4'>
-              <h3 className='text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground'>
+              <h3 className='text-[10px] font-black tracking-[0.2em] text-muted-foreground uppercase'>
                 Bill To
               </h3>
               <div className='flex flex-col gap-1'>
-                <p className='text-xl font-black leading-tight text-foreground'>{quotation.client_name}</p>
+                <p className='text-xl leading-tight font-black text-foreground'>
+                  {quotation.client_name}
+                </p>
                 <p className='text-sm font-medium text-muted-foreground'>
                   {quotation.client_email}
                 </p>
                 {quotation.client_address && (
-                  <p className='mt-2 max-w-xs text-xs text-muted-foreground leading-relaxed italic'>
+                  <p className='mt-2 max-w-xs text-xs leading-relaxed text-muted-foreground italic'>
                     {quotation.client_address}
                   </p>
                 )}
               </div>
             </div>
             <div className='flex flex-col gap-4 sm:items-end sm:text-right'>
-              <h3 className='text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground'>
+              <h3 className='text-[10px] font-black tracking-[0.2em] text-muted-foreground uppercase'>
                 Details
               </h3>
-              <div className='flex flex-col gap-2 w-full max-w-[240px] sm:max-w-none'>
-                <div className='flex justify-between sm:justify-end sm:gap-12 border-b border-muted/50 pb-1'>
-                  <span className='text-[10px] font-bold uppercase text-muted-foreground'>Issue Date</span>
-                  <span className='text-sm font-black'>{formatDate(quotation.issue_date)}</span>
+              <div className='flex w-full max-w-[240px] flex-col gap-2 sm:max-w-none'>
+                <div className='flex justify-between border-b border-muted/50 pb-1 sm:justify-end sm:gap-12'>
+                  <span className='text-[10px] font-bold text-muted-foreground uppercase'>
+                    Issue Date
+                  </span>
+                  <span className='text-sm font-black'>
+                    {formatDate(quotation.issue_date)}
+                  </span>
                 </div>
-                <div className='flex justify-between sm:justify-end sm:gap-12 border-b border-muted/50 pb-1'>
-                  <span className='text-[10px] font-bold uppercase text-muted-foreground'>Valid Until</span>
-                  <span className='text-sm font-black text-destructive'>{formatDate(quotation.valid_until)}</span>
+                <div className='flex justify-between border-b border-muted/50 pb-1 sm:justify-end sm:gap-12'>
+                  <span className='text-[10px] font-bold text-muted-foreground uppercase'>
+                    Valid Until
+                  </span>
+                  <span className='text-sm font-black text-destructive'>
+                    {formatDate(quotation.valid_until)}
+                  </span>
                 </div>
                 <div className='flex justify-between sm:justify-end sm:gap-12'>
-                  <span className='text-[10px] font-bold uppercase text-muted-foreground'>Currency</span>
-                  <span className='text-sm font-black uppercase'>{quotation.currency}</span>
+                  <span className='text-[10px] font-bold text-muted-foreground uppercase'>
+                    Currency
+                  </span>
+                  <span className='text-sm font-black uppercase'>
+                    {quotation.currency}
+                  </span>
                 </div>
               </div>
             </div>
@@ -155,29 +200,47 @@ function QuotationPreview({ id }: { id: string }) {
           <div className='-mx-6 sm:mx-0'>
             <Table>
               <TableHeader>
-                <TableRow className='hover:bg-transparent border-none bg-muted/50'>
-                  <TableHead className='h-12 px-6 text-[10px] font-black uppercase tracking-widest text-foreground'>Description</TableHead>
-                  <TableHead className='h-12 px-4 text-right text-[10px] font-black uppercase tracking-widest text-foreground'>Qty</TableHead>
-                  <TableHead className='h-12 px-4 text-right text-[10px] font-black uppercase tracking-widest text-foreground hidden sm:table-cell'>Price</TableHead>
-                  <TableHead className='h-12 px-6 text-right text-[10px] font-black uppercase tracking-widest text-foreground'>Total</TableHead>
+                <TableRow className='border-none bg-muted/50 hover:bg-transparent'>
+                  <TableHead className='h-12 px-6 text-[10px] font-black tracking-widest text-foreground uppercase'>
+                    Description
+                  </TableHead>
+                  <TableHead className='h-12 px-4 text-right text-[10px] font-black tracking-widest text-foreground uppercase'>
+                    Qty
+                  </TableHead>
+                  <TableHead className='hidden h-12 px-4 text-right text-[10px] font-black tracking-widest text-foreground uppercase sm:table-cell'>
+                    Price
+                  </TableHead>
+                  <TableHead className='h-12 px-6 text-right text-[10px] font-black tracking-widest text-foreground uppercase'>
+                    Total
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {quotation.line_items.map(
                   (item: import('@/lib/types').QuotationItem) => (
-                    <TableRow key={item.id} className='hover:bg-transparent border-muted/50'>
-                      <TableCell className='py-6 px-6 align-top'>
-                        <p className='font-bold text-sm text-foreground'>{item.description}</p>
+                    <TableRow
+                      key={item.id}
+                      className='border-muted/50 hover:bg-transparent'
+                    >
+                      <TableCell className='px-6 py-6 align-top'>
+                        <p className='text-sm font-bold text-foreground'>
+                          {item.description}
+                        </p>
                       </TableCell>
-                      <TableCell className='py-6 px-4 text-right align-top text-sm font-medium'>{item.quantity}</TableCell>
-                      <TableCell className='py-6 px-4 text-right align-top text-sm font-medium hidden sm:table-cell'>
+                      <TableCell className='px-4 py-6 text-right align-top text-sm font-medium'>
+                        {item.quantity}
+                      </TableCell>
+                      <TableCell className='hidden px-4 py-6 text-right align-top text-sm font-medium sm:table-cell'>
                         {formatCurrency(
                           item.unit_price,
                           quotation.currency ?? 'USD'
                         )}
                       </TableCell>
-                      <TableCell className='py-6 px-6 text-right align-top font-black text-sm text-foreground'>
-                        {formatCurrency(item.amount, quotation.currency ?? 'USD')}
+                      <TableCell className='px-6 py-6 text-right align-top text-sm font-black text-foreground'>
+                        {formatCurrency(
+                          item.amount,
+                          quotation.currency ?? 'USD'
+                        )}
                       </TableCell>
                     </TableRow>
                   )
@@ -189,8 +252,10 @@ function QuotationPreview({ id }: { id: string }) {
           {/* Totals Section */}
           <div className='mt-12 flex flex-col items-end gap-6 border-t-2 border-foreground pt-10'>
             <div className='w-full space-y-3 sm:w-80'>
-              <div className='flex justify-between items-center px-2'>
-                <span className='text-[10px] font-black uppercase tracking-widest text-muted-foreground'>Subtotal</span>
+              <div className='flex items-center justify-between px-2'>
+                <span className='text-[10px] font-black tracking-widest text-muted-foreground uppercase'>
+                  Subtotal
+                </span>
                 <span className='text-sm font-bold text-foreground'>
                   {formatCurrency(
                     quotation.subtotal,
@@ -199,8 +264,8 @@ function QuotationPreview({ id }: { id: string }) {
                 </span>
               </div>
               {quotation.discount_value > 0 && (
-                <div className='flex justify-between items-center bg-destructive/5 p-2 rounded'>
-                  <span className='text-[10px] font-black uppercase tracking-widest text-destructive'>
+                <div className='flex items-center justify-between rounded bg-destructive/5 p-2'>
+                  <span className='text-[10px] font-black tracking-widest text-destructive uppercase'>
                     Discount{' '}
                     {quotation.discount_type === 'percentage'
                       ? `(${quotation.discount_value}%)`
@@ -217,8 +282,10 @@ function QuotationPreview({ id }: { id: string }) {
                   </span>
                 </div>
               )}
-              <div className='flex justify-between items-center px-2'>
-                <span className='text-[10px] font-black uppercase tracking-widest text-muted-foreground'>Tax ({quotation.tax_rate}%)</span>
+              <div className='flex items-center justify-between px-2'>
+                <span className='text-[10px] font-black tracking-widest text-muted-foreground uppercase'>
+                  Tax ({quotation.tax_rate}%)
+                </span>
                 <span className='text-sm font-bold text-foreground'>
                   {formatCurrency(
                     quotation.tax_amount,
@@ -226,8 +293,10 @@ function QuotationPreview({ id }: { id: string }) {
                   )}
                 </span>
               </div>
-              <div className='mt-6 flex justify-between bg-foreground p-5 rounded-lg'>
-                <span className='text-xs font-black uppercase tracking-[0.2em] text-white'>Grand Total</span>
+              <div className='mt-6 flex justify-between rounded-lg bg-foreground p-5'>
+                <span className='text-xs font-black tracking-[0.2em] text-white uppercase'>
+                  Grand Total
+                </span>
                 <span className='text-xl font-black text-white'>
                   {formatCurrency(quotation.total, quotation.currency ?? 'USD')}
                 </span>
@@ -240,20 +309,20 @@ function QuotationPreview({ id }: { id: string }) {
             <div className='mt-16 grid grid-cols-1 gap-10 sm:grid-cols-2'>
               {quotation.notes && (
                 <div className='flex flex-col gap-3'>
-                  <h3 className='text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground'>
+                  <h3 className='text-[10px] font-black tracking-[0.2em] text-muted-foreground uppercase'>
                     Notes
                   </h3>
-                  <p className='text-xs text-muted-foreground leading-relaxed'>
+                  <p className='text-xs leading-relaxed text-muted-foreground'>
                     {quotation.notes}
                   </p>
                 </div>
               )}
               {quotation.terms_and_conditions && (
                 <div className='flex flex-col gap-3'>
-                  <h3 className='text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground'>
+                  <h3 className='text-[10px] font-black tracking-[0.2em] text-muted-foreground uppercase'>
                     Terms & Conditions
                   </h3>
-                  <p className='text-xs text-muted-foreground leading-relaxed'>
+                  <p className='text-xs leading-relaxed text-muted-foreground'>
                     {quotation.terms_and_conditions}
                   </p>
                 </div>
@@ -263,7 +332,7 @@ function QuotationPreview({ id }: { id: string }) {
 
           {/* Footer */}
           <div className='mt-20 border-t border-muted pt-8 text-center'>
-            <p className='text-[10px] font-bold uppercase tracking-widest text-muted-foreground'>
+            <p className='text-[10px] font-bold tracking-widest text-muted-foreground uppercase'>
               Generated via QMaker &middot; {format(new Date(), 'dd MMM yyyy')}
             </p>
           </div>

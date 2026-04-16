@@ -103,7 +103,12 @@ export function RecurringInvoiceDetail({
       {/* Header */}
       <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
         <div className='flex items-center gap-4'>
-          <Button variant='ghost' size='icon' onClick={onBack} className='-ms-2'>
+          <Button
+            variant='ghost'
+            size='icon'
+            onClick={onBack}
+            className='-ms-2'
+          >
             <ArrowLeft className='h-4 w-4' />
           </Button>
           <div>
@@ -121,16 +126,28 @@ export function RecurringInvoiceDetail({
         </div>
         <div className='flex items-center gap-2 sm:ms-auto'>
           {recurringInvoice.status !== 'active' && (
-            <Button variant='outline' onClick={onToggleStatus} className='flex-1 sm:flex-none'>
+            <Button
+              variant='outline'
+              onClick={onToggleStatus}
+              className='flex-1 sm:flex-none'
+            >
               <Play className='me-1 h-4 w-4' /> Activate
             </Button>
           )}
           {recurringInvoice.status === 'active' && (
-            <Button variant='outline' onClick={onToggleStatus} className='flex-1 sm:flex-none'>
+            <Button
+              variant='outline'
+              onClick={onToggleStatus}
+              className='flex-1 sm:flex-none'
+            >
               <Pause className='me-1 h-4 w-4' /> Pause
             </Button>
           )}
-          <Button variant='outline' onClick={onEdit} className='flex-1 sm:flex-none'>
+          <Button
+            variant='outline'
+            onClick={onEdit}
+            className='flex-1 sm:flex-none'
+          >
             <Pencil className='me-1 h-4 w-4' /> Edit
           </Button>
 
@@ -169,7 +186,9 @@ export function RecurringInvoiceDetail({
       <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
         <Card>
           <CardHeader className='pb-2'>
-            <CardTitle className='text-sm font-medium uppercase text-muted-foreground tracking-wider'>Client</CardTitle>
+            <CardTitle className='text-sm font-medium tracking-wider text-muted-foreground uppercase'>
+              Client
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <p className='font-medium'>{recurringInvoice.client_name}</p>
@@ -180,7 +199,9 @@ export function RecurringInvoiceDetail({
         </Card>
         <Card>
           <CardHeader className='pb-2'>
-            <CardTitle className='text-sm font-medium uppercase text-muted-foreground tracking-wider'>Schedule</CardTitle>
+            <CardTitle className='text-sm font-medium tracking-wider text-muted-foreground uppercase'>
+              Schedule
+            </CardTitle>
           </CardHeader>
           <CardContent className='space-y-1'>
             <div className='flex justify-between text-sm'>
@@ -211,7 +232,9 @@ export function RecurringInvoiceDetail({
         </Card>
         <Card>
           <CardHeader className='pb-2'>
-            <CardTitle className='text-sm font-medium uppercase text-muted-foreground tracking-wider'>Amount</CardTitle>
+            <CardTitle className='text-sm font-medium tracking-wider text-muted-foreground uppercase'>
+              Amount
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <p className='text-2xl font-bold'>
@@ -243,7 +266,9 @@ export function RecurringInvoiceDetail({
                   <TableHead className='min-w-[200px]'>Description</TableHead>
                   <TableHead className='text-right'>Qty</TableHead>
                   <TableHead className='text-right'>Unit Price</TableHead>
-                  <TableHead className='hidden text-right sm:table-cell'>Tax</TableHead>
+                  <TableHead className='hidden text-right sm:table-cell'>
+                    Tax
+                  </TableHead>
                   <TableHead className='text-right'>Amount</TableHead>
                 </TableRow>
               </TableHeader>

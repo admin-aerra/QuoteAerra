@@ -19,7 +19,6 @@ interface ColumnActions {
   onView: (log: AuditLogEntry) => void
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
 export function createColumns(
   _actions: ColumnActions
 ): ColumnDef<AuditLogEntry>[] {

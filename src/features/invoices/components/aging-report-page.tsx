@@ -5,9 +5,9 @@ import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { useInvoices } from '@/features/invoices/hooks/use-invoices'
 import { AgingReportTable } from './aging-report-table'
 import { AgingSummaryCards } from './aging-summary-cards'
-import { useInvoices } from '@/features/invoices/hooks/use-invoices'
 
 export function AgingReport() {
   const { data, isLoading } = useInvoices({ pageSize: 1000 })
