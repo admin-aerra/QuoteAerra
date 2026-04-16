@@ -11,6 +11,7 @@ import {
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
+import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import type { CreditNote } from '@/lib/types'
 import {
@@ -104,10 +105,8 @@ export function CreditNotesTable() {
 
   if (isLoading) {
     return (
-      <div className='flex flex-1 flex-col gap-4'>
-        <div className='rounded-md border p-8 text-center text-sm text-muted-foreground'>
-          Loading credit notes...
-        </div>
+      <div className='flex h-[450px] w-full items-center justify-center'>
+        <Loader2 className='h-8 w-8 animate-spin text-primary' />
       </div>
     )
   }
