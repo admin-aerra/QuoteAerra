@@ -85,61 +85,65 @@ function InvoiceDetail({ id }: { id: string }) {
   return (
     <>
       <Header fixed>
-        <div className='flex items-center gap-4'>
-          <Button
-            variant='ghost'
-            size='icon'
-            onClick={() => navigate({ to: '/invoices' })}
-          >
-            <ArrowLeft className='h-4 w-4' />
-          </Button>
-          <div>
-            <div className='flex items-center gap-2'>
-              <h2 className='text-2xl font-bold tracking-tight'>
-                {invoice.number}
-              </h2>
-              <StatusBadge status={invoice.status} />
-              {isOverdue && <Badge variant='destructive'>Overdue</Badge>}
+        <div className='flex w-full items-center justify-between gap-2'>
+          <div className='flex items-center gap-2 overflow-hidden'>
+            <Button
+              variant='ghost'
+              size='icon'
+              onClick={() => navigate({ to: '/invoices' })}
+              className='-ms-2 h-8 w-8'
+            >
+              <ArrowLeft className='h-4 w-4' />
+            </Button>
+            <div className='flex flex-col overflow-hidden'>
+              <div className='flex items-center gap-2'>
+                <h2 className='truncate text-sm font-bold tracking-tight sm:text-xl'>
+                  {invoice.number}
+                </h2>
+                <StatusBadge status={invoice.status} className='h-4 px-1 text-[9px] uppercase' />
+              </div>
             </div>
-            <p className='text-sm text-muted-foreground'>
-              {invoice.client_name} &middot; Created{' '}
-              {formatDate(invoice.created_at)}
-            </p>
           </div>
-          <div className='ms-auto flex items-center gap-2'>
+          <div className='flex items-center gap-1.5'>
             {invoice.status === 'draft' && (
               <Button
                 variant='outline'
+                size='sm'
                 onClick={() => navigate({ to: `/invoices/${invoice.id}/edit` })}
+                className='h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm'
               >
-                <Pencil className='me-1 h-4 w-4' />
-                Edit
+                <Pencil className='me-1 h-3 w-3' />
+                <span className='hidden sm:inline'>Edit</span>
               </Button>
             )}
             {amountDue > 0 && (
               <Button
                 variant='default'
+                size='sm'
                 onClick={() =>
                   navigate({ to: `/invoices/${invoice.id}/payment` })
                 }
+                className='h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm'
               >
-                <CreditCard className='me-1 h-4 w-4' />
-                Record Payment
+                <CreditCard className='me-1 h-3 w-3' />
+                <span>Pay</span>
               </Button>
             )}
             <Button
               variant='outline'
+              size='sm'
               onClick={() =>
                 navigate({ to: `/invoices/${invoice.id}/preview` })
               }
+              className='h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm'
             >
-              <Eye className='me-1 h-4 w-4' />
-              Preview
+              <Eye className='me-1 h-3 w-3' />
+              <span>Preview</span>
             </Button>
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant='outline' size='icon'>
+                <Button variant='outline' size='icon' className='h-8 w-8'>
                   <MoreHorizontal className='h-4 w-4' />
                 </Button>
               </DropdownMenuTrigger>
@@ -173,143 +177,179 @@ function InvoiceDetail({ id }: { id: string }) {
         </div>
       </Header>
 
-      <Main className='flex flex-1 flex-col gap-6'>
-        {/* Info Cards */}
-        <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
-          <Card>
-            <CardHeader className='pb-2'>
-              <CardTitle className='text-sm font-medium'>Client</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className='font-medium'>{invoice.client_name}</p>
-              <p className='text-sm text-muted-foreground'>
-                {invoice.client_email}
-              </p>
-              {invoice.client_address && (
-                <p className='text-sm text-muted-foreground'>
-                  {invoice.client_address}
-                </p>
-              )}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className='pb-2'>
-              <CardTitle className='text-sm font-medium'>Dates</CardTitle>
-            </CardHeader>
-            <CardContent className='space-y-1'>
-              <div className='flex justify-between text-sm'>
-                <span className='text-muted-foreground'>Issue</span>
-                <span>{formatDate(invoice.issue_date)}</span>
+      <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
+        {/* Quick Info Summary */}
+        <div className='grid grid-cols-1 gap-4 lg:grid-cols-3'>
+          <div className='flex flex-col gap-4 lg:col-span-2'>
+            <Card className='overflow-hidden shadow-none sm:shadow-sm'>
+              <CardContent className='p-0'>
+                <div className='flex flex-col divide-y sm:flex-row sm:divide-x sm:divide-y-0'>
+                  <div className='flex-1 p-4 sm:p-6'>
+                    <h3 className='mb-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>
+                      Client Information
+                    </h3>
+                    <p className='text-lg font-bold leading-none'>
+                      {invoice.client_name}
+                    </p>
+                    <p className='mt-1 text-sm text-muted-foreground'>
+                      {invoice.client_email}
+                    </p>
+                    {invoice.client_address && (
+                      <p className='mt-2 text-xs text-muted-foreground line-clamp-2'>
+                        {invoice.client_address}
+                      </p>
+                    )}
+                  </div>
+                  <div className='flex-1 p-4 sm:p-6'>
+                    <h3 className='mb-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>
+                      Invoice Dates
+                    </h3>
+                    <div className='space-y-2'>
+                      <div className='flex justify-between text-sm'>
+                        <span className='text-muted-foreground'>Issue Date</span>
+                        <span className='font-medium'>{formatDate(invoice.issue_date)}</span>
+                      </div>
+                      <div className='flex justify-between text-sm'>
+                        <span className='text-muted-foreground'>Due Date</span>
+                        <span className='font-medium'>{formatDate(invoice.due_date)}</span>
+                      </div>
+                      <div className='flex justify-between text-sm'>
+                        <span className='text-muted-foreground'>Status</span>
+                        <Badge variant={isOverdue ? 'destructive' : 'secondary'} className='h-5 px-1.5 text-[10px]'>
+                          {isOverdue ? 'Overdue' : 'On Track'}
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card className='flex flex-col justify-center bg-primary/[0.03] p-6 shadow-none sm:shadow-sm'>
+            <h3 className='mb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>
+              Balance Due
+            </h3>
+            <div className='flex items-baseline gap-2'>
+              <span className='text-3xl font-black tracking-tight text-destructive'>
+                {formatCurrency(amountDue, invoice.currency ?? 'USD')}
+              </span>
+              <span className='text-xs font-medium text-muted-foreground uppercase'>
+                {invoice.currency}
+              </span>
+            </div>
+            <div className='mt-4 flex flex-col gap-2 border-t pt-4'>
+              <div className='flex justify-between text-xs'>
+                <span className='text-muted-foreground uppercase'>Total</span>
+                <span className='font-bold'>{formatCurrency(invoice.total, invoice.currency ?? 'USD')}</span>
               </div>
-              <div className='flex justify-between text-sm'>
-                <span className='text-muted-foreground'>Due</span>
-                <span>{formatDate(invoice.due_date)}</span>
+              <div className='flex justify-between text-xs'>
+                <span className='text-muted-foreground uppercase'>Paid</span>
+                <span className='font-bold text-green-600'>{formatCurrency(invoice.amount_paid, invoice.currency ?? 'USD')}</span>
               </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className='pb-2'>
-              <CardTitle className='text-sm font-medium'>Payment</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className='flex justify-between text-sm'>
-                <span className='text-muted-foreground'>Total</span>
-                <span className='font-bold'>
-                  {formatCurrency(invoice.total, invoice.currency ?? 'USD')}
-                </span>
-              </div>
-              <div className='flex justify-between text-sm'>
-                <span className='text-muted-foreground'>Paid</span>
-                <span className='text-green-600'>
-                  {formatCurrency(
-                    invoice.amount_paid,
-                    invoice.currency ?? 'USD'
-                  )}
-                </span>
-              </div>
-              <div className='flex justify-between text-sm'>
-                <span className='text-muted-foreground'>Due</span>
-                <span className='font-medium text-destructive'>
-                  {formatCurrency(amountDue, invoice.currency ?? 'USD')}
-                </span>
-              </div>
-            </CardContent>
+            </div>
           </Card>
         </div>
 
         {/* Line Items */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Line Items</CardTitle>
-            <CardDescription>
-              {invoice.line_items.length} item(s)
-            </CardDescription>
+        <Card className='shadow-none sm:shadow-sm'>
+          <CardHeader className='pb-3'>
+            <div className='flex items-center justify-between'>
+              <CardTitle className='text-base font-bold'>Line Items</CardTitle>
+              <Badge variant='outline' className='font-mono text-[10px]'>
+                {invoice.line_items.length} Items
+              </Badge>
+            </div>
           </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Description</TableHead>
-                  <TableHead className='text-right'>Qty</TableHead>
-                  <TableHead className='text-right'>Unit Price</TableHead>
-                  <TableHead className='text-right'>Tax</TableHead>
-                  <TableHead className='text-right'>Amount</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {(
-                  invoice.line_items as unknown as Array<{
-                    id: string
-                    description: string
-                    quantity: number
-                    unit_price: number
-                    tax_rate: number
-                    amount: number
-                  }>
-                ).map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell className='font-medium'>
-                      {item.description}
-                    </TableCell>
-                    <TableCell className='text-right'>
-                      {item.quantity}
-                    </TableCell>
-                    <TableCell className='text-right'>
-                      {formatCurrency(
-                        item.unit_price,
-                        invoice.currency ?? 'USD'
-                      )}
-                    </TableCell>
-                    <TableCell className='text-right'>
-                      {item.tax_rate}%
-                    </TableCell>
-                    <TableCell className='text-right font-medium'>
-                      {formatCurrency(item.amount, invoice.currency ?? 'USD')}
-                    </TableCell>
+          <CardContent className='p-0 sm:p-6'>
+            {/* Desktop Table View */}
+            <div className='hidden sm:block'>
+              <Table>
+                <TableHeader>
+                  <TableRow className='bg-muted/30'>
+                    <TableHead className='font-bold'>Description</TableHead>
+                    <TableHead className='text-right font-bold'>Qty</TableHead>
+                    <TableHead className='text-right font-bold'>Unit Price</TableHead>
+                    <TableHead className='text-right font-bold'>Amount</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {(
+                    invoice.line_items as unknown as Array<{
+                      id: string
+                      description: string
+                      quantity: number
+                      unit_price: number
+                      tax_rate: number
+                      amount: number
+                    }>
+                  ).map((item) => (
+                    <TableRow key={item.id}>
+                      <TableCell className='font-medium'>
+                        {item.description}
+                      </TableCell>
+                      <TableCell className='text-right'>
+                        {item.quantity}
+                      </TableCell>
+                      <TableCell className='text-right'>
+                        {formatCurrency(
+                          item.unit_price,
+                          invoice.currency ?? 'USD'
+                        )}
+                      </TableCell>
+                      <TableCell className='text-right font-bold'>
+                        {formatCurrency(item.amount, invoice.currency ?? 'USD')}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* Mobile List View */}
+            <div className='flex flex-col divide-y sm:hidden'>
+              {(
+                invoice.line_items as unknown as Array<{
+                  id: string
+                  description: string
+                  quantity: number
+                  unit_price: number
+                  amount: number
+                }>
+              ).map((item) => (
+                <div key={item.id} className='flex flex-col p-4'>
+                  <p className='font-bold text-sm'>{item.description}</p>
+                  <div className='mt-2 flex items-center justify-between'>
+                    <div className='text-xs text-muted-foreground'>
+                      {item.quantity} &times; {formatCurrency(item.unit_price, invoice.currency ?? 'USD')}
+                    </div>
+                    <div className='font-bold'>
+                      {formatCurrency(item.amount, invoice.currency ?? 'USD')}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </CardContent>
         </Card>
 
         {/* Financial Summary */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Financial Summary</CardTitle>
+        <Card className='shadow-none sm:shadow-sm'>
+          <CardHeader className='pb-3'>
+            <CardTitle className='text-base font-bold'>Financial Summary</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className='mx-auto max-w-sm space-y-2'>
-              <div className='flex justify-between text-sm'>
-                <span className='text-muted-foreground'>Subtotal</span>
-                <span className='tabular-nums'>
+            <div className='ms-auto max-w-md space-y-2'>
+              <div className='flex justify-between text-sm text-muted-foreground'>
+                <span>Subtotal</span>
+                <span className='font-medium text-foreground'>
                   {formatCurrency(invoice.subtotal, invoice.currency ?? 'USD')}
                 </span>
               </div>
               {invoice.discount_value > 0 && (
                 <div className='flex justify-between text-sm text-destructive'>
                   <span>Discount</span>
-                  <span className='tabular-nums'>
+                  <span className='font-medium'>
                     -
                     {formatCurrency(
                       invoice.discount_value,
@@ -318,19 +358,19 @@ function InvoiceDetail({ id }: { id: string }) {
                   </span>
                 </div>
               )}
-              <div className='flex justify-between text-sm'>
+              <div className='flex justify-between text-sm text-muted-foreground'>
                 <span>Tax ({invoice.tax_rate}%)</span>
-                <span className='tabular-nums'>
+                <span className='font-medium text-foreground'>
                   {formatCurrency(
                     invoice.tax_amount,
                     invoice.currency ?? 'USD'
                   )}
                 </span>
               </div>
-              <Separator />
-              <div className='flex justify-between text-lg font-semibold'>
+              <Separator className='my-2' />
+              <div className='flex justify-between text-lg font-black'>
                 <span>Total</span>
-                <span className='tabular-nums'>
+                <span className='text-primary'>
                   {formatCurrency(invoice.total, invoice.currency ?? 'USD')}
                 </span>
               </div>
