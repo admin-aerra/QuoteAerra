@@ -265,7 +265,11 @@ export function InvoiceForm({
             >
               Cancel
             </Button>
-            <Button type='submit' disabled={isSubmitting} className='flex-1 sm:flex-none'>
+            <Button
+              type='submit'
+              disabled={isSubmitting}
+              className='flex-1 sm:flex-none'
+            >
               {isSubmitting && <Loader2 className='me-1 animate-spin' />}
               {isEdit ? 'Update' : 'Create'}
             </Button>
@@ -334,9 +338,13 @@ export function InvoiceForm({
                         <FormLabel>Issue Date *</FormLabel>
                         <FormControl>
                           <DatePicker
-                            date={field.value ? parseISO(field.value) : undefined}
+                            date={
+                              field.value ? parseISO(field.value) : undefined
+                            }
                             onSelect={(date) =>
-                              field.onChange(date ? format(date, 'yyyy-MM-dd') : '')
+                              field.onChange(
+                                date ? format(date, 'yyyy-MM-dd') : ''
+                              )
                             }
                             placeholder='Select issue date'
                           />
@@ -353,9 +361,13 @@ export function InvoiceForm({
                         <FormLabel>Due Date *</FormLabel>
                         <FormControl>
                           <DatePicker
-                            date={field.value ? parseISO(field.value) : undefined}
+                            date={
+                              field.value ? parseISO(field.value) : undefined
+                            }
                             onSelect={(date) =>
-                              field.onChange(date ? format(date, 'yyyy-MM-dd') : '')
+                              field.onChange(
+                                date ? format(date, 'yyyy-MM-dd') : ''
+                              )
                             }
                             placeholder='Select due date'
                           />
@@ -564,10 +576,10 @@ export function InvoiceForm({
         </div>
 
         {/* Mobile Sticky Summary Bar */}
-        <div className='fixed bottom-0 left-0 right-0 z-50 border-t bg-background p-4 shadow-lg lg:hidden'>
+        <div className='fixed right-0 bottom-0 left-0 z-50 border-t bg-background p-4 shadow-lg lg:hidden'>
           <div className='mx-auto flex max-w-lg items-center justify-between gap-4'>
             <div className='flex flex-col'>
-              <span className='text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>
+              <span className='text-[10px] font-bold tracking-wider text-muted-foreground uppercase'>
                 Total Amount
               </span>
               <span className='text-xl font-bold'>

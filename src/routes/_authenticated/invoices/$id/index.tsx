@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { useState } from 'react'
 import { isPast } from 'date-fns'
 import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router'
@@ -100,7 +101,10 @@ function InvoiceDetail({ id }: { id: string }) {
                 <h2 className='truncate text-sm font-bold tracking-tight sm:text-xl'>
                   {invoice.number}
                 </h2>
-                <StatusBadge status={invoice.status} className='h-4 px-1 text-[9px] uppercase' />
+                <StatusBadge
+                  status={invoice.status}
+                  className='h-4 px-1 text-[9px] uppercase'
+                />
               </div>
             </div>
           </div>
@@ -185,37 +189,46 @@ function InvoiceDetail({ id }: { id: string }) {
               <CardContent className='p-0'>
                 <div className='flex flex-col divide-y sm:flex-row sm:divide-x sm:divide-y-0'>
                   <div className='flex-1 p-4 sm:p-6'>
-                    <h3 className='mb-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>
+                    <h3 className='mb-3 text-[10px] font-bold tracking-wider text-muted-foreground uppercase'>
                       Client Information
                     </h3>
-                    <p className='text-lg font-bold leading-none'>
+                    <p className='text-lg leading-none font-bold'>
                       {invoice.client_name}
                     </p>
                     <p className='mt-1 text-sm text-muted-foreground'>
                       {invoice.client_email}
                     </p>
                     {invoice.client_address && (
-                      <p className='mt-2 text-xs text-muted-foreground line-clamp-2'>
+                      <p className='mt-2 line-clamp-2 text-xs text-muted-foreground'>
                         {invoice.client_address}
                       </p>
                     )}
                   </div>
                   <div className='flex-1 p-4 sm:p-6'>
-                    <h3 className='mb-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>
+                    <h3 className='mb-3 text-[10px] font-bold tracking-wider text-muted-foreground uppercase'>
                       Invoice Dates
                     </h3>
                     <div className='space-y-2'>
                       <div className='flex justify-between text-sm'>
-                        <span className='text-muted-foreground'>Issue Date</span>
-                        <span className='font-medium'>{formatDate(invoice.issue_date)}</span>
+                        <span className='text-muted-foreground'>
+                          Issue Date
+                        </span>
+                        <span className='font-medium'>
+                          {formatDate(invoice.issue_date)}
+                        </span>
                       </div>
                       <div className='flex justify-between text-sm'>
                         <span className='text-muted-foreground'>Due Date</span>
-                        <span className='font-medium'>{formatDate(invoice.due_date)}</span>
+                        <span className='font-medium'>
+                          {formatDate(invoice.due_date)}
+                        </span>
                       </div>
                       <div className='flex justify-between text-sm'>
                         <span className='text-muted-foreground'>Status</span>
-                        <Badge variant={isOverdue ? 'destructive' : 'secondary'} className='h-5 px-1.5 text-[10px]'>
+                        <Badge
+                          variant={isOverdue ? 'destructive' : 'secondary'}
+                          className='h-5 px-1.5 text-[10px]'
+                        >
                           {isOverdue ? 'Overdue' : 'On Track'}
                         </Badge>
                       </div>
@@ -227,7 +240,7 @@ function InvoiceDetail({ id }: { id: string }) {
           </div>
 
           <Card className='flex flex-col justify-center bg-primary/[0.03] p-6 shadow-none sm:shadow-sm'>
-            <h3 className='mb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>
+            <h3 className='mb-1 text-[10px] font-bold tracking-wider text-muted-foreground uppercase'>
               Balance Due
             </h3>
             <div className='flex items-baseline gap-2'>
@@ -241,11 +254,18 @@ function InvoiceDetail({ id }: { id: string }) {
             <div className='mt-4 flex flex-col gap-2 border-t pt-4'>
               <div className='flex justify-between text-xs'>
                 <span className='text-muted-foreground uppercase'>Total</span>
-                <span className='font-bold'>{formatCurrency(invoice.total, invoice.currency ?? 'USD')}</span>
+                <span className='font-bold'>
+                  {formatCurrency(invoice.total, invoice.currency ?? 'USD')}
+                </span>
               </div>
               <div className='flex justify-between text-xs'>
                 <span className='text-muted-foreground uppercase'>Paid</span>
-                <span className='font-bold text-green-600'>{formatCurrency(invoice.amount_paid, invoice.currency ?? 'USD')}</span>
+                <span className='font-bold text-green-600'>
+                  {formatCurrency(
+                    invoice.amount_paid,
+                    invoice.currency ?? 'USD'
+                  )}
+                </span>
               </div>
             </div>
           </Card>
@@ -269,8 +289,12 @@ function InvoiceDetail({ id }: { id: string }) {
                   <TableRow className='bg-muted/30'>
                     <TableHead className='font-bold'>Description</TableHead>
                     <TableHead className='text-right font-bold'>Qty</TableHead>
-                    <TableHead className='text-right font-bold'>Unit Price</TableHead>
-                    <TableHead className='text-right font-bold'>Amount</TableHead>
+                    <TableHead className='text-right font-bold'>
+                      Unit Price
+                    </TableHead>
+                    <TableHead className='text-right font-bold'>
+                      Amount
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -318,10 +342,14 @@ function InvoiceDetail({ id }: { id: string }) {
                 }>
               ).map((item) => (
                 <div key={item.id} className='flex flex-col p-4'>
-                  <p className='font-bold text-sm'>{item.description}</p>
+                  <p className='text-sm font-bold'>{item.description}</p>
                   <div className='mt-2 flex items-center justify-between'>
                     <div className='text-xs text-muted-foreground'>
-                      {item.quantity} &times; {formatCurrency(item.unit_price, invoice.currency ?? 'USD')}
+                      {item.quantity} &times;{' '}
+                      {formatCurrency(
+                        item.unit_price,
+                        invoice.currency ?? 'USD'
+                      )}
                     </div>
                     <div className='font-bold'>
                       {formatCurrency(item.amount, invoice.currency ?? 'USD')}
@@ -336,7 +364,9 @@ function InvoiceDetail({ id }: { id: string }) {
         {/* Financial Summary */}
         <Card className='shadow-none sm:shadow-sm'>
           <CardHeader className='pb-3'>
-            <CardTitle className='text-base font-bold'>Financial Summary</CardTitle>
+            <CardTitle className='text-base font-bold'>
+              Financial Summary
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className='ms-auto max-w-md space-y-2'>

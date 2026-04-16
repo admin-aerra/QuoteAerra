@@ -1,7 +1,14 @@
 /* eslint-disable react-hooks/incompatible-library */
 import { useMemo, useState } from 'react'
 import { z } from 'zod'
-import { format, parseISO, addMonths, addWeeks, addQuarters, addYears } from 'date-fns'
+import {
+  format,
+  parseISO,
+  addMonths,
+  addWeeks,
+  addQuarters,
+  addYears,
+} from 'date-fns'
 import { useForm, FormProvider, type DefaultValues } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
@@ -179,7 +186,8 @@ export function RecurringInvoiceForm({
     mode: 'onChange',
   })
 
-  const lineItems = form.watch('line_items') ?? []
+  const watchedLineItems = form.watch('line_items')
+  const lineItems = useMemo(() => watchedLineItems ?? [], [watchedLineItems])
   const taxRate = form.watch('tax_rate') ?? 0
   const startDate = form.watch('start_date')
   const frequency = form.watch('frequency')
@@ -277,7 +285,11 @@ export function RecurringInvoiceForm({
             >
               Cancel
             </Button>
-            <Button type='submit' disabled={isSubmitting} className='flex-1 sm:flex-none'>
+            <Button
+              type='submit'
+              disabled={isSubmitting}
+              className='flex-1 sm:flex-none'
+            >
               {isSubmitting && <Loader2 className='me-1 animate-spin' />}
               {isEdit ? 'Update' : 'Create'}
             </Button>
@@ -312,9 +324,13 @@ export function RecurringInvoiceForm({
                         <FormLabel>Start Date *</FormLabel>
                         <FormControl>
                           <DatePicker
-                            date={field.value ? parseISO(field.value) : undefined}
+                            date={
+                              field.value ? parseISO(field.value) : undefined
+                            }
                             onSelect={(date) =>
-                              field.onChange(date ? format(date, 'yyyy-MM-dd') : '')
+                              field.onChange(
+                                date ? format(date, 'yyyy-MM-dd') : ''
+                              )
                             }
                             placeholder='Select start date'
                           />
@@ -331,9 +347,13 @@ export function RecurringInvoiceForm({
                         <FormLabel>End Date</FormLabel>
                         <FormControl>
                           <DatePicker
-                            date={field.value ? parseISO(field.value) : undefined}
+                            date={
+                              field.value ? parseISO(field.value) : undefined
+                            }
                             onSelect={(date) =>
-                              field.onChange(date ? format(date, 'yyyy-MM-dd') : '')
+                              field.onChange(
+                                date ? format(date, 'yyyy-MM-dd') : ''
+                              )
                             }
                             placeholder='Select end date (optional)'
                           />
@@ -521,10 +541,10 @@ export function RecurringInvoiceForm({
         </div>
 
         {/* Mobile Sticky Summary Bar */}
-        <div className='fixed bottom-0 left-0 right-0 z-50 border-t bg-background p-4 shadow-lg lg:hidden'>
+        <div className='fixed right-0 bottom-0 left-0 z-50 border-t bg-background p-4 shadow-lg lg:hidden'>
           <div className='mx-auto flex max-w-lg items-center justify-between gap-4'>
             <div className='flex flex-col'>
-              <span className='text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>
+              <span className='text-[10px] font-bold tracking-wider text-muted-foreground uppercase'>
                 Per Invoice
               </span>
               <span className='text-xl font-bold'>

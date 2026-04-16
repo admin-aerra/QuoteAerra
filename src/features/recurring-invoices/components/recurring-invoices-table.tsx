@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+/* eslint-disable react-hooks/incompatible-library */
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import {
   type ColumnDef,
@@ -142,56 +143,81 @@ export function RecurringInvoicesTable() {
   const items = data?.data ?? []
   const totalRows = data?.count ?? 0
 
-  const handleView = (item: RecurringInvoiceData) => {
-    navigate({ to: `/recurring-invoices/${item.id}` })
-  }
+  const handleView = useCallback(
+    (item: RecurringInvoiceData) => {
+      navigate({ to: `/recurring-invoices/${item.id}` })
+    },
+    [navigate]
+  )
 
-  const handleEdit = (item: RecurringInvoiceData) => {
-    if (item.status === 'active') {
-      toast.info('Pause before editing an active recurring invoice')
-    } else {
-      navigate({ to: `/recurring-invoices/${item.id}/edit` })
-    }
-  }
+  const handleEdit = useCallback(
+    (item: RecurringInvoiceData) => {
+      if (item.status === 'active') {
+        toast.info('Pause before editing an active recurring invoice')
+      } else {
+        navigate({ to: `/recurring-invoices/${item.id}/edit` })
+      }
+    },
+    [navigate]
+  )
 
-  const handleDelete = (item: RecurringInvoiceData) => {
-    deleteMutation.mutate(item.id)
-  }
+  const handleDelete = useCallback(
+    (item: RecurringInvoiceData) => {
+      deleteMutation.mutate(item.id)
+    },
+    [deleteMutation]
+  )
 
-  const handleDuplicate = (_item: RecurringInvoiceData) => {
-    navigate({ to: '/recurring-invoices/new' })
-    toast.success('Recurring invoice duplicated')
-  }
+  const handleDuplicate = useCallback(
+    (_item: RecurringInvoiceData) => {
+      navigate({ to: '/recurring-invoices/new' })
+      toast.success('Recurring invoice duplicated')
+    },
+    [navigate]
+  )
 
-  const handleToggleStatus = (item: RecurringInvoiceData) => {
-    toggleStatusMutation.mutate({
-      id: item.id,
-      currentStatus: item.status,
-    })
-  }
+  const handleToggleStatus = useCallback(
+    (item: RecurringInvoiceData) => {
+      toggleStatusMutation.mutate({
+        id: item.id,
+        currentStatus: item.status,
+      })
+    },
+    [toggleStatusMutation]
+  )
 
-  const columns: ColumnDef<RecurringInvoiceData>[] = [
-    ...(createColumns({
-      onEdit: (q) => {
-        const item = items.find((i) => i.id === (q as { id: string }).id)
-        if (item) handleEdit(item as RecurringInvoiceData)
-      },
-      onDelete: () => handleDelete({} as RecurringInvoiceData),
-      onView: (q) => {
-        const item = items.find((i) => i.id === (q as { id: string }).id)
-        if (item) handleView(item as RecurringInvoiceData)
-      },
-      onDuplicate: () => handleDuplicate({} as RecurringInvoiceData),
-      onToggleStatus: () => handleToggleStatus({} as RecurringInvoiceData),
-    }) as ColumnDef<RecurringInvoiceData>[]),
-    getActionsColumn<RecurringInvoiceData>(
-      handleView,
+  const columns = useMemo<ColumnDef<RecurringInvoiceData>[]>(
+    () => [
+      ...(createColumns({
+        onEdit: (q) => {
+          const item = items.find((i) => i.id === (q as { id: string }).id)
+          if (item) handleEdit(item as RecurringInvoiceData)
+        },
+        onDelete: () => handleDelete({} as RecurringInvoiceData),
+        onView: (q) => {
+          const item = items.find((i) => i.id === (q as { id: string }).id)
+          if (item) handleView(item as RecurringInvoiceData)
+        },
+        onDuplicate: () => handleDuplicate({} as RecurringInvoiceData),
+        onToggleStatus: () => handleToggleStatus({} as RecurringInvoiceData),
+      }) as ColumnDef<RecurringInvoiceData>[]),
+      getActionsColumn<RecurringInvoiceData>(
+        handleView,
+        handleEdit,
+        handleDelete,
+        handleDuplicate,
+        handleToggleStatus
+      ),
+    ],
+    [
+      items,
       handleEdit,
       handleDelete,
+      handleView,
       handleDuplicate,
-      handleToggleStatus
-    ),
-  ]
+      handleToggleStatus,
+    ]
+  )
 
   const table = useReactTable({
     data: items,
@@ -213,12 +239,13 @@ export function RecurringInvoicesTable() {
     getCoreRowModel: getCoreRowModel(),
   })
 
+  const columnFilters = table.getState().columnFilters
   useEffect(() => {
     const statusFilterValue = table.getColumn('status')?.getFilterValue() as
       | string
       | undefined
     setStatusFilter(statusFilterValue ?? null)
-  }, [table.getState().columnFilters, table])
+  }, [columnFilters, table])
 
   if (isLoading) {
     return (

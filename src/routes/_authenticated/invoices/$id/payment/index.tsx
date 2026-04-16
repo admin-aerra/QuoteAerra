@@ -217,9 +217,13 @@ function RecordPayment() {
                           <FormLabel>Payment Date *</FormLabel>
                           <FormControl>
                             <DatePicker
-                              date={field.value ? parseISO(field.value) : undefined}
+                              date={
+                                field.value ? parseISO(field.value) : undefined
+                              }
                               onSelect={(date) =>
-                                field.onChange(date ? format(date, 'yyyy-MM-dd') : '')
+                                field.onChange(
+                                  date ? format(date, 'yyyy-MM-dd') : ''
+                                )
                               }
                               placeholder='Select payment date'
                             />
