@@ -29,9 +29,70 @@ export const quotationItemSchema = z.object({
   unit_price: z.coerce.number().min(0, 'Unit price must be positive'),
   tax_rate: z.coerce.number().min(0).max(100).default(0),
   amount: z.coerce.number().default(0),
+  is_optional: z.boolean().default(false),
+  category: z.string().default('General'),
+  billing_type: z.enum(['one-time', 'recurring']).default('one-time'),
 })
 
 export type QuotationItemFormValues = z.infer<typeof quotationItemSchema>
+
+// --- Proposal Sections ---
+export const proposalSectionBaseSchema = z.object({
+  id: z.string(),
+  type: z.enum(['cover', 'narrative', 'pricing', 'about', 'scope']),
+  title: z.string().min(1, 'Title is required'),
+  is_active: z.boolean().default(true),
+})
+
+export const coverSectionSchema = proposalSectionBaseSchema.extend({
+  type: z.literal('cover'),
+  content: z.object({
+    project_title: z.string().min(1, 'Project title is required'),
+    project_subtitle: z.string().optional(),
+    client_logo_url: z.string().optional(),
+  }),
+})
+
+export const narrativeSectionSchema = proposalSectionBaseSchema.extend({
+  type: z.literal('narrative'),
+  content: z.object({
+    body: z.string().default(''), // Rich text content (Tiptap)
+  }),
+})
+
+export const pricingSectionSchema = proposalSectionBaseSchema.extend({
+  type: z.literal('pricing'),
+  content: z.object({
+    items: z.array(quotationItemSchema),
+    show_tax: z.boolean().default(true),
+    show_discount: z.boolean().default(true),
+    show_optional: z.boolean().default(false),
+  }),
+})
+
+export const aboutSectionSchema = proposalSectionBaseSchema.extend({
+  type: z.literal('about'),
+  content: z.object({
+    body: z.string().default(''),
+  }),
+})
+
+export const scopeSectionSchema = proposalSectionBaseSchema.extend({
+  type: z.literal('scope'),
+  content: z.object({
+    body: z.string().default(''),
+  }),
+})
+
+export const proposalSectionSchema = z.discriminatedUnion('type', [
+  coverSectionSchema,
+  narrativeSectionSchema,
+  pricingSectionSchema,
+  aboutSectionSchema,
+  scopeSectionSchema,
+])
+
+export type ProposalSection = z.infer<typeof proposalSectionSchema>
 
 // --- Quotation Form ---
 export const quotationFormSchema = z.object({
@@ -49,6 +110,7 @@ export const quotationFormSchema = z.object({
   line_items: z
     .array(quotationItemSchema)
     .min(1, 'At least one line item is required'),
+  sections: z.array(proposalSectionSchema).default([]),
   status: z
     .enum([
       'draft',

@@ -50,6 +50,7 @@ import { LineItemsTable } from '@/features/quotations/components/line-items-tabl
 import { TaxSelector } from '@/features/quotations/components/tax-selector'
 import { calculateQuotation } from '@/features/quotations/lib/calculations'
 import { useSettings } from '@/features/settings/hooks/use-settings'
+import { UnsavedChanges } from '@/hooks/use-unsaved-changes'
 import {
   useCreateRecurringInvoice,
   useUpdateRecurringInvoice,
@@ -241,19 +242,27 @@ export function RecurringInvoiceForm({
 
     if (isEdit && initialData) {
       updateMutation.mutate(recurringData, {
-        onSuccess: () => navigate({ to: '/recurring-invoices', replace: true }),
+        onSuccess: () => {
+          form.reset(data)
+          navigate({ to: '/recurring-invoices', replace: true })
+        },
       })
     } else {
       createMutation.mutate(recurringData, {
-        onSuccess: () => navigate({ to: '/recurring-invoices', replace: true }),
+        onSuccess: () => {
+          form.reset(data)
+          navigate({ to: '/recurring-invoices', replace: true })
+        },
       })
     }
   }
 
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(handleSubmit)}>
-        {/* Page Header */}
+    <>
+      <UnsavedChanges isDirty={form.formState.isDirty} />
+      <FormProvider {...form}>
+        <form onSubmit={form.handleSubmit(handleSubmit)}>
+          {/* Page Header */}
         <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
           <div className='flex items-center gap-4'>
             <Button

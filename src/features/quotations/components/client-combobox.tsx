@@ -76,11 +76,13 @@ export function ClientCombobox({
             className='w-full justify-between'
           >
             {selectedClient ? (
-              <div className='flex items-center gap-2'>
+              <div className='flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2'>
                 <span className='font-medium'>{selectedClient.name}</span>
-                <Badge variant='secondary' className='text-xs'>
-                  {selectedClient.company}
-                </Badge>
+                {selectedClient.company && (
+                  <Badge variant='secondary' className='text-xs'>
+                    {selectedClient.company}
+                  </Badge>
+                )}
               </div>
             ) : (
               <span className='text-muted-foreground'>

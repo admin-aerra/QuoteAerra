@@ -48,6 +48,7 @@ import { LineItemsTable } from '@/features/quotations/components/line-items-tabl
 import { TaxSelector } from '@/features/quotations/components/tax-selector'
 import { calculateQuotation } from '@/features/quotations/lib/calculations'
 import { useSettings } from '@/features/settings/hooks/use-settings'
+import { UnsavedChanges } from '@/hooks/use-unsaved-changes'
 
 const PAYMENT_TERMS = [
   { label: 'Due on Receipt', days: 0 },
@@ -219,7 +220,9 @@ export function InvoiceForm({
       updated_at: new Date().toISOString(),
     }
 
-    onSubmit({ ...data, client_name: invoice.client_name })
+    const invoiceData = { ...data, client_name: invoice.client_name }
+    onSubmit(invoiceData)
+    form.reset(data)
 
     toast.success(
       isEdit
@@ -231,9 +234,11 @@ export function InvoiceForm({
   }
 
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(handleSubmit)}>
-        {/* Page Header */}
+    <>
+      <UnsavedChanges isDirty={form.formState.isDirty} />
+      <FormProvider {...form}>
+        <form onSubmit={form.handleSubmit(handleSubmit)}>
+          {/* Page Header */}
         <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
           <div className='flex items-center gap-4'>
             <Button

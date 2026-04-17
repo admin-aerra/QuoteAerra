@@ -50,6 +50,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { useInvoices } from '@/features/invoices/hooks/use-invoices'
 import { useSettings } from '@/features/settings/hooks/use-settings'
+import { UnsavedChanges } from '@/hooks/use-unsaved-changes'
 import {
   useCreateCreditNote,
   useUpdateCreditNote,
@@ -151,19 +152,27 @@ export function CreditNoteForm({ initialData, mode }: CreditNoteFormProps) {
       // On edit, don't send date — it's fixed
       const { date, ...updateData } = creditNoteData
       updateMutation.mutate(updateData as never, {
-        onSuccess: () => navigate({ to: '/credit-notes', replace: true }),
+        onSuccess: () => {
+          form.reset(data)
+          navigate({ to: '/credit-notes', replace: true })
+        },
       })
     } else {
       createMutation.mutate(creditNoteData, {
-        onSuccess: () => navigate({ to: '/credit-notes', replace: true }),
+        onSuccess: () => {
+          form.reset(data)
+          navigate({ to: '/credit-notes', replace: true })
+        },
       })
     }
   }
 
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(handleSubmit)}>
-        {/* Page Header */}
+    <>
+      <UnsavedChanges isDirty={form.formState.isDirty} />
+      <FormProvider {...form}>
+        <form onSubmit={form.handleSubmit(handleSubmit)}>
+          {/* Page Header */}
         <div className='flex items-center gap-4'>
           <Button
             type='button'

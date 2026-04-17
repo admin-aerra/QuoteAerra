@@ -79,6 +79,8 @@ export interface Database {
           currency: string
           status: string
           line_items: Json
+          sections: Json
+          theme: Json
           notes: string | null
           terms_and_conditions: string | null
           share_token: string | null
@@ -109,6 +111,7 @@ export interface Database {
           currency?: string
           status?: string
           line_items?: Json
+          sections?: Json
           notes?: string | null
           terms_and_conditions?: string | null
           share_token?: string | null
@@ -139,6 +142,7 @@ export interface Database {
           currency?: string
           status?: string
           line_items?: Json
+          sections?: Json
           notes?: string | null
           terms_and_conditions?: string | null
           share_token?: string | null
