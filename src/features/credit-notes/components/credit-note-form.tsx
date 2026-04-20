@@ -168,7 +168,7 @@ export function CreditNoteForm({ initialData, mode }: CreditNoteFormProps) {
   }
 
   return (
-    <>
+    <div>
       <UnsavedChanges isDirty={form.formState.isDirty} />
       <FormProvider {...form}>
         <form onSubmit={form.handleSubmit(handleSubmit)}>
@@ -461,5 +461,6 @@ export function CreditNoteForm({ initialData, mode }: CreditNoteFormProps) {
         </div>
       </form>
     </FormProvider>
+    </div>
   )
 }

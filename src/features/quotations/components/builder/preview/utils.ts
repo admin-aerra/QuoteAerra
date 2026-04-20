@@ -1,4 +1,5 @@
-import type { ProposalDocument } from '../types'
+import type { QuotationData } from '@/features/quotations/hooks/use-quotations'
+import type { ProposalDocument, ProposalSection } from '../types'
 
 export function replaceVariables(content: string, document: ProposalDocument) {
   if (!content) return content
@@ -6,4 +7,92 @@ export function replaceVariables(content: string, document: ProposalDocument) {
     .replace(/{{client_name}}/g, document?.clientName || 'Client Name')
     .replace(/{{project_title}}/g, document?.title || 'Project Title')
     .replace(/{{issue_date}}/g, new Date().toLocaleDateString())
+}
+
+/**
+ * Maps standard Supabase QuotationData to the ProposalDocument structure used by the builder/viewer.
+ */
+export function mapQuotationToProposal(quotation: QuotationData): ProposalDocument {
+  let sections: ProposalSection[] = []
+
+  if (
+    quotation.sections &&
+    Array.isArray(quotation.sections) &&
+    quotation.sections.length > 0
+  ) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    sections = (quotation.sections as any[]).map((s, index) => ({
+      id: s.id || crypto.randomUUID(),
+      type: s.type,
+      label: s.title,
+      data: s.content,
+      isVisible: s.is_active !== false,
+      order: index,
+    }))
+  } else {
+    // Legacy fallback: Create a pricing section from line_items
+    const lineItems = Array.isArray(quotation.line_items)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ? (quotation.line_items as any[])
+      : []
+    if (lineItems.length > 0) {
+      sections.push({
+        id: crypto.randomUUID(),
+        type: 'pricing' as const,
+        label: 'Pricing',
+        data: {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          items: lineItems.map((item: any) => ({
+            id: item.id || crypto.randomUUID(),
+            description: item.description || '',
+            quantity: item.quantity || 0,
+            unitPrice: item.unit_price || 0,
+            taxRate: item.tax_rate || 0,
+            isOptional: false,
+            category: 'Standard',
+            billingType: 'one-time',
+          })),
+          discountType: (quotation.discount_type as 'percentage' | 'fixed') || 'percentage',
+          discountValue: quotation.discount_value || 0,
+        },
+        isVisible: true,
+        order: 0,
+      })
+    }
+
+    // Add narrative section if notes exist
+    if (quotation.notes) {
+      sections.push({
+        id: crypto.randomUUID(),
+        type: 'about' as const,
+        label: 'Notes',
+        data: { content: quotation.notes },
+        isVisible: true,
+        order: sections.length,
+      })
+    }
+  }
+
+  const theme = (quotation.theme as ProposalDocument['theme']) || {
+    primaryColor: '#3b82f6',
+    secondaryColor: '#8b5cf6',
+    headingFont: 'inter',
+    bodyFont: 'inter',
+    spacing: 'standard',
+    preset: 'corporate',
+  }
+
+  return {
+    id: quotation.id,
+    quotationId: quotation.id,
+    title: quotation.number,
+    clientId: quotation.client_id ?? '',
+    clientName: quotation.client_name ?? '',
+    currency: quotation.currency || 'USD',
+    tax_rate: quotation.tax_rate || 0,
+    theme,
+    sections,
+    createdAt: quotation.created_at,
+    updatedAt: quotation.updated_at,
+  }
 }

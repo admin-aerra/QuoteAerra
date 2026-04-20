@@ -32,7 +32,6 @@ import {
 import { Separator } from '@/components/ui/separator'
 import type { ProposalSection } from '../types'
 import { useBuilderStore } from '../use-builder-store'
-import { CustomElement } from './slate-types'
 
 const HOTKEYS: Record<string, string> = {
   'mod+b': 'bold',
@@ -277,7 +276,7 @@ export function NarrativeEditor({ section }: NarrativeEditorProps) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setContent(newContent)
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.content])
 
   const renderElement = useCallback((props: any) => {

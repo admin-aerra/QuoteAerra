@@ -51,6 +51,7 @@ import { Route as AuthenticatedCreditNotesNewIndexRouteImport } from './routes/_
 import { Route as AuthenticatedCreditNotesIdIndexRouteImport } from './routes/_authenticated/credit-notes/$id/index'
 import { Route as AuthenticatedRecurringInvoicesIdEditIndexRouteImport } from './routes/_authenticated/recurring-invoices/$id/edit/index'
 import { Route as AuthenticatedQuotationsIdPreviewIndexRouteImport } from './routes/_authenticated/quotations/$id/preview/index'
+import { Route as AuthenticatedQuotationsIdExportIndexRouteImport } from './routes/_authenticated/quotations/$id/export/index'
 import { Route as AuthenticatedQuotationsIdEditIndexRouteImport } from './routes/_authenticated/quotations/$id/edit/index'
 import { Route as AuthenticatedQuotationsIdConvertIndexRouteImport } from './routes/_authenticated/quotations/$id/convert/index'
 import { Route as AuthenticatedInvoicesIdPreviewIndexRouteImport } from './routes/_authenticated/invoices/$id/preview/index'
@@ -294,6 +295,12 @@ const AuthenticatedQuotationsIdPreviewIndexRoute =
     path: '/quotations/$id/preview/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedQuotationsIdExportIndexRoute =
+  AuthenticatedQuotationsIdExportIndexRouteImport.update({
+    id: '/quotations/$id/export/',
+    path: '/quotations/$id/export/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedQuotationsIdEditIndexRoute =
   AuthenticatedQuotationsIdEditIndexRouteImport.update({
     id: '/quotations/$id/edit/',
@@ -377,6 +384,7 @@ export interface FileRoutesByFullPath {
   '/invoices/$id/preview/': typeof AuthenticatedInvoicesIdPreviewIndexRoute
   '/quotations/$id/convert/': typeof AuthenticatedQuotationsIdConvertIndexRoute
   '/quotations/$id/edit/': typeof AuthenticatedQuotationsIdEditIndexRoute
+  '/quotations/$id/export/': typeof AuthenticatedQuotationsIdExportIndexRoute
   '/quotations/$id/preview/': typeof AuthenticatedQuotationsIdPreviewIndexRoute
   '/recurring-invoices/$id/edit/': typeof AuthenticatedRecurringInvoicesIdEditIndexRoute
 }
@@ -425,6 +433,7 @@ export interface FileRoutesByTo {
   '/invoices/$id/preview': typeof AuthenticatedInvoicesIdPreviewIndexRoute
   '/quotations/$id/convert': typeof AuthenticatedQuotationsIdConvertIndexRoute
   '/quotations/$id/edit': typeof AuthenticatedQuotationsIdEditIndexRoute
+  '/quotations/$id/export': typeof AuthenticatedQuotationsIdExportIndexRoute
   '/quotations/$id/preview': typeof AuthenticatedQuotationsIdPreviewIndexRoute
   '/recurring-invoices/$id/edit': typeof AuthenticatedRecurringInvoicesIdEditIndexRoute
 }
@@ -476,6 +485,7 @@ export interface FileRoutesById {
   '/_authenticated/invoices/$id/preview/': typeof AuthenticatedInvoicesIdPreviewIndexRoute
   '/_authenticated/quotations/$id/convert/': typeof AuthenticatedQuotationsIdConvertIndexRoute
   '/_authenticated/quotations/$id/edit/': typeof AuthenticatedQuotationsIdEditIndexRoute
+  '/_authenticated/quotations/$id/export/': typeof AuthenticatedQuotationsIdExportIndexRoute
   '/_authenticated/quotations/$id/preview/': typeof AuthenticatedQuotationsIdPreviewIndexRoute
   '/_authenticated/recurring-invoices/$id/edit/': typeof AuthenticatedRecurringInvoicesIdEditIndexRoute
 }
@@ -527,6 +537,7 @@ export interface FileRouteTypes {
     | '/invoices/$id/preview/'
     | '/quotations/$id/convert/'
     | '/quotations/$id/edit/'
+    | '/quotations/$id/export/'
     | '/quotations/$id/preview/'
     | '/recurring-invoices/$id/edit/'
   fileRoutesByTo: FileRoutesByTo
@@ -575,6 +586,7 @@ export interface FileRouteTypes {
     | '/invoices/$id/preview'
     | '/quotations/$id/convert'
     | '/quotations/$id/edit'
+    | '/quotations/$id/export'
     | '/quotations/$id/preview'
     | '/recurring-invoices/$id/edit'
   id:
@@ -625,6 +637,7 @@ export interface FileRouteTypes {
     | '/_authenticated/invoices/$id/preview/'
     | '/_authenticated/quotations/$id/convert/'
     | '/_authenticated/quotations/$id/edit/'
+    | '/_authenticated/quotations/$id/export/'
     | '/_authenticated/quotations/$id/preview/'
     | '/_authenticated/recurring-invoices/$id/edit/'
   fileRoutesById: FileRoutesById
@@ -940,6 +953,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedQuotationsIdPreviewIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/quotations/$id/export/': {
+      id: '/_authenticated/quotations/$id/export/'
+      path: '/quotations/$id/export'
+      fullPath: '/quotations/$id/export/'
+      preLoaderRoute: typeof AuthenticatedQuotationsIdExportIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/quotations/$id/edit/': {
       id: '/_authenticated/quotations/$id/edit/'
       path: '/quotations/$id/edit'
@@ -1036,6 +1056,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedInvoicesIdPreviewIndexRoute: typeof AuthenticatedInvoicesIdPreviewIndexRoute
   AuthenticatedQuotationsIdConvertIndexRoute: typeof AuthenticatedQuotationsIdConvertIndexRoute
   AuthenticatedQuotationsIdEditIndexRoute: typeof AuthenticatedQuotationsIdEditIndexRoute
+  AuthenticatedQuotationsIdExportIndexRoute: typeof AuthenticatedQuotationsIdExportIndexRoute
   AuthenticatedQuotationsIdPreviewIndexRoute: typeof AuthenticatedQuotationsIdPreviewIndexRoute
   AuthenticatedRecurringInvoicesIdEditIndexRoute: typeof AuthenticatedRecurringInvoicesIdEditIndexRoute
 }
@@ -1076,6 +1097,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedQuotationsIdConvertIndexRoute,
   AuthenticatedQuotationsIdEditIndexRoute:
     AuthenticatedQuotationsIdEditIndexRoute,
+  AuthenticatedQuotationsIdExportIndexRoute:
+    AuthenticatedQuotationsIdExportIndexRoute,
   AuthenticatedQuotationsIdPreviewIndexRoute:
     AuthenticatedQuotationsIdPreviewIndexRoute,
   AuthenticatedRecurringInvoicesIdEditIndexRoute:

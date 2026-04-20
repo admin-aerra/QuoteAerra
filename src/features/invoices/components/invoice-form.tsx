@@ -234,12 +234,12 @@ export function InvoiceForm({
   }
 
   return (
-    <>
+    <div>
       <UnsavedChanges isDirty={form.formState.isDirty} />
       <FormProvider {...form}>
         <form onSubmit={form.handleSubmit(handleSubmit)}>
           {/* Page Header */}
-        <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+          <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
           <div className='flex items-center gap-4'>
             <Button
               type='button'
@@ -604,5 +604,6 @@ export function InvoiceForm({
         </div>
       </form>
     </FormProvider>
+    </div>
   )
 }

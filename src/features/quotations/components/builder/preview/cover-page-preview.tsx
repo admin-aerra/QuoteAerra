@@ -149,8 +149,8 @@ function Footer({ clientName }: { clientName: string }) {
 
 function FooterDetail({ label, value }: { label: string; value: string }) {
   return (
-    <div className='border-l border-white/50 pl-2.5 text-white'>
-      <p className='text-sm font-thin'>{label}</p>
+    <div className='border-l border-white/60 pl-2.5 text-white'>
+      <p className='text-sm font-light'>{label}</p>
       <p className='text-base font-semibold'>{value}</p>
     </div>
   )

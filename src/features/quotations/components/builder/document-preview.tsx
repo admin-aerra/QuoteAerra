@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useRef } from 'react'
-import { Download, Maximize, Minus, Plus } from 'lucide-react'
-import { downloadProposalPDF } from '@/lib/pdf/proposal-pdf'
-import { hexToRgb } from '@/lib/utils'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Download, Maximize, Minus, Plus, Layout, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import {
@@ -10,16 +8,15 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import type { ProposalSection } from './types'
 import { useBuilderStore } from './use-builder-store'
-import { CoverPreview } from './preview/cover-page-preview'
-import { AboutPreview } from './preview/about-preview'
-import { ScopePreview } from './preview/scope-preview'
-import { PricingPreview } from './preview/pricing-preview'
+import { useBuilderSave } from './use-builder-save'
+import { ProposalViewer } from './preview/proposal-viewer'
 
 export function DocumentPreview() {
   const { document, previewZoom, setPreviewZoom } = useBuilderStore()
+  const { saveDocument } = useBuilderSave()
   const containerRef = useRef<HTMLDivElement>(null)
+  const [isExporting, setIsExporting] = useState(false)
 
   const handleFitToWidth = useCallback(() => {
     if (!containerRef.current) return
@@ -62,14 +59,21 @@ export function DocumentPreview() {
     )
   }
 
-  const { theme } = document
-  const visibleSections = document.sections.filter((s) => s.isVisible)
+  const handleExportPdf = async () => {
+    if (!document || !document.quotationId) return
 
-  // Spacing presets mapping
-  const spacingMap = {
-    compact: '12',
-    standard: '16',
-    spacious: '24',
+    setIsExporting(true)
+    try {
+      // Auto-save before opening the export preview tab
+      await saveDocument()
+
+      // Open export preview in new tab
+      window.open(`/quotations/${document.quotationId}/export`, '_blank')
+    } catch (_error) {
+      // Failed to prepare export
+    } finally {
+      setIsExporting(false)
+    }
   }
 
   return (
@@ -93,10 +97,18 @@ export function DocumentPreview() {
                 padding: 0 !important;
                 background: white !important;
               }
+              .pages-container {
+                display: block !important;
+                gap: 0 !important;
+                padding-bottom: 0 !important;
+              }
               .a4-page {
                 box-shadow: none !important;
                 margin: 0 !important;
                 transform: none !important;
+                page-break-after: always;
+                height: 297mm !important;
+                width: 210mm !important;
               }
             }
           `}
@@ -104,10 +116,16 @@ export function DocumentPreview() {
         {/* Preview Toolbar */}
         <div className='no-print z-10 flex h-12 shrink-0 items-center justify-between border-b bg-background px-4'>
           <div className='flex items-center gap-3'>
-            <div className='flex items-center gap-2 rounded-md border border-cyan-500/20 bg-cyan-500/10 px-2 py-1'>
-              <div className='size-1.5 animate-pulse rounded-full bg-cyan-500' />
+            <div className='flex items-center gap-2 rounded-md border border-cyan-500/20 bg-cyan-500/10 px-2.5 py-1'>
+              <Layout className='size-3.5 text-cyan-500' />
               <span className='text-[10px] font-black tracking-wider text-cyan-600 uppercase'>
                 Live Draft
+              </span>
+            </div>
+            <Separator orientation='vertical' className='h-4' />
+            <div className='flex items-center gap-2 text-muted-foreground'>
+              <span className='text-[10px] font-bold tracking-widest uppercase opacity-60'>
+                A4 Canvas
               </span>
             </div>
           </div>
@@ -175,10 +193,15 @@ export function DocumentPreview() {
                   variant='default'
                   size='sm'
                   className='h-8 gap-2 px-3 text-[10px] font-black tracking-widest uppercase'
-                  onClick={() => downloadProposalPDF(document)}
+                  onClick={handleExportPdf}
+                  disabled={isExporting}
                 >
-                  <Download className='size-3.5' />
-                  Export
+                  {isExporting ? (
+                    <Loader2 className='size-3.5 animate-spin' />
+                  ) : (
+                    <Download className='size-3.5' />
+                  )}
+                  {isExporting ? 'Preparing...' : 'Export'}
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Export as PDF</TooltipContent>
@@ -192,74 +215,9 @@ export function DocumentPreview() {
           className='custom-scrollbar print-container flex-1 overflow-auto p-12'
           style={{ scrollBehavior: 'smooth' }}
         >
-          <div
-            className='a4-page mx-auto bg-white shadow-[0_30px_70px_rgba(0,0,0,0.12)] transition-all duration-300 ease-out selection:bg-primary/20'
-            style={
-              {
-                transform: `scale(${previewZoom / 100})`,
-                transformOrigin: 'top center',
-                width: '210mm',
-                minHeight: '297mm',
-                // Dynamic Theme Variables
-                '--p-primary': theme.primaryColor,
-                '--p-primary-rgb': hexToRgb(theme.primaryColor),
-                '--p-secondary': theme.secondaryColor,
-                '--p-heading-font': theme.headingFont,
-                '--p-body-font': theme.bodyFont,
-                '--p-spacing': `${spacingMap[theme.spacing]}`,
-              } as Record<string, string | number>
-            }
-          >
-            {visibleSections.map((section, index) => (
-              <div key={section.id} className='group relative'>
-                {/* Section Content */}
-                <div className='break-inside-avoid print:break-inside-avoid'>
-                  {renderSection(section)}
-                </div>
-
-                {/* Page Break Indicator (Simulation) */}
-                {index > 0 && (
-                  <div className='absolute -top-px right-0 left-0 border-t border-dashed border-muted-foreground/10 transition-colors group-hover:border-primary/20' />
-                )}
-              </div>
-            ))}
-
-            {/* Visual Page 2 Indicator */}
-            <div
-              className='pointer-events-none absolute right-0 left-0 border-t-2 border-dashed border-blue-500/10'
-              style={{ top: '297mm' }}
-            >
-              <span className='absolute top-3 left-8 text-[9px] font-black tracking-[0.4em] text-blue-500/20 uppercase'>
-                End of Page 1
-              </span>
-            </div>
-          </div>
+          <ProposalViewer document={document} previewZoom={previewZoom} />
         </div>
       </div>
     </TooltipProvider>
   )
-}
-
-function renderSection(section: ProposalSection) {
-  switch (section.type) {
-    case 'cover':
-      return <CoverPreview section={section} />
-    case 'about':
-      return <AboutPreview section={section} />
-    case 'scope':
-      return <ScopePreview section={section} />
-    case 'pricing':
-      return <PricingPreview section={section} />
-    default:
-      return (
-        <div className='p-16'>
-          <h2 className='font-(family-name:--p-heading-font) text-2xl font-bold'>
-            {section.label}
-          </h2>
-          <p className='mt-4 text-muted-foreground'>
-            Preview for {section.type} is coming soon.
-          </p>
-        </div>
-      )
-  }
 }

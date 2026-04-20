@@ -45,9 +45,7 @@ export function ProposalBuilderLayout({
     leftPanelCollapsed,
     rightPanelCollapsed,
     isMobileView,
-    isDirty,
     setIsMobileView,
-    setIsDirty,
     loadQuotation,
   } = useBuilderStore()
 
@@ -366,4 +364,3 @@ export function ProposalBuilderLayout({
     </>
   )
 }
-
