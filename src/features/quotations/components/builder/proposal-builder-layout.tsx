@@ -21,6 +21,7 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { QuotationData } from '@/features/quotations/hooks/use-quotations'
 import { CustomizationPanel } from './customization-panel'
@@ -34,10 +35,12 @@ const BREAKPOINT = 1024
 
 interface ProposalBuilderLayoutProps {
   quotation?: QuotationData
+  isLoading: boolean
 }
 
 export function ProposalBuilderLayout({
   quotation,
+  isLoading = true,
 }: ProposalBuilderLayoutProps) {
   const navigate = useNavigate()
   const {
@@ -95,6 +98,113 @@ export function ProposalBuilderLayout({
           <p className='text-xs font-medium'>Initializing workspace...</p>
         </div>
       </div>
+    )
+  }
+
+  if (isLoading) {
+    return (
+      <>
+        {isMobileView ? (
+          <div className='flex h-full flex-col bg-background'>
+            {/* Mobile Header Skeleton */}
+            <div className='flex items-center justify-between border-b bg-background px-4 py-2'>
+              <div className='flex items-center gap-2'>
+                <Skeleton className='size-8 w-8 rounded-md' />
+                <Skeleton className='h-8 w-16 rounded-md' />
+              </div>
+              <div className='flex items-center gap-2'>
+                <Skeleton className='h-8 w-20 rounded-md' />
+                <Skeleton className='h-8 w-16 rounded-md' />
+              </div>
+            </div>
+            <div className='flex flex-1 items-center justify-center'>
+              <Skeleton className='h-4 w-32' />
+            </div>
+          </div>
+        ) : (
+          <div className='relative flex h-full flex-col overflow-hidden bg-background'>
+            {/* Desktop Top Bar Skeleton */}
+            <div className='z-40 flex items-center justify-between border-b bg-background/95 px-6 py-3'>
+              <div className='flex items-center gap-4'>
+                <Skeleton className='size-7 w-7 rounded-md' />
+                <Skeleton className='h-6 w-px' />
+                <div className='flex flex-col gap-1'>
+                  <Skeleton className='h-3 w-24' />
+                  <Skeleton className='h-4 w-32' />
+                </div>
+                <Skeleton className='h-6 w-px' />
+                <Skeleton className='h-8 w-20 rounded-md' />
+              </div>
+              <div className='flex items-center gap-3'>
+                <Skeleton className='h-8 w-24 rounded-md' />
+                <Skeleton className='h-8 w-24 rounded-md' />
+              </div>
+            </div>
+            <div className='relative flex flex-1 overflow-hidden'>
+              {/* Left Sidebar Skeleton */}
+              <div className='flex h-full w-80 border-r bg-muted/20'>
+                <div className='flex flex-col items-center gap-4 border-r bg-muted/10 px-4.5 py-3'>
+                  <Skeleton className='size-8 w-8 rounded-md' />
+                  <Skeleton className='size-8 w-8 rounded-md' />
+                  <Skeleton className='size-8 w-8 rounded-md' />
+                </div>
+                <div className='flex flex-1 flex-col border-r bg-background'>
+                  <div className='flex h-12 items-center justify-between border-b bg-muted/10 px-6'>
+                    <Skeleton className='h-4 w-20' />
+                    <Skeleton className='h-5 w-8 rounded-full' />
+                  </div>
+                  <div className='flex-1 space-y-1.5 p-4'>
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Skeleton key={i} className='h-10 w-full rounded-lg' />
+                    ))}
+                  </div>
+                  <div className='border-t p-4'>
+                    <Skeleton className='h-10 w-full rounded-md' />
+                  </div>
+                </div>
+              </div>
+              {/* Center Preview Skeleton */}
+              <div className='flex flex-1 flex-col overflow-hidden bg-muted/5'>
+                <div className='flex h-12 shrink-0 items-center justify-between border-b bg-background px-4'>
+                  <div className='flex items-center gap-3'>
+                    <Skeleton className='h-6 w-28 rounded-md' />
+                  </div>
+                  <Skeleton className='h-8 w-24 rounded-md' />
+                </div>
+                <div className='custom-scrollbar flex-1 overflow-auto p-12'>
+                  <Skeleton className='h-[297mm] w-[210mm] rounded-lg' />
+                </div>
+              </div>
+              {/* Right Editor Skeleton */}
+              <div className='flex h-full w-[480px] border-l bg-background'>
+                <div className='flex-1'>
+                  <div className='flex h-full flex-col'>
+                    <div className='space-y-10 p-6'>
+                      <div className='space-y-6'>
+                        <div className='space-y-1'>
+                          <Skeleton className='h-8 w-32' />
+                          <Skeleton className='h-4 w-48' />
+                        </div>
+                        <Skeleton className='h-9 w-full max-w-md' />
+                      </div>
+                      <Skeleton className='h-px w-full' />
+                      <div className='space-y-4'>
+                        {Array.from({ length: 4 }).map((_, i) => (
+                          <Skeleton key={i} className='h-24 w-full' />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className='flex w-12 flex-col items-center border-l bg-muted/20 py-4'>
+                  <Skeleton className='size-8 w-8 rounded-md' />
+                  <Skeleton className='mt-8 h-20 w-4 rounded-md' />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </>
     )
   }
 

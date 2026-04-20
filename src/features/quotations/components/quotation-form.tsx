@@ -546,5 +546,5 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
         </div>
       </form>
     </FormProvider>
-  )
-}
+  </>
+)}

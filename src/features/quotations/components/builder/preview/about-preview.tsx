@@ -1,16 +1,12 @@
-import { useBuilderStore } from '../use-builder-store'
 import type { ProposalSection } from '../types'
-import { getHtmlFromSlateJson } from '../editors/slate-utils'
+import { useBuilderStore } from '../use-builder-store'
 import { replaceVariables } from './utils'
 
 export function AboutPreview({ section }: { section: ProposalSection }) {
   const { document } = useBuilderStore()
   const data = section.data as { content: string }
 
-  const htmlContent = replaceVariables(
-    getHtmlFromSlateJson(data.content),
-    document!
-  )
+  const htmlContent = replaceVariables(data.content, document!)
 
   return (
     <div className='p-[calc(var(--p-spacing)*2.5px)]'>
@@ -21,7 +17,7 @@ export function AboutPreview({ section }: { section: ProposalSection }) {
         {section.label}
       </h2>
       <div
-        className='prose prose-slate max-w-none font-(family-name:--p-body-font) text-xl leading-[1.8] text-muted-foreground'
+        className='prose max-w-none font-(family-name:--p-body-font) text-xl leading-[1.8] text-muted-foreground prose-slate'
         dangerouslySetInnerHTML={{
           __html: htmlContent || '<p>Share your story here...</p>',
         }}
