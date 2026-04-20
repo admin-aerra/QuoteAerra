@@ -1,0 +1,166 @@
+export type SectionType =
+  | 'cover'
+  | 'about'
+  | 'scope'
+  | 'timeline'
+  | 'pricing'
+  | 'team'
+  | 'terms'
+  | 'contact'
+
+export interface SectionData {
+  cover: {
+    projectTitle: string
+    subtitle: string
+    clientId?: string
+    clientName: string
+  }
+  about: {
+    content: string
+  }
+  scope: {
+    items: string[]
+  }
+  timeline: {
+    milestones: Array<{
+      title: string
+      date: string
+      description: string
+    }>
+  }
+  pricing: {
+    items: Array<{
+      id: string
+      description: string
+      quantity: number
+      unitPrice: number
+      taxRate: number
+      isOptional: boolean
+      category: string
+      billingType: 'one-time' | 'recurring'
+    }>
+    discountType: 'percentage' | 'fixed'
+    discountValue: number
+  }
+  team: {
+    members: Array<{
+      name: string
+      role: string
+      bio: string
+    }>
+  }
+  terms: {
+    content: string
+  }
+  contact: {
+    name: string
+    email: string
+    phone: string
+    address: string
+  }
+}
+
+export interface ProposalSection<T extends SectionType = SectionType> {
+  id: string
+  type: T
+  label: string
+  data: SectionData[T]
+  isVisible: boolean
+  order: number
+}
+
+export interface ProposalDocument {
+  id: string
+  quotationId?: string
+  title: string
+  clientId: string
+  clientName: string
+  currency: string
+  tax_rate: number
+  theme: {
+    primaryColor: string
+    secondaryColor: string
+    headingFont: string
+    bodyFont: string
+    spacing: 'compact' | 'standard' | 'spacious'
+    preset: 'corporate' | 'minimal' | 'creative'
+  }
+  sections: ProposalSection[]
+  createdAt: string
+  updatedAt: string
+}
+
+export const DEFAULT_SECTION_TYPES: Array<{
+  type: SectionType
+  label: string
+  icon: string
+}> = [
+  { type: 'cover', label: 'Cover Page', icon: 'FileText' },
+  { type: 'about', label: 'About Us', icon: 'Users' },
+  { type: 'scope', label: 'Scope of Work', icon: 'ListTodo' },
+  { type: 'timeline', label: 'Timeline', icon: 'Calendar' },
+  { type: 'pricing', label: 'Pricing', icon: 'DollarSign' },
+  { type: 'team', label: 'Team', icon: 'UserCog' },
+  { type: 'terms', label: 'Terms & Conditions', icon: 'File' },
+  { type: 'contact', label: 'Contact', icon: 'Mail' },
+]
+
+export const createDefaultSection = (
+  type: SectionType,
+  order: number
+): ProposalSection => {
+  const defaults: Record<SectionType, SectionData[SectionType]> = {
+    cover: {
+      projectTitle: '',
+      subtitle: '',
+      clientId: '',
+      clientName: '',
+    },
+    about: {
+      content: '',
+    },
+    scope: {
+      items: [''],
+    },
+    timeline: {
+      milestones: [],
+    },
+    pricing: {
+      items: [],
+      discountType: 'percentage',
+      discountValue: 0,
+    },
+    team: {
+      members: [],
+    },
+    terms: {
+      content: '',
+    },
+    contact: {
+      name: '',
+      email: '',
+      phone: '',
+      address: '',
+    },
+  }
+
+  const labels: Record<SectionType, string> = {
+    cover: 'Cover Page',
+    about: 'About Us',
+    scope: 'Scope of Work',
+    timeline: 'Timeline',
+    pricing: 'Pricing',
+    team: 'Team',
+    terms: 'Terms & Conditions',
+    contact: 'Contact',
+  }
+
+  return {
+    id: crypto.randomUUID(),
+    type,
+    label: labels[type],
+    data: defaults[type] as SectionData[typeof type],
+    isVisible: true,
+    order,
+  }
+}

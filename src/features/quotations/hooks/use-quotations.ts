@@ -27,6 +27,8 @@ export interface QuotationData {
   currency: string
   status: string
   line_items: Json
+  sections: Json
+  theme: Json
   notes: string | null
   terms_and_conditions: string | null
   share_token: string | null
@@ -65,6 +67,8 @@ export type QuotationInsertInput = {
   currency?: string
   status?: string
   line_items?: Json
+  sections?: Json
+  theme?: Json
   notes?: string | null
   terms_and_conditions?: string | null
   share_token?: string | null
@@ -190,15 +194,21 @@ export function useCreateQuotation() {
   })
 }
 
-export function useUpdateQuotation(id: string) {
+export function useUpdateQuotation(id?: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (data: QuotationUpdate) => {
+    mutationFn: async ({
+      id: overrideId,
+      ...data
+    }: QuotationUpdate & { id?: string }) => {
+      const targetId = overrideId || id
+      if (!targetId) throw new Error('Quotation ID is required for update')
+
       const { data: result, error } = await supabase
         .from('quotations')
         .update(data)
-        .eq('id', id)
+        .eq('id', targetId)
         .select()
         .single()
 
@@ -206,8 +216,9 @@ export function useUpdateQuotation(id: string) {
       return result as QuotationData
     },
     onSuccess: async (data) => {
+      const targetId = data.id
       await queryClient.invalidateQueries({ queryKey: ['quotations'] })
-      await queryClient.invalidateQueries({ queryKey: ['quotation', id] })
+      await queryClient.invalidateQueries({ queryKey: ['quotation', targetId] })
       await logAudit({
         entityType: 'quotation',
         entityId: data.id,

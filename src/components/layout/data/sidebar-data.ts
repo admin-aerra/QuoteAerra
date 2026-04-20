@@ -8,16 +8,16 @@ import {
   Settings,
   HelpCircle,
   Archive,
-  Command,
   Palette,
 } from 'lucide-react'
+import { LogoIcon } from '@/assets/logo'
 import { type SidebarData } from '../types'
 
 export const sidebarData: SidebarData = {
   teams: [
     {
-      name: 'QMaker',
-      logo: Command,
+      name: 'Aerra',
+      logo: LogoIcon,
       plan: 'Quotation & Invoice',
     },
   ],

@@ -199,12 +199,14 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
     if (isEdit && initialData) {
       updateMutation.mutate(quotationData, {
         onSuccess: () => {
+          form.reset(data)
           navigate({ to: '/quotations', replace: true })
         },
       })
     } else {
       createMutation.mutate(quotationData, {
         onSuccess: () => {
+          form.reset(data)
           navigate({ to: '/quotations', replace: true })
         },
       })
@@ -212,9 +214,10 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
   }
 
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(handleSubmit)}>
-        {/* Page Header */}
+    <>
+      <FormProvider {...form}>
+        <form onSubmit={form.handleSubmit(handleSubmit)}>
+          {/* Page Header */}
         <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
           <div className='flex items-center gap-4'>
             <Button
