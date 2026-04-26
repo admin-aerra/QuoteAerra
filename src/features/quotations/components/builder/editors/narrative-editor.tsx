@@ -16,9 +16,9 @@ export function NarrativeEditor({ section }: NarrativeEditorProps) {
       onChange={(html) => {
         updateSection(section.id, { content: html })
       }}
-      placeholder='Press / for commands, or start typing...'
-      className='h-[60vh] w-full overflow-x-scroll'
-      contentClassName='h-full w-full px-4'
+      placeholder='Write your content here...'
+      contentClassName='max-h-[60dvh]'
+      showFixedToolbar={true}
     />
   )
 }

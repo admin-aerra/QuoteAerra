@@ -1,26 +1,39 @@
 import type { ProposalSection } from '../types'
 import { useBuilderStore } from '../use-builder-store'
+import { ContentRenderer } from './content-renderer'
 import { replaceVariables } from './utils'
 
 export function AboutPreview({ section }: { section: ProposalSection }) {
   const { document } = useBuilderStore()
   const data = section.data as { content: string }
 
-  const htmlContent = replaceVariables(data.content, document!)
+  const processedContent = document
+    ? replaceVariables(data.content, document)
+    : data.content
+  const spacingVariant =
+    document?.theme.spacing === 'compact'
+      ? 'sm'
+      : document?.theme.spacing === 'spacious'
+        ? 'lg'
+        : 'base'
 
   return (
-    <div className='p-[calc(var(--p-spacing)*2.5px)]'>
+    <div className='break-inside-avoid-page'>
       <h2
-        className='mb-12 border-b pb-8 font-(family-name:--p-heading-font) text-5xl font-black tracking-tight'
+        className='mb-4 border-b-2 border-muted/20 pb-3 font-(family-name:--p-heading-font) text-2xl font-bold tracking-tight'
         style={{ color: 'var(--p-primary)' }}
       >
         {section.label}
       </h2>
-      <div
-        className='prose max-w-none font-(family-name:--p-body-font) text-xl leading-[1.8] text-muted-foreground prose-slate'
-        dangerouslySetInnerHTML={{
-          __html: htmlContent || '<p>Share your story here...</p>',
-        }}
+      <ContentRenderer
+        content={processedContent}
+        size={spacingVariant}
+        fallback={
+          <div className='rounded border border-dashed border-muted p-4 text-sm text-muted-foreground italic'>
+            <p>About section content will appear here...</p>
+            <p className='mt-2 text-xs opacity-60'>Data: {data.content}</p>
+          </div>
+        }
       />
     </div>
   )

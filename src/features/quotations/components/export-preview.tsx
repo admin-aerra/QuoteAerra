@@ -45,7 +45,9 @@ export function ExportPreviewPage() {
               size: A4;
               margin: 0;
             }
-            body {
+            html, body {
+              height: auto;
+              overflow: visible;
               background: white !important;
               print-color-adjust: exact;
               -webkit-print-color-adjust: exact;
@@ -55,6 +57,47 @@ export function ExportPreviewPage() {
             }
             .print-container {
               padding: 0 !important;
+              overflow: visible !important;
+              background: white !important;
+            }
+            .pages-container {
+              display: block !important;
+              gap: 0 !important;
+              padding-bottom: 0 !important;
+            }
+            .a4-page {
+              box-shadow: none !important;
+              margin: 0 auto !important;
+              transform: none !important;
+              page-break-after: always;
+              page-break-inside: avoid;
+              height: auto !important;
+              min-height: 0 !important;
+              width: 210mm !important;
+              overflow: visible !important;
+            }
+            .a4-page:last-child {
+              page-break-after: auto;
+            }
+          }
+        `}
+      </style>
+      <style>
+        {`
+          .break-inside-avoid-page {
+            break-inside: avoid-page;
+          }
+          @media print {
+            .break-inside-avoid-page {
+              break-inside: avoid-page;
+            }
+            .a4-page {
+              padding: 12mm !important;
+              padding-bottom: 15mm !important;
+            }
+            .a4-page:first-child {
+              padding: 0 !important;
+              padding-bottom: 0 !important;
             }
           }
         `}

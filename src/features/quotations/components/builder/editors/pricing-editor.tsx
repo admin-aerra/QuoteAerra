@@ -25,7 +25,9 @@ export function PricingEditor({ section }: PricingEditorProps) {
   const { updateSection } = useBuilderStore()
   const data = section.data
 
-  const updateItems = (newItems: any[]) => {
+  const updateItems = (
+    newItems: ProposalSection<'pricing'>['data']['items']
+  ) => {
     updateSection(section.id, { items: newItems })
   }
 
@@ -49,7 +51,10 @@ export function PricingEditor({ section }: PricingEditorProps) {
     updateItems(data.items.filter((item) => item.id !== id))
   }
 
-  const updateItem = (id: string, updates: any) => {
+  const updateItem = (
+    id: string,
+    updates: Partial<ProposalSection<'pricing'>['data']['items'][0]>
+  ) => {
     updateItems(
       data.items.map((item) =>
         item.id === id ? { ...item, ...updates } : item
@@ -68,14 +73,16 @@ export function PricingEditor({ section }: PricingEditorProps) {
       acc[cat] = data.items.filter((item) => item.category === cat)
       return acc
     },
-    {} as Record<string, any[]>
+    {} as Record<string, ProposalSection<'pricing'>['data']['items']>
   )
 
   // Totals calculation
   const requiredItems = data.items.filter((item) => !item.isOptional)
   const optionalItems = data.items.filter((item) => item.isOptional)
 
-  const calculateTotal = (items: any[]) => {
+  const calculateTotal = (
+    items: ProposalSection<'pricing'>['data']['items']
+  ) => {
     return items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0)
   }
 
@@ -173,7 +180,9 @@ export function PricingEditor({ section }: PricingEditorProps) {
                           <Select
                             value={item.billingType}
                             onValueChange={(v) =>
-                              updateItem(item.id, { billingType: v })
+                              updateItem(item.id, {
+                                billingType: v as 'one-time' | 'recurring',
+                              })
                             }
                           >
                             <SelectTrigger>

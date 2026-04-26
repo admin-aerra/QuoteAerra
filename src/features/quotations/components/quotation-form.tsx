@@ -218,333 +218,336 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
       <FormProvider {...form}>
         <form onSubmit={form.handleSubmit(handleSubmit)}>
           {/* Page Header */}
-        <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
-          <div className='flex items-center gap-4'>
-            <Button
-              type='button'
-              variant='ghost'
-              size='icon'
-              onClick={() => navigate({ to: '/quotations' })}
-              className='-ms-2'
-            >
-              <ArrowLeft className='h-4 w-4' />
-            </Button>
-            <div>
-              <h2 className='text-2xl font-bold tracking-tight'>
-                {isEdit ? 'Edit Quotation' : 'New Quotation'}
-              </h2>
-              <p className='hidden text-muted-foreground sm:block'>
-                {isEdit
-                  ? `Editing ${initialData?.number}`
-                  : 'Create a professional quotation for your client.'}
-              </p>
+          <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+            <div className='flex items-center gap-4'>
+              <Button
+                type='button'
+                variant='ghost'
+                size='icon'
+                onClick={() => navigate({ to: '/quotations' })}
+                className='-ms-2'
+              >
+                <ArrowLeft className='h-4 w-4' />
+              </Button>
+              <div>
+                <h2 className='text-2xl font-bold tracking-tight'>
+                  {isEdit ? 'Edit Quotation' : 'New Quotation'}
+                </h2>
+                <p className='hidden text-muted-foreground sm:block'>
+                  {isEdit
+                    ? `Editing ${initialData?.number}`
+                    : 'Create a professional quotation for your client.'}
+                </p>
+              </div>
+            </div>
+            <div className='flex items-center gap-2 sm:ms-auto'>
+              <Button
+                type='button'
+                variant='outline'
+                onClick={() => navigate({ to: '/quotations' })}
+                className='flex-1 sm:flex-none'
+              >
+                Cancel
+              </Button>
+              <Button
+                type='submit'
+                disabled={isSubmitting}
+                className='flex-1 sm:flex-none'
+              >
+                {isSubmitting && <Loader2 className='me-1 animate-spin' />}
+                {isEdit ? 'Update' : 'Create'}
+              </Button>
             </div>
           </div>
-          <div className='flex items-center gap-2 sm:ms-auto'>
-            <Button
-              type='button'
-              variant='outline'
-              onClick={() => navigate({ to: '/quotations' })}
-              className='flex-1 sm:flex-none'
-            >
-              Cancel
-            </Button>
-            <Button
-              type='submit'
-              disabled={isSubmitting}
-              className='flex-1 sm:flex-none'
-            >
-              {isSubmitting && <Loader2 className='me-1 animate-spin' />}
-              {isEdit ? 'Update' : 'Create'}
-            </Button>
-          </div>
-        </div>
 
-        <Separator className='my-6' />
+          <Separator className='my-6' />
 
-        {/* Two-column layout: Main (2/3) + Summary Sidebar (1/3) */}
-        <div className='grid grid-cols-1 gap-6 pb-24 lg:grid-cols-3 lg:pb-0'>
-          {/* Main Column */}
-          <div className='space-y-6 lg:col-span-2'>
-            {/* Client & Dates */}
-            <Card>
-              <CardHeader>
-                <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
-                  <div>
-                    <CardTitle>Client & Dates</CardTitle>
-                    <CardDescription>
-                      Select the client and set the validity period.
-                    </CardDescription>
-                  </div>
-                  <FormField
-                    control={form.control}
-                    name='currency'
-                    render={({ field }) => (
-                      <FormItem className='w-full sm:w-32'>
-                        <FormLabel className='text-xs'>Currency</FormLabel>
-                        <Select
-                          onValueChange={field.onChange}
-                          value={field.value}
-                        >
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder='Select' />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {CURRENCIES.map((currency) => (
-                              <SelectItem
-                                key={currency.value}
-                                value={currency.value}
-                              >
-                                {currency.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-              </CardHeader>
-              <CardContent className='space-y-4'>
-                <ClientCombobox
-                  selectedClient={selectedClient}
-                  onSelect={handleSelectClient}
-                />
-                <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-                  <FormField
-                    control={form.control}
-                    name='issue_date'
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Issue Date *</FormLabel>
-                        <FormControl>
-                          <DatePicker
-                            date={
-                              field.value ? parseISO(field.value) : undefined
-                            }
-                            onSelect={(date) =>
-                              field.onChange(
-                                date ? format(date, 'yyyy-MM-dd') : ''
-                              )
-                            }
-                            placeholder='Select issue date'
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name='valid_until'
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Valid Until *</FormLabel>
-                        <FormControl>
-                          <DatePicker
-                            date={
-                              field.value ? parseISO(field.value) : undefined
-                            }
-                            onSelect={(date) =>
-                              field.onChange(
-                                date ? format(date, 'yyyy-MM-dd') : ''
-                              )
-                            }
-                            placeholder='Select valid until date'
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Line Items */}
-            <Card>
-              <CardContent className='p-0 sm:p-6'>
-                <div className='p-4 sm:p-0'>
-                  <LineItemsTable />
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Discount & Tax */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Discount & Tax</CardTitle>
-                <CardDescription className='hidden sm:block'>
-                  Configure discount and tax settings.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
-                  <TaxSelector
-                    value={form.watch('tax_rate')}
-                    onChange={(val) => form.setValue('tax_rate', val)}
-                  />
-                  <DiscountInput
-                    type={form.watch('discount_type')}
-                    value={form.watch('discount_value')}
-                    onTypeChange={(val) => form.setValue('discount_type', val)}
-                    onValueChange={(val) =>
-                      form.setValue('discount_value', val)
-                    }
-                  />
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Notes & Terms */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Notes & Terms</CardTitle>
-                <CardDescription className='hidden sm:block'>
-                  Add internal notes and terms & conditions.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className='space-y-4'>
-                <FormField
-                  control={form.control}
-                  name='notes'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Notes (Internal)</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder='Internal notes — not visible to client'
-                          className='resize-none'
-                          rows={3}
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name='terms_and_conditions'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Terms & Conditions</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder='Payment terms, delivery details, etc.'
-                          className='resize-none'
-                          rows={4}
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Summary Sidebar - Desktop */}
-          <div className='hidden space-y-6 lg:block'>
-            <Card className='sticky top-4'>
-              <CardHeader>
-                <CardTitle>Summary</CardTitle>
-                <CardDescription>Live calculation preview.</CardDescription>
-              </CardHeader>
-              <CardContent className='space-y-3'>
-                <div className='flex justify-between text-sm'>
-                  <span className='text-muted-foreground'>Subtotal</span>
-                  <span className='tabular-nums'>
-                    {formatCurrency(calculations.subtotal, currency)}
-                  </span>
-                </div>
-                {calculations.discountAmount > 0 && (
-                  <div className='flex justify-between text-sm text-destructive'>
-                    <span>Discount</span>
-                    <span className='tabular-nums'>
-                      -{formatCurrency(calculations.discountAmount, currency)}
-                    </span>
-                  </div>
-                )}
-                <div className='flex justify-between text-sm'>
-                  <span>Tax ({taxRate}%)</span>
-                  <span className='tabular-nums'>
-                    {formatCurrency(calculations.taxAmount, currency)}
-                  </span>
-                </div>
-                <Separator />
-                <div className='flex justify-between text-lg font-semibold'>
-                  <span>Total</span>
-                  <span className='tabular-nums'>
-                    {formatCurrency(calculations.total, currency)}
-                  </span>
-                </div>
-
-                <Separator />
-
-                {/* Item count */}
-                <div className='text-sm text-muted-foreground'>
-                  {lineItems.length} line item
-                  {lineItems.length !== 1 ? 's' : ''}
-                </div>
-
-                {/* Status selector for edit mode */}
-                {isEdit && (
-                  <>
-                    <Separator />
+          {/* Two-column layout: Main (2/3) + Summary Sidebar (1/3) */}
+          <div className='grid grid-cols-1 gap-6 pb-24 lg:grid-cols-3 lg:pb-0'>
+            {/* Main Column */}
+            <div className='space-y-6 lg:col-span-2'>
+              {/* Client & Dates */}
+              <Card>
+                <CardHeader>
+                  <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+                    <div>
+                      <CardTitle>Client & Dates</CardTitle>
+                      <CardDescription>
+                        Select the client and set the validity period.
+                      </CardDescription>
+                    </div>
                     <FormField
                       control={form.control}
-                      name='status'
+                      name='currency'
+                      render={({ field }) => (
+                        <FormItem className='w-full sm:w-32'>
+                          <FormLabel className='text-xs'>Currency</FormLabel>
+                          <Select
+                            onValueChange={field.onChange}
+                            value={field.value}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder='Select' />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {CURRENCIES.map((currency) => (
+                                <SelectItem
+                                  key={currency.value}
+                                  value={currency.value}
+                                >
+                                  {currency.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </CardHeader>
+                <CardContent className='space-y-4'>
+                  <ClientCombobox
+                    selectedClient={selectedClient}
+                    onSelect={handleSelectClient}
+                  />
+                  <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+                    <FormField
+                      control={form.control}
+                      name='issue_date'
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Status</FormLabel>
+                          <FormLabel>Issue Date *</FormLabel>
                           <FormControl>
-                            <select
-                              className='flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm'
-                              {...field}
-                            >
-                              <option value='draft'>Draft</option>
-                              <option value='sent'>Sent</option>
-                            </select>
+                            <DatePicker
+                              date={
+                                field.value ? parseISO(field.value) : undefined
+                              }
+                              onSelect={(date) =>
+                                field.onChange(
+                                  date ? format(date, 'yyyy-MM-dd') : ''
+                                )
+                              }
+                              placeholder='Select issue date'
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
-                  </>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+                    <FormField
+                      control={form.control}
+                      name='valid_until'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Valid Until *</FormLabel>
+                          <FormControl>
+                            <DatePicker
+                              date={
+                                field.value ? parseISO(field.value) : undefined
+                              }
+                              onSelect={(date) =>
+                                field.onChange(
+                                  date ? format(date, 'yyyy-MM-dd') : ''
+                                )
+                              }
+                              placeholder='Select valid until date'
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
 
-        {/* Mobile Sticky Summary Bar */}
-        <div className='fixed right-0 bottom-0 left-0 z-50 border-t bg-background p-4 shadow-lg lg:hidden'>
-          <div className='mx-auto flex max-w-lg items-center justify-between gap-4'>
-            <div className='flex flex-col'>
-              <span className='text-[10px] font-bold tracking-wider text-muted-foreground uppercase'>
-                Total Amount
-              </span>
-              <span className='text-xl font-bold'>
-                {formatCurrency(calculations.total, currency)}
-              </span>
+              {/* Line Items */}
+              <Card>
+                <CardContent className='p-0 sm:p-6'>
+                  <div className='p-4 sm:p-0'>
+                    <LineItemsTable />
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Discount & Tax */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Discount & Tax</CardTitle>
+                  <CardDescription className='hidden sm:block'>
+                    Configure discount and tax settings.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
+                    <TaxSelector
+                      value={form.watch('tax_rate')}
+                      onChange={(val) => form.setValue('tax_rate', val)}
+                    />
+                    <DiscountInput
+                      type={form.watch('discount_type')}
+                      value={form.watch('discount_value')}
+                      onTypeChange={(val) =>
+                        form.setValue('discount_type', val)
+                      }
+                      onValueChange={(val) =>
+                        form.setValue('discount_value', val)
+                      }
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Notes & Terms */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Notes & Terms</CardTitle>
+                  <CardDescription className='hidden sm:block'>
+                    Add internal notes and terms & conditions.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className='space-y-4'>
+                  <FormField
+                    control={form.control}
+                    name='notes'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Notes (Internal)</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder='Internal notes — not visible to client'
+                            className='resize-none'
+                            rows={3}
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name='terms_and_conditions'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Terms & Conditions</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder='Payment terms, delivery details, etc.'
+                            className='resize-none'
+                            rows={4}
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+              </Card>
             </div>
-            <Button
-              type='submit'
-              size='lg'
-              className='flex-1 shadow-sm'
-              disabled={isSubmitting}
-            >
-              {isSubmitting && <Loader2 className='me-2 animate-spin' />}
-              {isEdit ? 'Update' : 'Create'}
-            </Button>
+
+            {/* Summary Sidebar - Desktop */}
+            <div className='hidden space-y-6 lg:block'>
+              <Card className='sticky top-4'>
+                <CardHeader>
+                  <CardTitle>Summary</CardTitle>
+                  <CardDescription>Live calculation preview.</CardDescription>
+                </CardHeader>
+                <CardContent className='space-y-3'>
+                  <div className='flex justify-between text-sm'>
+                    <span className='text-muted-foreground'>Subtotal</span>
+                    <span className='tabular-nums'>
+                      {formatCurrency(calculations.subtotal, currency)}
+                    </span>
+                  </div>
+                  {calculations.discountAmount > 0 && (
+                    <div className='flex justify-between text-sm text-destructive'>
+                      <span>Discount</span>
+                      <span className='tabular-nums'>
+                        -{formatCurrency(calculations.discountAmount, currency)}
+                      </span>
+                    </div>
+                  )}
+                  <div className='flex justify-between text-sm'>
+                    <span>Tax ({taxRate}%)</span>
+                    <span className='tabular-nums'>
+                      {formatCurrency(calculations.taxAmount, currency)}
+                    </span>
+                  </div>
+                  <Separator />
+                  <div className='flex justify-between text-lg font-semibold'>
+                    <span>Total</span>
+                    <span className='tabular-nums'>
+                      {formatCurrency(calculations.total, currency)}
+                    </span>
+                  </div>
+
+                  <Separator />
+
+                  {/* Item count */}
+                  <div className='text-sm text-muted-foreground'>
+                    {lineItems.length} line item
+                    {lineItems.length !== 1 ? 's' : ''}
+                  </div>
+
+                  {/* Status selector for edit mode */}
+                  {isEdit && (
+                    <>
+                      <Separator />
+                      <FormField
+                        control={form.control}
+                        name='status'
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Status</FormLabel>
+                            <FormControl>
+                              <select
+                                className='flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm'
+                                {...field}
+                              >
+                                <option value='draft'>Draft</option>
+                                <option value='sent'>Sent</option>
+                              </select>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </div>
-        </div>
-      </form>
-    </FormProvider>
-  </>
-)}
+
+          {/* Mobile Sticky Summary Bar */}
+          <div className='fixed right-0 bottom-0 left-0 z-50 border-t bg-background p-4 shadow-lg lg:hidden'>
+            <div className='mx-auto flex max-w-lg items-center justify-between gap-4'>
+              <div className='flex flex-col'>
+                <span className='text-[10px] font-bold tracking-wider text-muted-foreground uppercase'>
+                  Total Amount
+                </span>
+                <span className='text-xl font-bold'>
+                  {formatCurrency(calculations.total, currency)}
+                </span>
+              </div>
+              <Button
+                type='submit'
+                size='lg'
+                className='flex-1 shadow-sm'
+                disabled={isSubmitting}
+              >
+                {isSubmitting && <Loader2 className='me-2 animate-spin' />}
+                {isEdit ? 'Update' : 'Create'}
+              </Button>
+            </div>
+          </div>
+        </form>
+      </FormProvider>
+    </>
+  )
+}

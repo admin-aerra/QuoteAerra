@@ -12,7 +12,9 @@ export function replaceVariables(content: string, document: ProposalDocument) {
 /**
  * Maps standard Supabase QuotationData to the ProposalDocument structure used by the builder/viewer.
  */
-export function mapQuotationToProposal(quotation: QuotationData): ProposalDocument {
+export function mapQuotationToProposal(
+  quotation: QuotationData
+): ProposalDocument {
   let sections: ProposalSection[] = []
 
   if (
@@ -32,8 +34,8 @@ export function mapQuotationToProposal(quotation: QuotationData): ProposalDocume
   } else {
     // Legacy fallback: Create a pricing section from line_items
     const lineItems = Array.isArray(quotation.line_items)
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ? (quotation.line_items as any[])
+      ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (quotation.line_items as any[])
       : []
     if (lineItems.length > 0) {
       sections.push({
@@ -50,9 +52,10 @@ export function mapQuotationToProposal(quotation: QuotationData): ProposalDocume
             taxRate: item.tax_rate || 0,
             isOptional: false,
             category: 'Standard',
-            billingType: 'one-time',
+            billingType: 'one-time' as const,
           })),
-          discountType: (quotation.discount_type as 'percentage' | 'fixed') || 'percentage',
+          discountType:
+            (quotation.discount_type as 'percentage' | 'fixed') || 'percentage',
           discountValue: quotation.discount_value || 0,
         },
         isVisible: true,

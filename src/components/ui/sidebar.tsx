@@ -7,7 +7,7 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
-import { Sheet, SheetContent } from '@/components/ui/sheet'
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   Tooltip,
@@ -186,6 +186,8 @@ function Sidebar({
           }
           side={side}
         >
+          {/* Visually hidden title for accessibility */}
+          <SheetTitle className='sr-only'>Sidebar Navigation</SheetTitle>
           <div className='flex h-full w-full flex-col'>
             {/* Mobile close button - visible X button in top-right */}
             <button

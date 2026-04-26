@@ -420,7 +420,7 @@ export function ProposalBuilderLayout({
             </Collapsible>
 
             {/* Center: Main Preview (Large & Centered) */}
-            <div className='flex flex-1 flex-col overflow-hidden bg-muted/5'>
+            <div className='flex-1 overflow-hidden bg-muted/5'>
               <DocumentPreview />
             </div>
 
@@ -433,7 +433,7 @@ export function ProposalBuilderLayout({
               <div
                 className={cn(
                   'flex h-full transition-all duration-300 ease-in-out',
-                  rightCollapsibleOpen ? 'w-[480px]' : 'w-12',
+                  rightCollapsibleOpen ? 'w-[610px]' : 'w-12',
                   rightCollapsibleOpen && 'border-l'
                 )}
               >

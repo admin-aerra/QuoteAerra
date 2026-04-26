@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import { formatCurrency } from '@/lib/formatters'
 import type { CreditNote } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { UnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -50,7 +51,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { useInvoices } from '@/features/invoices/hooks/use-invoices'
 import { useSettings } from '@/features/settings/hooks/use-settings'
-import { UnsavedChanges } from '@/hooks/use-unsaved-changes'
 import {
   useCreateCreditNote,
   useUpdateCreditNote,
@@ -173,294 +173,299 @@ export function CreditNoteForm({ initialData, mode }: CreditNoteFormProps) {
       <FormProvider {...form}>
         <form onSubmit={form.handleSubmit(handleSubmit)}>
           {/* Page Header */}
-        <div className='flex items-center gap-4'>
-          <Button
-            type='button'
-            variant='ghost'
-            size='icon'
-            onClick={() => navigate({ to: '/credit-notes' })}
-          >
-            <ArrowLeft className='h-4 w-4' />
-          </Button>
-          <div>
-            <h2 className='text-2xl font-bold tracking-tight'>
-              {isEdit ? 'Edit Credit Note' : 'New Credit Note'}
-            </h2>
-            <p className='text-muted-foreground'>
-              {isEdit
-                ? `Editing ${initialData?.number}`
-                : 'Issue a credit note for a client.'}
-            </p>
-          </div>
-          <div className='ms-auto flex items-center gap-2'>
+          <div className='flex items-center gap-4'>
             <Button
               type='button'
-              variant='outline'
+              variant='ghost'
+              size='icon'
               onClick={() => navigate({ to: '/credit-notes' })}
             >
-              Cancel
+              <ArrowLeft className='h-4 w-4' />
             </Button>
-            <Button type='submit' disabled={isSubmitting}>
-              {isSubmitting && <Loader2 className='me-1 animate-spin' />}
-              {isEdit ? 'Update' : 'Create'}
-            </Button>
+            <div>
+              <h2 className='text-2xl font-bold tracking-tight'>
+                {isEdit ? 'Edit Credit Note' : 'New Credit Note'}
+              </h2>
+              <p className='text-muted-foreground'>
+                {isEdit
+                  ? `Editing ${initialData?.number}`
+                  : 'Issue a credit note for a client.'}
+              </p>
+            </div>
+            <div className='ms-auto flex items-center gap-2'>
+              <Button
+                type='button'
+                variant='outline'
+                onClick={() => navigate({ to: '/credit-notes' })}
+              >
+                Cancel
+              </Button>
+              <Button type='submit' disabled={isSubmitting}>
+                {isSubmitting && <Loader2 className='me-1 animate-spin' />}
+                {isEdit ? 'Update' : 'Create'}
+              </Button>
+            </div>
           </div>
-        </div>
 
-        <Separator className='my-6' />
+          <Separator className='my-6' />
 
-        <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
-          {/* Main Column */}
-          <div className='space-y-6 lg:col-span-2'>
-            {/* Invoice & Amount */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Invoice & Amount</CardTitle>
-                <CardDescription>
-                  Select the invoice this credit note applies to.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className='space-y-4'>
-                {/* Dynamic Invoice Selector */}
-                <FormField
-                  control={form.control}
-                  name='invoice_id'
-                  render={({ field }) => (
-                    <FormItem className='flex flex-col'>
-                      <FormLabel>Linked Invoice *</FormLabel>
-                      <Popover open={invoiceOpen} onOpenChange={setInvoiceOpen}>
-                        <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button
-                              variant='outline'
-                              role='combobox'
-                              className={cn(
-                                'w-full justify-between',
-                                !field.value && 'text-muted-foreground'
-                              )}
-                            >
-                              {invoicesLoading ? (
-                                <Skeleton className='h-4 w-48' />
-                              ) : selectedInvoice ? (
-                                <span className='flex items-center gap-2'>
-                                  <span className='font-medium'>
-                                    {selectedInvoice.number}
-                                  </span>
-                                  <span className='text-sm text-muted-foreground'>
-                                    {selectedInvoice.client_name} —{' '}
-                                    {formatCurrency(selectedInvoice.total)}
-                                  </span>
-                                </span>
-                              ) : (
-                                'Select an invoice...'
-                              )}
-                              <ChevronsUpDown className='ms-2 h-4 w-4 shrink-0 opacity-50' />
-                            </Button>
-                          </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent
-                          className='w-[--radix-popover-trigger-width] p-0'
-                          align='start'
+          <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
+            {/* Main Column */}
+            <div className='space-y-6 lg:col-span-2'>
+              {/* Invoice & Amount */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Invoice & Amount</CardTitle>
+                  <CardDescription>
+                    Select the invoice this credit note applies to.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className='space-y-4'>
+                  {/* Dynamic Invoice Selector */}
+                  <FormField
+                    control={form.control}
+                    name='invoice_id'
+                    render={({ field }) => (
+                      <FormItem className='flex flex-col'>
+                        <FormLabel>Linked Invoice *</FormLabel>
+                        <Popover
+                          open={invoiceOpen}
+                          onOpenChange={setInvoiceOpen}
                         >
-                          <Command>
-                            <CommandInput placeholder='Search invoices...' />
-                            <CommandList>
-                              <CommandEmpty>No invoices found.</CommandEmpty>
-                              <CommandGroup>
-                                {invoices.map((inv) => (
-                                  <CommandItem
-                                    key={inv.id}
-                                    value={`${inv.number} ${inv.client_name}`}
-                                    onSelect={() => {
-                                      form.setValue('invoice_id', inv.id)
-                                      setSelectedInvoiceId(inv.id)
-                                      setInvoiceOpen(false)
-                                    }}
-                                  >
-                                    <Check
-                                      className={cn(
-                                        'me-2 h-4 w-4',
-                                        selectedInvoiceId === inv.id
-                                          ? 'opacity-100'
-                                          : 'opacity-0'
-                                      )}
-                                    />
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                variant='outline'
+                                role='combobox'
+                                className={cn(
+                                  'w-full justify-between',
+                                  !field.value && 'text-muted-foreground'
+                                )}
+                              >
+                                {invoicesLoading ? (
+                                  <Skeleton className='h-4 w-48' />
+                                ) : selectedInvoice ? (
+                                  <span className='flex items-center gap-2'>
                                     <span className='font-medium'>
-                                      {inv.number}
+                                      {selectedInvoice.number}
                                     </span>
-                                    <span className='text-xs text-muted-foreground'>
-                                      {inv.client_name} —{' '}
-                                      {formatCurrency(inv.total)}
+                                    <span className='text-sm text-muted-foreground'>
+                                      {selectedInvoice.client_name} —{' '}
+                                      {formatCurrency(selectedInvoice.total)}
                                     </span>
-                                  </CommandItem>
-                                ))}
-                              </CommandGroup>
-                            </CommandList>
-                          </Command>
-                        </PopoverContent>
-                      </Popover>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name='amount'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Credit Amount *</FormLabel>
-                      <FormControl>
-                        <Input
-                          type='number'
-                          step='0.01'
-                          min={0.01}
-                          {...field}
-                        />
-                      </FormControl>
-                      {selectedInvoice && (
-                        <p className='text-sm text-muted-foreground'>
-                          Invoice total:{' '}
-                          <span className='font-medium'>
-                            {formatCurrency(selectedInvoice.total)}
-                          </span>
-                        </p>
-                      )}
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </CardContent>
-            </Card>
-
-            {/* Reason & Notes */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Reason & Notes</CardTitle>
-                <CardDescription>
-                  Specify why this credit note is being issued.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className='space-y-4'>
-                <FormField
-                  control={form.control}
-                  name='reason'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Reason *</FormLabel>
-                      <Select
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                      >
+                                  </span>
+                                ) : (
+                                  'Select an invoice...'
+                                )}
+                                <ChevronsUpDown className='ms-2 h-4 w-4 shrink-0 opacity-50' />
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent
+                            className='w-[--radix-popover-trigger-width] p-0'
+                            align='start'
+                          >
+                            <Command>
+                              <CommandInput placeholder='Search invoices...' />
+                              <CommandList>
+                                <CommandEmpty>No invoices found.</CommandEmpty>
+                                <CommandGroup>
+                                  {invoices.map((inv) => (
+                                    <CommandItem
+                                      key={inv.id}
+                                      value={`${inv.number} ${inv.client_name}`}
+                                      onSelect={() => {
+                                        form.setValue('invoice_id', inv.id)
+                                        setSelectedInvoiceId(inv.id)
+                                        setInvoiceOpen(false)
+                                      }}
+                                    >
+                                      <Check
+                                        className={cn(
+                                          'me-2 h-4 w-4',
+                                          selectedInvoiceId === inv.id
+                                            ? 'opacity-100'
+                                            : 'opacity-0'
+                                        )}
+                                      />
+                                      <span className='font-medium'>
+                                        {inv.number}
+                                      </span>
+                                      <span className='text-xs text-muted-foreground'>
+                                        {inv.client_name} —{' '}
+                                        {formatCurrency(inv.total)}
+                                      </span>
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                              </CommandList>
+                            </Command>
+                          </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name='amount'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Credit Amount *</FormLabel>
                         <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder='Select a reason...' />
-                          </SelectTrigger>
+                          <Input
+                            type='number'
+                            step='0.01'
+                            min={0.01}
+                            {...field}
+                          />
                         </FormControl>
-                        <SelectContent>
-                          {CREDIT_NOTE_REASONS.map((r) => (
-                            <SelectItem key={r.value} value={r.value}>
-                              {r.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name='notes'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Notes</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder='Additional details about this credit note...'
-                          className='resize-none'
-                          rows={4}
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </CardContent>
-            </Card>
-          </div>
+                        {selectedInvoice && (
+                          <p className='text-sm text-muted-foreground'>
+                            Invoice total:{' '}
+                            <span className='font-medium'>
+                              {formatCurrency(selectedInvoice.total)}
+                            </span>
+                          </p>
+                        )}
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+              </Card>
 
-          {/* Summary Sidebar */}
-          <div className='space-y-6'>
-            <Card className='lg:sticky lg:top-4'>
-              <CardHeader>
-                <CardTitle>Summary</CardTitle>
-                <CardDescription>Credit note overview.</CardDescription>
-              </CardHeader>
-              <CardContent className='space-y-3'>
-                <div className='flex justify-between text-sm'>
-                  <span className='text-muted-foreground'>Credit Amount</span>
-                  <span className='font-semibold text-destructive tabular-nums'>
-                    {form.watch('amount') > 0
-                      ? formatCurrency(form.watch('amount'), defaultCurrency)
-                      : '—'}
-                  </span>
-                </div>
-                {selectedInvoice && (
-                  <>
-                    <div className='flex justify-between text-sm'>
-                      <span className='text-muted-foreground'>Invoice</span>
-                      <span className='tabular-nums'>
-                        {selectedInvoice.number}
-                      </span>
-                    </div>
-                    <div className='flex justify-between text-sm'>
-                      <span className='text-muted-foreground'>Client</span>
-                      <span className='tabular-nums'>
-                        {selectedInvoice.client_name}
-                      </span>
-                    </div>
-                  </>
-                )}
-                {isEdit && (
-                  <>
-                    <Separator />
-                    <FormField
-                      control={form.control}
-                      name='status'
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Status</FormLabel>
+              {/* Reason & Notes */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Reason & Notes</CardTitle>
+                  <CardDescription>
+                    Specify why this credit note is being issued.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className='space-y-4'>
+                  <FormField
+                    control={form.control}
+                    name='reason'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Reason *</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
                           <FormControl>
-                            <Select
-                              onValueChange={field.onChange}
-                              defaultValue={field.value}
-                            >
-                              <SelectTrigger>
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value='draft'>Draft</SelectItem>
-                                <SelectItem value='issued'>Issued</SelectItem>
-                                <SelectItem value='applied'>Applied</SelectItem>
-                                <SelectItem value='cancelled'>
-                                  Cancelled
-                                </SelectItem>
-                              </SelectContent>
-                            </Select>
+                            <SelectTrigger>
+                              <SelectValue placeholder='Select a reason...' />
+                            </SelectTrigger>
                           </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </>
-                )}
-              </CardContent>
-            </Card>
+                          <SelectContent>
+                            {CREDIT_NOTE_REASONS.map((r) => (
+                              <SelectItem key={r.value} value={r.value}>
+                                {r.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name='notes'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Notes</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder='Additional details about this credit note...'
+                            className='resize-none'
+                            rows={4}
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Summary Sidebar */}
+            <div className='space-y-6'>
+              <Card className='lg:sticky lg:top-4'>
+                <CardHeader>
+                  <CardTitle>Summary</CardTitle>
+                  <CardDescription>Credit note overview.</CardDescription>
+                </CardHeader>
+                <CardContent className='space-y-3'>
+                  <div className='flex justify-between text-sm'>
+                    <span className='text-muted-foreground'>Credit Amount</span>
+                    <span className='font-semibold text-destructive tabular-nums'>
+                      {form.watch('amount') > 0
+                        ? formatCurrency(form.watch('amount'), defaultCurrency)
+                        : '—'}
+                    </span>
+                  </div>
+                  {selectedInvoice && (
+                    <>
+                      <div className='flex justify-between text-sm'>
+                        <span className='text-muted-foreground'>Invoice</span>
+                        <span className='tabular-nums'>
+                          {selectedInvoice.number}
+                        </span>
+                      </div>
+                      <div className='flex justify-between text-sm'>
+                        <span className='text-muted-foreground'>Client</span>
+                        <span className='tabular-nums'>
+                          {selectedInvoice.client_name}
+                        </span>
+                      </div>
+                    </>
+                  )}
+                  {isEdit && (
+                    <>
+                      <Separator />
+                      <FormField
+                        control={form.control}
+                        name='status'
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Status</FormLabel>
+                            <FormControl>
+                              <Select
+                                onValueChange={field.onChange}
+                                defaultValue={field.value}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value='draft'>Draft</SelectItem>
+                                  <SelectItem value='issued'>Issued</SelectItem>
+                                  <SelectItem value='applied'>
+                                    Applied
+                                  </SelectItem>
+                                  <SelectItem value='cancelled'>
+                                    Cancelled
+                                  </SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </div>
-        </div>
-      </form>
-    </FormProvider>
+        </form>
+      </FormProvider>
     </div>
   )
 }
