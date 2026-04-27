@@ -40,11 +40,30 @@ export interface SectionData {
     acceptanceCriteria: string
   }
   timeline: {
-    milestones: Array<{
+    config: {
+      mode: 'relative' | 'absolute'
+      showGanttSummary: boolean
+    }
+    phases: Array<{
+      id: string
       title: string
-      date: string
-      description: string
+      duration: string
+      description?: string
+      milestones: Array<{
+        id: string
+        title: string
+        dateOffset: string
+        description: string
+        deliverables: string[]
+      }>
     }>
+    clientObligations: Array<{
+      id: string
+      task: string
+      deadline: string
+      impactOfDelay: string
+    }>
+    assumptions: string[]
   }
   pricing: {
     items: Array<{
@@ -159,7 +178,32 @@ export const createDefaultSection = (
       acceptanceCriteria: '',
     },
     timeline: {
-      milestones: [],
+      config: {
+        mode: 'relative',
+        showGanttSummary: true,
+      },
+      phases: [
+        {
+          id: crypto.randomUUID(),
+          title: 'Discovery & Planning',
+          duration: '1 Week',
+          description: 'Initial requirements gathering and project kickoff.',
+          milestones: [
+            {
+              id: crypto.randomUUID(),
+              title: 'Project Kickoff',
+              dateOffset: 'Day 1',
+              description: 'Initial meeting with stakeholders.',
+              deliverables: ['Project Roadmap', 'Communication Plan'],
+            },
+          ],
+        },
+      ],
+      clientObligations: [],
+      assumptions: [
+        'Client will provide feedback within 24-48 hours.',
+        'All required access (API keys, environments) provided by Day 3.',
+      ],
     },
     pricing: {
       items: [],

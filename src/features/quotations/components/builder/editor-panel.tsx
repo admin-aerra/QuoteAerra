@@ -5,6 +5,7 @@ import { CoverPageEditor } from './editors/cover-page-editor'
 import { NarrativeEditor } from './editors/narrative-editor'
 import { PricingEditor } from './editors/pricing-editor'
 import { ScopeEditor } from './editors/scope-editor'
+import { TimelineEditor } from './editors/timeline-editor'
 import type { ProposalSection } from './types'
 import { useBuilderStore } from './use-builder-store'
 
@@ -53,6 +54,12 @@ export function EditorPanel() {
         return (
           <PricingEditor
             section={activeSection as ProposalSection<'pricing'>}
+          />
+        )
+      case 'timeline':
+        return (
+          <TimelineEditor
+            section={activeSection as ProposalSection<'timeline'>}
           />
         )
       default:

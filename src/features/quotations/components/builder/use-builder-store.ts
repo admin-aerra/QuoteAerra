@@ -67,6 +67,51 @@ const createInitialDocument = (): ProposalDocument => ({
   updatedAt: new Date().toISOString(),
 })
 
+interface OldTimelineData {
+  milestones?: Array<{
+    title?: string
+    date?: string
+    description?: string
+  }>
+  phases?: unknown[]
+}
+
+const migrateSectionData = (
+  type: SectionType,
+  data: ProposalSection['data'] | OldTimelineData
+): ProposalSection['data'] => {
+  if (type === 'timeline') {
+    const timelineData = data as OldTimelineData
+    // Check if it's the old structure
+    if (timelineData && timelineData.milestones && !timelineData.phases) {
+      return {
+        config: {
+          mode: 'relative',
+          showGanttSummary: true,
+        },
+        phases: (timelineData.milestones || []).map((m) => ({
+          id: crypto.randomUUID(),
+          title: m.title || '',
+          duration: '',
+          description: 'Project milestone.',
+          milestones: [
+            {
+              id: crypto.randomUUID(),
+              title: m.title || '',
+              dateOffset: m.date || '',
+              description: m.description || '',
+              deliverables: [],
+            },
+          ],
+        })),
+        clientObligations: [],
+        assumptions: [],
+      }
+    }
+  }
+  return data as ProposalSection['data']
+}
+
 export const useBuilderStore = create<BuilderState>()(
   persist(
     (set, get) => ({
@@ -97,14 +142,18 @@ export const useBuilderStore = create<BuilderState>()(
           quotation.sections.length > 0
         ) {
           sections = (quotation.sections as Array<Record<string, unknown>>).map(
-            (s, index) => ({
-              id: (s.id as string) || crypto.randomUUID(),
-              type: s.type as SectionType,
-              label: s.title as string,
-              data: s.content as ProposalSection['data'],
-              isVisible: s.is_active !== false,
-              order: index,
-            })
+            (s, index) => {
+              const type = s.type as SectionType
+              const rawData = s.content as ProposalSection['data']
+              return {
+                id: (s.id as string) || crypto.randomUUID(),
+                type,
+                label: s.title as string,
+                data: migrateSectionData(type, rawData),
+                isVisible: s.is_active !== false,
+                order: index,
+              }
+            }
           ) as ProposalSection[]
         } else {
           // Legacy fallback: Create a pricing section from line_items
