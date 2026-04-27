@@ -5,14 +5,14 @@ interface ContentRendererProps {
   content: string
   className?: string
   fallback?: ReactNode
-  size?: 'sm' | 'base' | 'lg'
+  size?: 'compact' | 'standard' | 'spacious'
 }
 
 export function ContentRenderer({
   content,
   className,
   fallback,
-  size = 'base',
+  size = 'compact',
 }: ContentRendererProps): ReactNode {
   const defaultFallback = (
     <div className='text-base text-muted-foreground'>
@@ -22,24 +22,20 @@ export function ContentRenderer({
 
   if (!content) return fallback ?? defaultFallback
 
-  const spacingClass =
-    size === 'sm'
-      ? 'mb-1 last:mb-0'
-      : size === 'lg'
-        ? 'mb-4 last:mb-0 text-lg'
-        : 'mb-2 last:mb-0'
-
   return (
     <div
       className={cn(
-        'prose prose-sm max-w-none prose-blockquote:border-primary prose-blockquote:not-italic prose-strong:font-bold prose-code:bg-muted/50',
+        'prose max-w-none font-(family-name:--p-body-font) prose-p:leading-relaxed',
+        size === 'compact' &&
+          '-my-2 prose-sm prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg prose-h4:text-base prose-h5:text-base prose-h6:text-base prose-li:-m-2.5',
+        size === 'standard' &&
+          '-my-1 prose-base prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg prose-h4:text-base prose-h5:text-base prose-h6:text-base prose-li:-m-0.5',
+        size === 'spacious' &&
+          '-my-1.5 prose-lg prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg prose-h4:text-base prose-h5:text-base prose-h6:text-base prose-li:-m-1',
         className
       )}
     >
-      <div
-        className={spacingClass}
-        dangerouslySetInnerHTML={{ __html: content }}
-      />
+      <div dangerouslySetInnerHTML={{ __html: content }} />
     </div>
   )
 }
@@ -48,7 +44,7 @@ export function StructuredContentRenderer({
   content,
   className,
   fallback,
-  size = 'base',
+  size = 'compact',
 }: ContentRendererProps): ReactNode {
   const defaultFallback = (
     <div className='text-base text-muted-foreground'>
@@ -58,13 +54,6 @@ export function StructuredContentRenderer({
 
   if (!content) return fallback ?? defaultFallback
 
-  const spacingClass =
-    size === 'sm'
-      ? 'mb-1 last:mb-0'
-      : size === 'lg'
-        ? 'mb-4 last:mb-0 text-lg'
-        : 'mb-2 last:mb-0'
-
   return (
     <div
       className={cn(
@@ -73,7 +62,12 @@ export function StructuredContentRenderer({
       )}
     >
       <div
-        className={spacingClass}
+        className={cn(
+          size === 'compact' && 'mb-1 last:mb-0',
+          size === 'standard' && 'mb-2 last:mb-0',
+          size === 'spacious' && 'mb-4 text-lg last:mb-0',
+          className
+        )}
         dangerouslySetInnerHTML={{ __html: content }}
       />
     </div>

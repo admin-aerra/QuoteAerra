@@ -77,27 +77,39 @@ export function ExportPreviewPage() {
               overflow: visible !important;
             }
             .a4-page:last-child {
-              page-break-after: auto;
+              page-break-after: avoid;
+              padding-bottom: 20mm !important;
+            }
+            .a4-page:first-child {
+              padding-top: 20mm !important;
             }
           }
         `}
       </style>
       <style>
         {`
-          .break-inside-avoid-page {
-            break-inside: avoid-page;
-          }
           @media print {
-            .break-inside-avoid-page {
-              break-inside: avoid-page;
+            .print-content {
+              orphans: 3;
+              widows: 3;
             }
-            .a4-page {
-              padding: 12mm !important;
-              padding-bottom: 15mm !important;
+            .print-content p,
+            .print-content ul,
+            .print-content ol,
+            .print-content table,
+            .print-content blockquote {
+              break-inside: avoid;
             }
-            .a4-page:first-child {
-              padding: 0 !important;
-              padding-bottom: 0 !important;
+            .print-content h1,
+            .print-content h2,
+            .print-content h3,
+            .print-content h4 {
+              break-after: avoid;
+            }
+            .print-content img {
+              break-inside: avoid;
+              max-width: 100% !important;
+              height: auto !important;
             }
           }
         `}
@@ -115,7 +127,7 @@ export function ExportPreviewPage() {
               Export Preview
             </h1>
             <p className='text-[10px] font-bold text-muted-foreground uppercase'>
-              {proposal.title} &middot; {proposal.clientName}
+              {proposal.title} · {proposal.clientName}
             </p>
           </div>
         </div>

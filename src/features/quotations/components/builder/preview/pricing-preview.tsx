@@ -26,7 +26,7 @@ export function PricingPreview({ section }: { section: ProposalSection }) {
 
   if (categories.length === 0 && items.length === 0) {
     return (
-      <div className='break-inside-avoid-page'>
+      <div className=''>
         <h2
           className='mb-4 border-b-2 border-muted/20 pb-3 font-(family-name:--p-heading-font) text-2xl font-bold tracking-tight'
           style={{ color: 'var(--p-primary)' }}
@@ -79,7 +79,7 @@ export function PricingPreview({ section }: { section: ProposalSection }) {
     .reduce((sum, i) => sum + i.quantity * i.unitPrice, 0)
 
   return (
-    <div className='break-inside-avoid-page'>
+    <div className=''>
       <h2
         className='mb-4 border-b-2 border-muted/20 pb-3 font-(family-name:--p-heading-font) text-2xl font-bold tracking-tight'
         style={{ color: 'var(--p-primary)' }}
@@ -179,7 +179,7 @@ export function PricingPreview({ section }: { section: ProposalSection }) {
         ))}
       </div>
 
-      <div className='mt-6 flex flex-col items-end print:break-inside-avoid'>
+      <div className='mt-6 flex flex-col items-end'>
         <div className='relative w-[280px] space-y-3 overflow-hidden rounded-xl border border-muted/20 bg-muted/5 p-5'>
           <div className='space-y-2'>
             <div className='flex justify-between text-[10px] font-bold tracking-[0.2em] text-muted-foreground/60 uppercase'>

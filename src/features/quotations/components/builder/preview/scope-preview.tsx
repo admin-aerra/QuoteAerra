@@ -14,7 +14,7 @@ export function ScopePreview({ section }: { section: ProposalSection }) {
         ]
 
   return (
-    <div className='break-inside-avoid-page'>
+    <div className=''>
       <h2
         className='mb-4 border-b-2 border-muted/20 pb-3 font-(family-name:--p-heading-font) text-2xl font-bold tracking-tight'
         style={{ color: 'var(--p-primary)' }}

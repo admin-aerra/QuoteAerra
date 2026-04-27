@@ -8,12 +8,6 @@ export function TimelinePreview({ section }: { section: ProposalSection }) {
   const data = section.data as {
     milestones: Array<{ title: string; date: string; description: string }>
   }
-  const spacingVariant =
-    document?.theme.spacing === 'compact'
-      ? 'sm'
-      : document?.theme.spacing === 'spacious'
-        ? 'lg'
-        : 'base'
 
   const processedMilestones = data.milestones.map((milestone) => ({
     ...milestone,
@@ -47,7 +41,7 @@ export function TimelinePreview({ section }: { section: ProposalSection }) {
         ]
 
   return (
-    <div className='break-inside-avoid-page'>
+    <div className=''>
       <h2
         className='mb-4 border-b-2 border-muted/20 pb-3 font-(family-name:--p-heading-font) text-2xl font-bold tracking-tight'
         style={{ color: 'var(--p-primary)' }}
@@ -81,7 +75,7 @@ export function TimelinePreview({ section }: { section: ProposalSection }) {
               <div className='font-(family-name:--p-body-font) text-xs leading-relaxed text-muted-foreground'>
                 <StructuredContentRenderer
                   content={milestone.description}
-                  size={spacingVariant}
+                  size={document?.theme.spacing}
                   fallback={
                     <p className='italic opacity-60'>
                       Description coming soon...
