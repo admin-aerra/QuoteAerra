@@ -1,3 +1,4 @@
+import CharacterCount from '@tiptap/extension-character-count'
 import DragHandle from '@tiptap/extension-drag-handle'
 import Highlight from '@tiptap/extension-highlight'
 import Link from '@tiptap/extension-link'
@@ -15,8 +16,8 @@ const LineHeight = TextStyleKit.extend({
     return {
       lineHeight: {
         default: null,
-        parseHTML: (element) => element.style.lineHeight || null,
-        renderHTML: (attributes) => {
+        parseHTML: (element: HTMLElement) => element.style.lineHeight || null,
+        renderHTML: (attributes: Record<string, any>) => {
           if (!attributes.lineHeight) return {}
           return { style: `line-height: ${attributes.lineHeight}` }
         },
@@ -27,23 +28,24 @@ const LineHeight = TextStyleKit.extend({
     return {
       setLineHeight:
         (lineHeight: string) =>
-        ({ commands }) => {
+        ({ commands }: any) => {
           return commands.updateAttributes('textStyle', { lineHeight })
         },
       unsetLineHeight:
         () =>
-        ({ commands }) => {
+        ({ commands }: any) => {
           return commands.updateAttributes('textStyle', { lineHeight: null })
         },
-    } as unknown as Extension['addCommands']
+    } as any
   },
 })
 
 export const getDefaultExtensions = (options?: {
   placeholder?: string
   headingLevels?: [1, 2, 3]
+  limit?: number
 }): Extension[] => {
-  const { placeholder, headingLevels = [1, 2, 3] } = options || {}
+  const { placeholder, headingLevels = [1, 2, 3], limit } = options || {}
 
   return [
     TextStyleKit,
@@ -75,5 +77,8 @@ export const getDefaultExtensions = (options?: {
       multicolor: true,
     }),
     LineHeight,
+    CharacterCount.configure({
+      limit,
+    }),
   ] as unknown as Extension[]
 }

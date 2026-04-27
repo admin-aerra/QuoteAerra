@@ -19,7 +19,25 @@ export interface SectionData {
     content: string
   }
   scope: {
-    items: string[]
+    summary: string
+    categories: Array<{
+      id: string
+      title: string
+      items: Array<{
+        id: string
+        task: string
+        description?: string
+        isCrucial: boolean
+      }>
+    }>
+    deliverables: Array<{
+      id: string
+      item: string
+      format: string
+    }>
+    exclusions: string[]
+    assumptions: string[]
+    acceptanceCriteria: string
   }
   timeline: {
     milestones: Array<{
@@ -120,7 +138,25 @@ export const createDefaultSection = (
       content: '',
     },
     scope: {
-      items: [''],
+      summary: '',
+      categories: [
+        {
+          id: crypto.randomUUID(),
+          title: 'General Services',
+          items: [
+            {
+              id: crypto.randomUUID(),
+              task: '',
+              description: '',
+              isCrucial: false,
+            },
+          ],
+        },
+      ],
+      deliverables: [],
+      exclusions: [],
+      assumptions: [],
+      acceptanceCriteria: '',
     },
     timeline: {
       milestones: [],

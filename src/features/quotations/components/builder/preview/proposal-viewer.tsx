@@ -17,8 +17,8 @@ import {
 } from './constants'
 import { CoverPreview } from './cover-page-preview'
 import { PagedNarrativeSection } from './paged-narrative-section'
+import { PagedScopeSection } from './paged-scope-section'
 import { PricingPreview } from './pricing-preview'
-import { ScopePreview } from './scope-preview'
 import { TimelinePreview } from './timeline-preview'
 
 export interface ProposalViewerHandle {
@@ -142,7 +142,23 @@ export const ProposalViewer = forwardRef<
           section={section as ProposalSection<'about' | 'terms'>}
           document={document}
           maxHeightPx={USABLE_HEIGHT_PX}
-          onPageCountChange={(count) =>
+          onPageCountChange={(count: number) =>
+            handleSectionPageCountChange(section.id, count)
+          }
+          registerPageRef={registerPageRef}
+          startPageNumber={startPage}
+        />
+      )
+    }
+
+    if (section.type === 'scope') {
+      return (
+        <PagedScopeSection
+          key={section.id}
+          section={section as ProposalSection<'scope'>}
+          document={document}
+          maxHeightPx={USABLE_HEIGHT_PX}
+          onPageCountChange={(count: number) =>
             handleSectionPageCountChange(section.id, count)
           }
           registerPageRef={registerPageRef}
@@ -163,6 +179,7 @@ export const ProposalViewer = forwardRef<
         style={{
           width: `${A4_WIDTH_MM}mm`,
           minHeight: `${A4_HEIGHT_MM}mm`,
+          overflow: 'hidden',
           padding: isCover ? 0 : `${PAGE_PADDING_MM}mm`,
           paddingBottom: isCover ? 0 : `${BOTTOM_MARGIN_MM}mm`,
         }}
@@ -175,8 +192,6 @@ export const ProposalViewer = forwardRef<
             switch (section.type) {
               case 'cover':
                 return <CoverPreview section={section} />
-              case 'scope':
-                return <ScopePreview section={section} />
               case 'timeline':
                 return <TimelinePreview section={section} />
               case 'pricing':

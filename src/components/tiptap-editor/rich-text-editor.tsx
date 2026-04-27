@@ -17,6 +17,7 @@ export interface RichTextEditorProps {
   minHeight?: string
   extensions?: Extension[]
   showFixedToolbar?: boolean
+  limit?: number
 }
 
 const RichTextEditor: React.FC<RichTextEditorProps> = ({
@@ -29,12 +30,13 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
   minHeight = '120px',
   extensions,
   showFixedToolbar = false,
+  limit,
 }: RichTextEditorProps) => {
   const editorContentRef = useRef<HTMLDivElement>(null)
 
   const defaultExtensions = useMemo(
-    () => getDefaultExtensions({ placeholder }),
-    [placeholder]
+    () => getDefaultExtensions({ placeholder, limit }),
+    [placeholder, limit]
   )
 
   const allExtensions = useMemo(() => {
@@ -85,6 +87,8 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     )
   }
 
+  const characterCount = editor.storage.characterCount.characters()
+
   return (
     <div
       className={cn(
@@ -103,6 +107,21 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
         )}
         style={{ minHeight }}
       />
+
+      {limit && (
+        <div className='absolute right-2 bottom-2 pointer-events-none'>
+          <div
+            className={cn(
+              'rounded-full bg-background/80 px-2 py-0.5 text-[10px] font-bold tabular-nums backdrop-blur-xs',
+              characterCount >= limit
+                ? 'text-destructive'
+                : 'text-muted-foreground'
+            )}
+          >
+            {characterCount} / {limit}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

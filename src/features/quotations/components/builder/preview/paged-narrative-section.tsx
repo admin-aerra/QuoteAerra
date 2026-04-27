@@ -84,6 +84,7 @@ export function PagedNarrativeSection({
           style={{
             width: `${A4_WIDTH_MM}mm`,
             minHeight: `${A4_HEIGHT_MM}mm`,
+            overflow: 'hidden',
             padding: `${PAGE_PADDING_MM}mm`,
             paddingBottom: `${BOTTOM_MARGIN_MM}mm`,
           }}
