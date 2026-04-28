@@ -18,8 +18,8 @@ import {
 import { CoverPreview } from './cover-page-preview'
 import { PagedNarrativeSection } from './paged-narrative-section'
 import { PagedScopeSection } from './paged-scope-section'
+import { PagedTimelineSection } from './paged-timeline-section'
 import { PricingPreview } from './pricing-preview'
-import { TimelinePreview } from './timeline-preview'
 
 export interface ProposalViewerHandle {
   scrollToPage: (pageNumber: number) => void
@@ -167,6 +167,22 @@ export const ProposalViewer = forwardRef<
       )
     }
 
+    if (section.type === 'timeline') {
+      return (
+        <PagedTimelineSection
+          key={section.id}
+          section={section as ProposalSection<'timeline'>}
+          document={document}
+          maxHeightPx={USABLE_HEIGHT_PX}
+          onPageCountChange={(count: number) =>
+            handleSectionPageCountChange(section.id, count)
+          }
+          registerPageRef={registerPageRef}
+          startPageNumber={startPage}
+        />
+      )
+    }
+
     const isCover = section.type === 'cover'
 
     return (
@@ -192,8 +208,6 @@ export const ProposalViewer = forwardRef<
             switch (section.type) {
               case 'cover':
                 return <CoverPreview section={section} />
-              case 'timeline':
-                return <TimelinePreview section={section} />
               case 'pricing':
                 return <PricingPreview section={section} />
               default:

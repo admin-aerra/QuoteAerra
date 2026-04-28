@@ -681,12 +681,12 @@ export function TimelineEditor({ section }: TimelineEditorProps) {
                       }}
                       maxLength={LIMITS.assumption}
                       placeholder='Project dependency (e.g. Based on standard 5-day work week)'
-                      className='flex-1 border-none bg-secondary/5 shadow-none focus-visible:ring-1'
+                      className='flex-1'
                     />
                     <Button
                       variant='ghost'
                       size='icon'
-                      className='text-destructive opacity-0 transition-opacity hover:bg-destructive/10 group-hover:opacity-100'
+                      className='text-destructive hover:bg-destructive/10'
                       onClick={() =>
                         updateTimeline({
                           assumptions: data.assumptions?.filter(

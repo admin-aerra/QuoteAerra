@@ -483,6 +483,29 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
                 ))}
               </div>
             </div>
+
+            {(!data.categories || data.categories.length === 0) && (
+              <div className='flex flex-col items-center justify-center rounded-xl border-2 border-dashed bg-muted/20 py-20'>
+                <Library className='mb-4 size-10 opacity-10' />
+                <h4 className='font-bold text-muted-foreground'>
+                  No Categories Defined
+                </h4>
+                <p className='mb-8 max-w-xs text-center text-sm text-muted-foreground'>
+                  Your project scope is currently empty. Use a template or add
+                  your own categories.
+                </p>
+                <div className='flex items-center gap-4'>
+                  <Button
+                    onClick={addCategory}
+                    variant='outline'
+                    className='px-8 font-bold'
+                  >
+                    <Plus data-icon='inline-start' />
+                    Create First Category
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
         </TabsContent>
 
@@ -546,6 +569,15 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
                   </div>
                 ))}
               </div>
+
+              {(!data.deliverables || data.deliverables.length === 0) && (
+                <div className='flex flex-col items-center justify-center rounded-xl border-2 border-dashed bg-muted/20 py-20'>
+                  <Plus className='mb-4 size-10 opacity-10' />
+                  <p className='text-sm text-muted-foreground italic'>
+                    No deliverables defined yet.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </TabsContent>
@@ -621,6 +653,15 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
                       </div>
                     </div>
                   ))}
+
+                  {(!data.exclusions || data.exclusions.length === 0) && (
+                    <div className='flex flex-col items-center justify-center rounded-xl border-2 border-dashed bg-muted/20 py-10'>
+                      <XCircle className='mb-2 size-8 opacity-10' />
+                      <p className='text-xs text-muted-foreground italic'>
+                        No exclusions listed yet.
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -685,6 +726,15 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
                       </div>
                     </div>
                   ))}
+
+                  {(!data.assumptions || data.assumptions.length === 0) && (
+                    <div className='flex flex-col items-center justify-center rounded-xl border-2 border-dashed bg-muted/20 py-10'>
+                      <Info className='mb-2 size-8 opacity-10' />
+                      <p className='text-xs text-muted-foreground italic'>
+                        No assumptions listed yet.
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
