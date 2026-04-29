@@ -35,6 +35,16 @@ import {
   MoreVertical,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -101,6 +111,7 @@ function SortableSectionItem({
 }: SortableItemProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [editLabel, setEditLabel] = useState(label)
+  const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false)
 
   const {
     attributes,
@@ -195,7 +206,7 @@ function SortableSectionItem({
             <div className='flex flex-1 items-center justify-between overflow-hidden'>
               <span
                 className={cn(
-                  'truncate text-left text-xs font-bold tracking-tight transition-colors',
+                  'max-w-28 truncate text-left text-xs font-bold tracking-tight transition-colors',
                   isActive
                     ? 'text-foreground'
                     : 'text-muted-foreground group-hover:text-foreground'
@@ -244,7 +255,10 @@ function SortableSectionItem({
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              onClick={onDelete}
+              onSelect={(e) => {
+                e.preventDefault()
+                setIsDeleteAlertOpen(true)
+              }}
               className='text-destructive focus:bg-destructive/10 focus:text-destructive'
             >
               <Trash2 className='mr-2 size-3.5' />
@@ -252,6 +266,38 @@ function SortableSectionItem({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+
+        {/* Delete Confirmation Dialog */}
+        <AlertDialog
+          open={isDeleteAlertOpen}
+          onOpenChange={setIsDeleteAlertOpen}
+        >
+          <AlertDialogContent className='border-border bg-background shadow-lg'>
+            <AlertDialogHeader>
+              <AlertDialogTitle className='font-(family-name:--p-heading-font) text-lg font-semibold text-foreground'>
+                Delete Section
+              </AlertDialogTitle>
+              <AlertDialogDescription className='font-(family-name:--p-heading-font) text-sm text-muted-foreground'>
+                Are you sure you want to delete "{label}"? This action cannot be
+                undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel className='border-border font-(family-name:--p-heading-font) hover:bg-muted/50'>
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  onDelete()
+                  setIsDeleteAlertOpen(false)
+                }}
+                className='border-none bg-destructive font-(family-name:--p-heading-font) text-white hover:bg-red-700'
+              >
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </div>
   )

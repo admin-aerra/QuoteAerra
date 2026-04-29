@@ -5,44 +5,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { logAudit } from '@/lib/audit-logger'
 import { supabase } from '@/lib/supabase/client'
-import type { Json } from '@/lib/supabase/database.types'
+import type { Database } from '@/lib/supabase/database.types'
 
-export interface InvoiceData {
-  id: string
-  user_id: string
-  number: string
-  client_id: string | null
-  client_name: string
-  client_email: string | null
-  client_address: string | null
-  issue_date: string
-  due_date: string
-  subtotal: number
-  discount_type: string | null
-  discount_value: number
-  tax_rate: number
-  tax_amount: number
-  total: number
-  amount_paid: number
-  currency: string
-  status: string
-  line_items: Json
-  notes: string | null
-  terms_and_conditions: string | null
-  share_token: string | null
-  sent_at: string | null
-  paid_at: string | null
-  created_at: string
-  updated_at: string
-}
-
-export type InvoiceInsert = Omit<
-  InvoiceData,
-  'id' | 'created_at' | 'updated_at'
->
-export type InvoiceUpdate = Partial<
-  Omit<InvoiceData, 'id' | 'user_id' | 'created_at' | 'updated_at'>
->
+export type InvoiceData = Database['public']['Tables']['invoices']['Row']
+export type InvoiceInsert = Database['public']['Tables']['invoices']['Insert']
+export type InvoiceUpdate = Database['public']['Tables']['invoices']['Update']
 
 // Types for mutations (user_id is injected automatically)
 export type InvoiceInsertInput = Omit<InvoiceInsert, 'user_id'>
@@ -138,12 +105,12 @@ export function useCreateInvoice() {
 
       const { data: result, error } = await supabase
         .from('invoices')
-        .insert({ ...data, user_id: user.id })
+        .insert({ ...data, user_id: user.id } as InvoiceInsert)
         .select()
         .single()
 
       if (error) throw error
-      return result as InvoiceData
+      return result
     },
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ['invoices'] })

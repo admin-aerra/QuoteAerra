@@ -3,7 +3,8 @@ import type { ProposalSection } from '../types'
 import { ContentRenderer } from './content-renderer'
 
 export function ScopePreview({ section }: { section: ProposalSection }) {
-  const data = section.data as any
+  if (section.type !== 'scope') return null
+  const data = section.data as ProposalSection<'scope'>['data']
 
   // Legacy Fallback
   if ('items' in data && !('categories' in data)) {

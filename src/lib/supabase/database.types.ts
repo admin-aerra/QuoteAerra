@@ -77,6 +77,7 @@ export interface Database {
           tax_amount: number
           total: number
           currency: string
+          country_code: string
           status: string
           line_items: Json
           sections: Json
@@ -109,6 +110,7 @@ export interface Database {
           tax_amount?: number
           total?: number
           currency?: string
+          country_code?: string
           status?: string
           line_items?: Json
           sections?: Json
@@ -140,6 +142,7 @@ export interface Database {
           tax_amount?: number
           total?: number
           currency?: string
+          country_code?: string
           status?: string
           line_items?: Json
           sections?: Json
@@ -464,6 +467,7 @@ export interface Database {
           default_invoice_terms: string | null
           company_name: string | null
           company_logo: string | null
+          country_code: string
           created_at: string
           updated_at: string
         }
@@ -482,6 +486,7 @@ export interface Database {
           default_invoice_terms?: string | null
           company_name?: string | null
           company_logo?: string | null
+          country_code?: string
           created_at?: string
           updated_at?: string
         }
@@ -500,6 +505,7 @@ export interface Database {
           default_invoice_terms?: string | null
           company_name?: string | null
           company_logo?: string | null
+          country_code?: string
           created_at?: string
           updated_at?: string
         }

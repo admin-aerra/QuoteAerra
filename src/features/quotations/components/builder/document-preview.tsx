@@ -25,7 +25,7 @@ import { useBuilderSave } from './use-builder-save'
 import { useBuilderStore } from './use-builder-store'
 
 export function DocumentPreview() {
-  const { document, previewZoom, setPreviewZoom } = useBuilderStore()
+  const { document, previewZoom, setPreviewZoom, activeSectionId } = useBuilderStore()
   const { saveDocument } = useBuilderSave()
   const containerRef = useRef<HTMLDivElement>(null)
   const viewerRef = useRef<ProposalViewerHandle>(null)
@@ -91,6 +91,17 @@ export function DocumentPreview() {
     observer.observe(containerRef.current)
     return () => observer.disconnect()
   }, [handleFitToWidth, previewZoom])
+
+  // Scroll to active section when it changes
+  useEffect(() => {
+    if (activeSectionId) {
+      // Small delay to ensure the section is rendered and offsets are computed
+      const timer = setTimeout(() => {
+        viewerRef.current?.scrollToSection(activeSectionId)
+      }, 150)
+      return () => clearTimeout(timer)
+    }
+  }, [activeSectionId])
 
   if (!document) {
     return (

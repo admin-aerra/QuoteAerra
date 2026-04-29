@@ -1,7 +1,7 @@
 // ========================================
 // Currency & Locale Configuration
 // ========================================
-import { getNames } from 'country-list'
+import { getData } from 'country-list'
 import currencySymbolMap from 'currency-symbol-map'
 
 // Common currencies with their display info
@@ -60,10 +60,10 @@ export const CURRENCIES = [
 
 export type CurrencyCode = (typeof CURRENCIES)[number]['value']
 
-// Get all country names
-export const COUNTRIES = getNames().map((name) => ({
-  value: name,
-  label: name,
+// Get all countries with codes
+export const COUNTRIES = getData().map((country) => ({
+  value: country.code,
+  label: country.name,
 }))
 
 // Currency to locale mapping for proper number formatting
@@ -120,6 +120,70 @@ export const CURRENCY_LOCALE_MAP: Record<string, string> = {
   TWD: 'zh-TW',
 }
 
+// Country to Currency Mapping
+export const COUNTRY_CURRENCY_MAP: Record<string, string> = {
+  US: 'USD',
+  GB: 'GBP',
+  DE: 'EUR',
+  FR: 'EUR',
+  IT: 'EUR',
+  ES: 'EUR',
+  IN: 'INR',
+  AU: 'AUD',
+  CA: 'CAD',
+  JP: 'JPY',
+  CN: 'CNY',
+  CH: 'CHF',
+  SE: 'SEK',
+  NZ: 'NZD',
+  SG: 'SGD',
+  HK: 'HKD',
+  NO: 'NOK',
+  KR: 'KRW',
+  TR: 'TRY',
+  RU: 'RUB',
+  BR: 'BRL',
+  ZA: 'ZAR',
+  MX: 'MXN',
+  AE: 'AED',
+  SA: 'SAR',
+  TH: 'THB',
+  MY: 'MYR',
+  ID: 'IDR',
+  PH: 'PHP',
+  PK: 'PKR',
+  BD: 'BDT',
+  VN: 'VND',
+  EG: 'EGP',
+  NG: 'NGN',
+  AR: 'ARS',
+  CL: 'CLP',
+  CO: 'COP',
+  PE: 'PEN',
+  IL: 'ILS',
+  QA: 'QAR',
+  KW: 'KWD',
+  BH: 'BHD',
+  OM: 'OMR',
+  JO: 'JOD',
+  LK: 'LKR',
+  NP: 'NPR',
+  MM: 'MMK',
+  KE: 'KES',
+  GH: 'GHS',
+  TZ: 'TZS',
+  UG: 'UGX',
+  MA: 'MAD',
+  TW: 'TWD',
+}
+
+/**
+ * Get currency code for a country.
+ */
+export function getCurrencyForCountry(countryCode: string): string {
+  return COUNTRY_CURRENCY_MAP[countryCode] || 'USD'
+}
+
 /**
  * Get the currency symbol for a given currency code.
  * Falls back to the currency code if no symbol is found.
@@ -137,6 +201,18 @@ export function getCurrencySymbol(currencyCode: string): string {
  */
 export function getCurrencyLocale(currencyCode: string): string {
   return CURRENCY_LOCALE_MAP[currencyCode] || 'en-US'
+}
+
+/**
+ * Get country info by code.
+ */
+export function getCountryInfo(countryCode: string) {
+  return (
+    COUNTRIES.find((c) => c.value === countryCode) || {
+      value: countryCode,
+      label: countryCode,
+    }
+  )
 }
 
 /**

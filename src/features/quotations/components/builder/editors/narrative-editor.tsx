@@ -38,7 +38,7 @@ export function NarrativeEditor({ section }: NarrativeEditorProps) {
   )
 
   return (
-    <div style={themeStyles as any}>
+    <div style={themeStyles as React.CSSProperties}>
       <RichTextEditor
         content={data.content}
         onChange={(html) => {

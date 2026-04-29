@@ -5,7 +5,11 @@ import { useForm, FormProvider, type DefaultValues } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { Loader2, ArrowLeft } from 'lucide-react'
-import { CURRENCIES } from '@/lib/currency'
+import {
+  CURRENCIES,
+  COUNTRIES,
+  getCurrencyForCountry,
+} from '@/lib/currency'
 import { useNextQuotationNumber } from '@/lib/document-number'
 import { formatCurrency } from '@/lib/formatters'
 import type { Json } from '@/lib/supabase/database.types'
@@ -66,6 +70,7 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
 
   const { data: settings } = useSettings()
   const defaultCurrency = settings?.default_currency ?? 'USD'
+  const defaultCountry = settings?.country_code ?? 'US'
   const { data: nextQuotationNumber } = useNextQuotationNumber()
 
   const defaultValues = useMemo<DefaultValues<QuotationFormValues>>(() => {
@@ -89,9 +94,10 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
         tax_rate: initialData.tax_rate,
         notes: initialData.notes ?? '',
         terms_and_conditions: initialData.terms_and_conditions ?? '',
-        line_items: initialData.line_items,
+        line_items: initialData.line_items as QuotationFormValues['line_items'],
         status: initialData.status,
         currency: initialData.currency,
+        country_code: initialData.country_code || defaultCountry,
       }
     }
     return {
@@ -117,12 +123,16 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
           unit_price: 0,
           tax_rate: 0,
           amount: 0,
+          is_optional: false,
+          category: 'General',
+          billing_type: 'one-time',
         },
       ],
       status: 'draft',
       currency: defaultCurrency,
+      country_code: defaultCountry,
     }
-  }, [initialData, defaultCurrency])
+  }, [initialData, defaultCurrency, defaultCountry])
 
   const form = useForm<QuotationFormValues>({
     resolver: zodResolver(quotationFormSchema) as never,
@@ -130,7 +140,8 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
     mode: 'onChange',
   })
 
-  const lineItems = form.watch('line_items') ?? []
+  const watchedLineItems = form.watch('line_items')
+  const lineItems = useMemo(() => watchedLineItems ?? [], [watchedLineItems])
   const discountType = form.watch('discount_type')
   const discountValue = form.watch('discount_value') ?? 0
   const taxRate = form.watch('tax_rate') ?? 0
@@ -138,7 +149,7 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
   const currency = form.watch('currency')
   const calculations = useMemo(() => {
     return calculateQuotation({
-      lineItems: (lineItems ?? []).map((item) => ({
+      lineItems: lineItems.map((item) => ({
         quantity: Number(item.quantity) || 0,
         unitPrice: Number(item.unit_price) || 0,
         taxRate: Number(item.tax_rate) || 0,
@@ -189,6 +200,7 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
       tax_amount: calculations.taxAmount,
       total: calculations.total,
       currency: data.currency,
+      country_code: data.country_code,
       status: data.status,
       line_items: data.line_items as Json,
       notes: data.notes || null,
@@ -276,36 +288,72 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
                         Select the client and set the validity period.
                       </CardDescription>
                     </div>
-                    <FormField
-                      control={form.control}
-                      name='currency'
-                      render={({ field }) => (
-                        <FormItem className='w-full sm:w-32'>
-                          <FormLabel className='text-xs'>Currency</FormLabel>
-                          <Select
-                            onValueChange={field.onChange}
-                            value={field.value}
-                          >
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder='Select' />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {CURRENCIES.map((currency) => (
-                                <SelectItem
-                                  key={currency.value}
-                                  value={currency.value}
-                                >
-                                  {currency.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                    <div className='flex items-end gap-2'>
+                      <FormField
+                        control={form.control}
+                        name='country_code'
+                        render={({ field }) => (
+                          <FormItem className='w-full sm:w-40'>
+                            <FormLabel className='text-xs'>Country</FormLabel>
+                            <Select
+                              onValueChange={(val) => {
+                                field.onChange(val)
+                                const currency = getCurrencyForCountry(val)
+                                form.setValue('currency', currency)
+                              }}
+                              value={field.value}
+                            >
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder='Select' />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {COUNTRIES.map((country) => (
+                                  <SelectItem
+                                    key={country.value}
+                                    value={country.value}
+                                  >
+                                    {country.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name='currency'
+                        render={({ field }) => (
+                          <FormItem className='w-full sm:w-32'>
+                            <FormLabel className='text-xs'>Currency</FormLabel>
+                            <Select
+                              onValueChange={field.onChange}
+                              value={field.value}
+                            >
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder='Select' />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {CURRENCIES.map((currency) => (
+                                  <SelectItem
+                                    key={currency.value}
+                                    value={currency.value}
+                                  >
+                                    {currency.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent className='space-y-4'>

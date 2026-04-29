@@ -31,7 +31,9 @@ export const quotationItemSchema = z.object({
   amount: z.coerce.number().default(0),
   is_optional: z.boolean().default(false),
   category: z.string().default('General'),
-  billing_type: z.enum(['one-time', 'recurring']).default('one-time'),
+  billing_type: z
+    .enum(['one-time', 'milestone', 'monthly', 'quarterly', 'annual'])
+    .default('one-time'),
 })
 
 export type QuotationItemFormValues = z.infer<typeof quotationItemSchema>
@@ -123,6 +125,7 @@ export const quotationFormSchema = z.object({
     ])
     .default('draft'),
   currency: z.string().min(3).default('USD'),
+  country_code: z.string().min(2).default('US'),
 })
 
 export type QuotationFormValues = z.infer<typeof quotationFormSchema>
@@ -167,6 +170,10 @@ export const invoiceItemSchema = z.object({
   unit_price: z.coerce.number().min(0, 'Unit price must be positive'),
   tax_rate: z.coerce.number().min(0).max(100).default(0),
   amount: z.coerce.number().default(0),
+  billing_type: z
+    .enum(['one-time', 'milestone', 'monthly', 'quarterly', 'annual'])
+    .default('one-time'),
+  category: z.string().default('General'),
 })
 
 export type InvoiceItemFormValues = z.infer<typeof invoiceItemSchema>

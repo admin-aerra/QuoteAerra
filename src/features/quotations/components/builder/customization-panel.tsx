@@ -1,4 +1,4 @@
-import { Check, Palette, Type } from 'lucide-react'
+import { Check, Palette, Type, Globe } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { COUNTRIES, CURRENCIES, getCurrencyForCountry } from '@/lib/currency'
 import { useBuilderStore } from './use-builder-store'
 
 const THEME_PRESETS = [
@@ -47,7 +48,7 @@ const FONT_OPTIONS = [
 ]
 
 export function CustomizationPanel() {
-  const { document, updateTheme } = useBuilderStore()
+  const { document, updateTheme, setDocument } = useBuilderStore()
 
   if (!document) return null
 
@@ -55,6 +56,67 @@ export function CustomizationPanel() {
 
   return (
     <div className='space-y-8 p-6'>
+      {/* Regional Settings */}
+      <section className='space-y-4'>
+        <div className='flex items-center gap-2 text-xs font-bold tracking-wider text-muted-foreground uppercase'>
+          <Globe className='size-3' />
+          Regional Settings
+        </div>
+        <div className='grid gap-4'>
+          <div className='space-y-2'>
+            <Label className='text-[10px] font-black uppercase opacity-60'>
+              Country
+            </Label>
+            <Select
+              value={document.countryCode}
+              onValueChange={(v) => {
+                const currency = getCurrencyForCountry(v)
+                setDocument({
+                  ...document,
+                  countryCode: v,
+                  currency: currency,
+                })
+              }}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder='Select Country' />
+              </SelectTrigger>
+              <SelectContent>
+                {COUNTRIES.map((c) => (
+                  <SelectItem key={c.value} value={c.value}>
+                    {c.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className='space-y-2'>
+            <Label className='text-[10px] font-black uppercase opacity-60'>
+              Currency
+            </Label>
+            <Select
+              value={document.currency}
+              onValueChange={(v) =>
+                setDocument({ ...document, currency: v })
+              }
+            >
+              <SelectTrigger>
+                <SelectValue placeholder='Select Currency' />
+              </SelectTrigger>
+              <SelectContent>
+                {CURRENCIES.map((c) => (
+                  <SelectItem key={c.value} value={c.value}>
+                    {c.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </section>
+
+      <Separator />
+
       {/* Theme Presets */}
       <section className='space-y-4'>
         <div className='flex items-center gap-2 text-xs font-bold tracking-wider text-muted-foreground uppercase'>

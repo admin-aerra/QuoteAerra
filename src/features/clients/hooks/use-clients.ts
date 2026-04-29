@@ -5,26 +5,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { logAudit } from '@/lib/audit-logger'
 import { supabase } from '@/lib/supabase/client'
+import type { Database } from '@/lib/supabase/database.types'
 
-export interface ClientData {
-  id: string
-  user_id: string
-  name: string
-  company: string
-  email: string | null
-  phone: string | null
-  address: string | null
-  tax_number: string | null
-  notes: string | null
-  status: string
-  created_at: string
-  updated_at: string
-}
-
-export type ClientInsert = Omit<ClientData, 'id' | 'created_at' | 'updated_at'>
-export type ClientUpdate = Partial<
-  Omit<ClientData, 'id' | 'user_id' | 'created_at' | 'updated_at'>
->
+export type ClientData = Database['public']['Tables']['clients']['Row']
+export type ClientInsert = Database['public']['Tables']['clients']['Insert']
+export type ClientUpdate = Database['public']['Tables']['clients']['Update']
 
 // --- Queries ---
 
@@ -58,7 +43,7 @@ export function useClients(options?: {
         .range(from, to)
 
       if (error) throw error
-      return { data: data as ClientData[] | null, count: count ?? 0 }
+      return { data, count: count ?? 0 }
     },
   })
 }
@@ -74,7 +59,7 @@ export function useClient(id: string) {
         .single()
 
       if (error) throw error
-      return data as ClientData
+      return data
     },
     enabled: !!id,
   })
@@ -97,12 +82,12 @@ export function useCreateClient() {
 
       const { data: result, error } = await supabase
         .from('clients')
-        .insert({ ...data, user_id: user.id })
+        .insert({ ...data, user_id: user.id } as ClientInsert)
         .select()
         .single()
 
       if (error) throw error
-      return result as ClientData
+      return result
     },
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ['clients'] })
@@ -134,7 +119,7 @@ export function useUpdateClient(id: string) {
         .single()
 
       if (error) throw error
-      return result as ClientData
+      return result
     },
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ['clients'] })

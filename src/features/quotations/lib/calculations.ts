@@ -2,85 +2,160 @@
 // QMaker Quotation Calculations
 // ========================================
 
-export interface CalculationInput {
-  lineItems: Array<{
-    quantity: number
-    unitPrice: number
-    taxRate?: number
-  }>
-  discountType: 'percentage' | 'fixed' | null
-  discountValue: number
-  taxRate: number
+export interface PricingItem {
+  id: string
+  description: string
+  quantity: number
+  unitPrice: number
+  taxRate?: number
+  isOptional: boolean
+  billingType: 'one-time' | 'milestone' | 'monthly' | 'quarterly' | 'annual'
+  category?: string
 }
 
-export interface CalculationResult {
+export interface PricingCalculationInput {
+  items: PricingItem[]
+  discountType: 'percentage' | 'fixed' | null
+  discountValue: number
+  documentTaxRate: number // Global tax rate
+}
+
+export interface PricingSummary {
   subtotal: number
   discountAmount: number
-  taxableAmount: number
   taxAmount: number
-  total: number
-  lineItemAmounts: number[]
+  oneTimeTotal: number
+  milestoneTotal: number
+  monthlyTotal: number
+  quarterlyTotal: number
+  annualTotal: number
+  optionalTotal: number
+  grandTotal: number // Sum of all required items after discount and tax
 }
 
 /**
- * Calculate all quotation financials from inputs.
+ * Enhanced calculation for professional IT quotations.
+ * Separates One-time, Milestone, Monthly, Quarterly, and Annual items.
  */
-export function calculateQuotation(input: CalculationInput): CalculationResult {
-  // Line item amounts
-  const lineItemAmounts = input.lineItems.map(
-    (item) => item.quantity * item.unitPrice
-  )
-  const subtotal = lineItemAmounts.reduce((sum, amount) => sum + amount, 0)
+export function calculatePricingSummary(
+  input: PricingCalculationInput
+): PricingSummary {
+  const { items, discountType, discountValue, documentTaxRate } = input
 
-  // Discount
+  // Separate required and optional items
+  const requiredItems = items.filter((item) => !item.isOptional)
+  const optionalItems = items.filter((item) => item.isOptional)
+
+  // Subtotal for required items (using 4 decimals for precision)
+  const subtotal = requiredItems.reduce(
+    (sum, item) => sum + item.quantity * item.unitPrice,
+    0
+  )
+
+  // Discount (only applies to required subtotal)
   const discountAmount =
-    input.discountType === 'percentage'
-      ? subtotal * (input.discountValue / 100)
-      : input.discountType === 'fixed'
-        ? Math.min(input.discountValue, subtotal)
+    discountType === 'percentage'
+      ? subtotal * (discountValue / 100)
+      : discountType === 'fixed'
+        ? Math.min(discountValue, subtotal)
         : 0
 
   const taxableAmount = subtotal - discountAmount
 
-  // Tax
-  const taxAmount = taxableAmount * (input.taxRate / 100)
+  // Tax calculation
+  const taxAmount = taxableAmount * (documentTaxRate / 100)
 
-  // Total
-  const total = taxableAmount + taxAmount
+  // Split by billing type (Required items)
+  const requiredOneTime = requiredItems
+    .filter((item) => item.billingType === 'one-time')
+    .reduce((sum, item) => sum + item.quantity * item.unitPrice, 0)
 
+  const requiredMilestone = requiredItems
+    .filter((item) => item.billingType === 'milestone')
+    .reduce((sum, item) => sum + item.quantity * item.unitPrice, 0)
+
+  const requiredMonthly = requiredItems
+    .filter((item) => item.billingType === 'monthly')
+    .reduce((sum, item) => sum + item.quantity * item.unitPrice, 0)
+
+  const requiredQuarterly = requiredItems
+    .filter((item) => item.billingType === 'quarterly')
+    .reduce((sum, item) => sum + item.quantity * item.unitPrice, 0)
+
+  const requiredAnnual = requiredItems
+    .filter((item) => item.billingType === 'annual')
+    .reduce((sum, item) => sum + item.quantity * item.unitPrice, 0)
+
+  // Optional Total (reference only)
+  const optionalTotal = optionalItems.reduce(
+    (sum, item) => sum + item.quantity * item.unitPrice,
+    0
+  )
+
+  // Total One-time after discount/tax (proportional application or just total)
+  const grandTotal = taxableAmount + taxAmount
+
+  // Final rounding to 2 decimals for display/storage of totals
+  // But we use higher precision for intermediate values above
   return {
-    subtotal: roundTo2(subtotal),
-    discountAmount: roundTo2(discountAmount),
-    taxableAmount: roundTo2(taxableAmount),
-    taxAmount: roundTo2(taxAmount),
-    total: roundTo2(total),
-    lineItemAmounts: lineItemAmounts.map(roundTo2),
+    subtotal: roundTo(subtotal, 2),
+    discountAmount: roundTo(discountAmount, 2),
+    taxAmount: roundTo(taxAmount, 2),
+    oneTimeTotal: roundTo(requiredOneTime, 2),
+    milestoneTotal: roundTo(requiredMilestone, 2),
+    monthlyTotal: roundTo(requiredMonthly, 2),
+    quarterlyTotal: roundTo(requiredQuarterly, 2),
+    annualTotal: roundTo(requiredAnnual, 2),
+    optionalTotal: roundTo(optionalTotal, 2),
+    grandTotal: roundTo(grandTotal, 2),
   }
 }
 
 /**
- * Calculate a single line item amount.
+ * Legacy support / Simple calculation
  */
+export function calculateQuotation(input: {
+  lineItems: Array<{ quantity: number; unitPrice: number }>
+  discountType: 'percentage' | 'fixed' | null
+  discountValue: number
+  taxRate: number
+}): {
+  subtotal: number
+  discountAmount: number
+  taxAmount: number
+  total: number
+} {
+  const subtotal = input.lineItems.reduce(
+    (sum, item) => sum + item.quantity * item.unitPrice,
+    0
+  )
+  const discountAmount =
+    input.discountType === 'percentage'
+      ? subtotal * (input.discountValue / 100)
+      : input.discountValue
+  const taxableAmount = subtotal - discountAmount
+  const taxAmount = taxableAmount * (input.taxRate / 100)
+
+  return {
+    subtotal: roundTo(subtotal, 2),
+    discountAmount: roundTo(discountAmount, 2),
+    taxAmount: roundTo(taxAmount, 2),
+    total: roundTo(taxableAmount + taxAmount, 2),
+  }
+}
+
 export function calculateLineItemAmount(
   quantity: number,
   unitPrice: number
 ): number {
-  return roundTo2(quantity * unitPrice)
+  // Use 4 decimals for line item amounts to avoid cumulative rounding errors
+  return roundTo(quantity * unitPrice, 4)
 }
 
 /**
- * Calculate line item with its own tax rate.
+ * Robust rounding function
  */
-export function calculateLineItemWithTax(
-  quantity: number,
-  unitPrice: number,
-  taxRate: number
-): { amount: number; tax: number; total: number } {
-  const amount = roundTo2(quantity * unitPrice)
-  const tax = roundTo2(amount * (taxRate / 100))
-  return { amount, tax, total: roundTo2(amount + tax) }
-}
-
-function roundTo2(value: number): number {
-  return Math.round(value * 100) / 100
+function roundTo(value: number, decimals: number): number {
+  const factor = Math.pow(10, decimals)
+  return Math.round((value + Number.EPSILON) * factor) / factor
 }

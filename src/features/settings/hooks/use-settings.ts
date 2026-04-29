@@ -18,6 +18,7 @@ export interface SettingsData {
   default_tax_rate: number
   default_quotation_terms: string | null
   default_invoice_terms: string | null
+  country_code: string
   created_at: string
   updated_at: string
 }

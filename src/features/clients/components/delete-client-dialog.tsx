@@ -1,18 +1,19 @@
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useDeleteClient } from '../hooks/use-clients'
-import { useClients } from './clients-provider'
+import { useClientsContext } from './clients-provider'
 
 export function DeleteClientDialog() {
-  const { deleteOpen, setDeleteOpen, currentClient } = useClients()
+  const { deleteOpen, setDeleteOpen, currentClient } = useClientsContext()
   const deleteMutation = useDeleteClient()
 
   const handleDelete = () => {
-    if (!currentClient?.id) return
-    deleteMutation.mutate(currentClient.id, {
-      onSuccess: () => {
-        setDeleteOpen(false)
-      },
-    })
+    if (currentClient) {
+      deleteMutation.mutate(currentClient.id, {
+        onSuccess: () => {
+          setDeleteOpen(false)
+        },
+      })
+    }
   }
 
   return (
@@ -20,12 +21,11 @@ export function DeleteClientDialog() {
       open={deleteOpen}
       onOpenChange={setDeleteOpen}
       title='Delete Client'
-      desc={`Are you sure you want to delete "${currentClient?.name}"? This action cannot be undone.`}
+      description={`Are you sure you want to delete ${currentClient?.name}? This action cannot be undone.`}
       confirmText='Delete'
-      destructive
-      handleConfirm={handleDelete}
-      isLoading={deleteMutation.isPending}
-      className='sm:max-w-sm'
+      variant='destructive'
+      loading={deleteMutation.isPending}
+      onConfirm={handleDelete}
     />
   )
 }

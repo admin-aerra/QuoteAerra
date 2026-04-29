@@ -59,6 +59,12 @@ export function PagedScopeSection({
           : spacing === 'spacious'
             ? 'mb-10'
             : 'mb-8',
+      pb_sm:
+        spacing === 'compact'
+          ? 'pb-1'
+          : spacing === 'spacious'
+            ? 'pb-3'
+            : 'pb-2',
       mt_md:
         spacing === 'compact'
           ? 'mt-4'
@@ -92,7 +98,7 @@ export function PagedScopeSection({
         renderToStaticMarkup(
           <h3
             className={cn(
-              'border-b border-muted/20 text-xs font-black tracking-widest text-black uppercase',
+              'text-xs font-black tracking-widest text-black uppercase',
               s.pb_sm || 'pb-2',
               s.mb_sm,
               s.mt_md
@@ -111,7 +117,7 @@ export function PagedScopeSection({
         renderToStaticMarkup(
           <h3
             className={cn(
-              'border-b border-muted/20 text-xs font-black tracking-widest text-black uppercase',
+              'text-xs font-black tracking-widest text-black uppercase',
               s.pb_sm || 'pb-2',
               s.mb_sm,
               s.mt_lg
@@ -126,7 +132,11 @@ export function PagedScopeSection({
         blocks.push(
           renderToStaticMarkup(
             <h4
-              className={cn('font-semibold text-muted-foreground', s.mt_md, s.mb_sm)}
+              className={cn(
+                'font-semibold text-muted-foreground',
+                s.mt_md,
+                s.mb_sm
+              )}
               style={{ color: 'var(--p-primary)' }}
             >
               {category.title.trim()}
@@ -171,7 +181,7 @@ export function PagedScopeSection({
         renderToStaticMarkup(
           <h3
             className={cn(
-              'border-b border-muted/20 text-xs font-black tracking-widest text-black uppercase',
+              'text-xs font-black tracking-widest text-black uppercase',
               s.pb_sm || 'pb-2',
               s.mb_sm,
               s.mt_lg
@@ -187,7 +197,7 @@ export function PagedScopeSection({
         const rowItems = data.deliverables.slice(i, i + 2)
         blocks.push(
           renderToStaticMarkup(
-            <div className={cn('grid grid-cols-2', s.gap, s.mb_sm)}>
+            <div className={cn('my-2 grid grid-cols-2', s.gap, s.mb_sm)}>
               {rowItems.map((d) => (
                 <div
                   key={d.id}
@@ -225,7 +235,7 @@ export function PagedScopeSection({
             <div className='space-y-4'>
               {data.exclusions?.length > 0 && (
                 <>
-                  <h3 className='border-b border-muted/20 pb-2 text-xs font-black tracking-widest uppercase'>
+                  <h3 className='pb-2 text-xs font-black tracking-widest uppercase'>
                     Out-of-Scope
                   </h3>
                   <div className='space-y-3'>
@@ -247,7 +257,7 @@ export function PagedScopeSection({
             <div className='space-y-4'>
               {data.assumptions?.length > 0 && (
                 <>
-                  <h3 className='border-b border-muted/20 pb-2 text-xs font-black tracking-widest uppercase'>
+                  <h3 className='pb-2 text-xs font-black tracking-widest uppercase'>
                     Assumptions
                   </h3>
                   <div className='space-y-3'>
@@ -275,7 +285,7 @@ export function PagedScopeSection({
         renderToStaticMarkup(
           <h3
             className={cn(
-              'border-b border-muted/20 text-xs font-black tracking-widest uppercase',
+              'text-xs font-black tracking-widest uppercase',
               s.pb_sm || 'pb-2',
               s.mb_sm,
               s.mt_lg

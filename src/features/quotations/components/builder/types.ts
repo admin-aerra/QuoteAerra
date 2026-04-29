@@ -74,7 +74,7 @@ export interface SectionData {
       taxRate: number
       isOptional: boolean
       category: string
-      billingType: 'one-time' | 'recurring'
+      billingType: 'one-time' | 'milestone' | 'monthly' | 'quarterly' | 'annual'
     }>
     discountType: 'percentage' | 'fixed'
     discountValue: number
@@ -113,6 +113,7 @@ export interface ProposalDocument {
   clientId: string
   clientName: string
   currency: string
+  countryCode: string
   tax_rate: number
   theme: {
     primaryColor: string

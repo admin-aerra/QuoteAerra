@@ -2,7 +2,7 @@ export const A4_WIDTH_MM = 210
 export const A4_HEIGHT_MM = 297
 export const PAGE_PADDING_MM = 10
 export const BOTTOM_MARGIN_MM = 10
-export const MM_TO_PX = 3.7795275591
+export const MM_TO_PX = 3.8995275591 // 98.3 DPI
 
 export const USABLE_WIDTH_MM = A4_WIDTH_MM - PAGE_PADDING_MM * 2
 export const USABLE_HEIGHT_MM =

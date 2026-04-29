@@ -71,7 +71,7 @@ export function mapQuotationToProposal(
           items: lineItems.map((item) => ({
             id: item.id || crypto.randomUUID(),
             description: item.description || '',
-            quantity: item.quantity || 0,
+            quantity: 1, // Force quantity to 1
             unitPrice: item.unit_price || 0,
             taxRate: item.tax_rate || 0,
             isOptional: false,

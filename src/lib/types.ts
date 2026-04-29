@@ -42,6 +42,9 @@ export interface QuotationItem {
   unit_price: number
   tax_rate: number
   amount: number
+  is_optional: boolean
+  category: string
+  billing_type: 'one-time' | 'milestone' | 'monthly' | 'quarterly' | 'annual'
 }
 
 export interface Quotation {
@@ -60,6 +63,7 @@ export interface Quotation {
   tax_amount: number
   total: number
   currency: string
+  country_code: string
   status: QuotationStatus
   line_items: QuotationItem[]
   notes?: string
@@ -91,6 +95,8 @@ export interface InvoiceItem {
   unit_price: number
   tax_rate: number
   amount: number
+  billing_type: 'one-time' | 'milestone' | 'monthly' | 'quarterly' | 'annual'
+  category: string
 }
 
 export interface Invoice {

@@ -17,12 +17,13 @@ import {
 } from './constants'
 import { CoverPreview } from './cover-page-preview'
 import { PagedNarrativeSection } from './paged-narrative-section'
+import { PagedPricingSection } from './paged-pricing-section'
 import { PagedScopeSection } from './paged-scope-section'
 import { PagedTimelineSection } from './paged-timeline-section'
-import { PricingPreview } from './pricing-preview'
 
 export interface ProposalViewerHandle {
   scrollToPage: (pageNumber: number) => void
+  scrollToSection: (sectionId: string) => void
   getPageCount: () => number
 }
 
@@ -77,15 +78,23 @@ export const ProposalViewer = forwardRef<
     onPageCountChange?.(totalPages)
   }, [totalPages, onPageCountChange])
 
+  const scrollToPageFunc = (pageNumber: number) => {
+    const pageEl = pageRefs.current.get(pageNumber)
+    if (pageEl) {
+      pageEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
+
   useImperativeHandle(ref, () => ({
-    scrollToPage: (pageNumber: number) => {
-      const pageEl = pageRefs.current.get(pageNumber)
-      if (pageEl) {
-        pageEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    scrollToPage: scrollToPageFunc,
+    scrollToSection: (sectionId: string) => {
+      const startPage = sectionOffsets[sectionId]
+      if (startPage !== undefined) {
+        scrollToPageFunc(startPage)
       }
     },
     getPageCount: () => totalPages,
-  }))
+  }), [sectionOffsets, totalPages])
 
   const { theme } = document
 
@@ -167,6 +176,22 @@ export const ProposalViewer = forwardRef<
       )
     }
 
+    if (section.type === 'pricing') {
+      return (
+        <PagedPricingSection
+          key={section.id}
+          section={section as ProposalSection<'pricing'>}
+          document={document}
+          maxHeightPx={USABLE_HEIGHT_PX}
+          onPageCountChange={(count: number) =>
+            handleSectionPageCountChange(section.id, count)
+          }
+          registerPageRef={registerPageRef}
+          startPageNumber={startPage}
+        />
+      )
+    }
+
     if (section.type === 'timeline') {
       return (
         <PagedTimelineSection
@@ -208,8 +233,6 @@ export const ProposalViewer = forwardRef<
             switch (section.type) {
               case 'cover':
                 return <CoverPreview section={section} />
-              case 'pricing':
-                return <PricingPreview section={section} />
               default:
                 return (
                   <div className='p-4'>

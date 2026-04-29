@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/collapsible'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
-import { SidebarTrigger } from '@/components/ui/sidebar'
+import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { QuotationData } from '@/features/quotations/hooks/use-quotations'
@@ -66,6 +66,45 @@ export function ProposalBuilderLayout({
     useState(!leftPanelCollapsed)
   const [rightCollapsibleOpen, setRightCollapsibleOpen] =
     useState(!rightPanelCollapsed)
+
+  const { state: sidebarState, setOpen } = useSidebar()
+  const isAppSidebarOpen = sidebarState === 'expanded'
+
+  // Close app sidebar when entering builder
+  useEffect(() => {
+    setOpen(false)
+  }, [setOpen])
+
+  // Auto-close section editor when both app sidebar and left panel are open
+  useEffect(() => {
+    if (isAppSidebarOpen && leftCollapsibleOpen && rightCollapsibleOpen) {
+      setRightCollapsibleOpen(false)
+    }
+  }, [isAppSidebarOpen, leftCollapsibleOpen, rightCollapsibleOpen])
+
+  // Wrapper to prevent opening right panel when app sidebar + left panel are open
+  const handleRightPanelChange = (open: boolean) => {
+    if (open && isAppSidebarOpen && leftCollapsibleOpen) {
+      return // Prevent opening
+    }
+    setRightCollapsibleOpen(open)
+  }
+
+  // Sync left panel state to store
+  useEffect(() => {
+    const { leftPanelCollapsed } = useBuilderStore.getState()
+    if (leftPanelCollapsed !== !leftCollapsibleOpen) {
+      useBuilderStore.setState({ leftPanelCollapsed: !leftCollapsibleOpen })
+    }
+  }, [leftCollapsibleOpen])
+
+  // Sync right panel state to store
+  useEffect(() => {
+    const { rightPanelCollapsed } = useBuilderStore.getState()
+    if (rightPanelCollapsed !== !rightCollapsibleOpen) {
+      useBuilderStore.setState({ rightPanelCollapsed: !rightCollapsibleOpen })
+    }
+  }, [rightCollapsibleOpen])
 
   useEffect(() => {
     const handleResize = () => {
@@ -367,36 +406,44 @@ export function ProposalBuilderLayout({
                   </CollapsibleTrigger>
 
                   <Button
-                    variant={leftTab === 'structure' ? 'secondary' : 'ghost'}
-                    size='icon'
-                    className={cn(
-                      'size-8 transition-all',
-                      leftTab === 'structure' && 'bg-background shadow-sm'
-                    )}
-                    onClick={() => {
-                      setLeftTab('structure')
-                      setLeftCollapsibleOpen(true)
-                    }}
-                    title='Document Structure'
-                  >
-                    <Layers className='size-4' />
-                  </Button>
-
-                  <Button
-                    variant={leftTab === 'design' ? 'secondary' : 'ghost'}
-                    size='icon'
-                    className={cn(
-                      'size-8 transition-all',
-                      leftTab === 'design' && 'bg-background shadow-sm'
-                    )}
-                    onClick={() => {
-                      setLeftTab('design')
-                      setLeftCollapsibleOpen(true)
-                    }}
-                    title='Branding & Design'
-                  >
-                    <Palette className='size-4' />
-                  </Button>
+                     variant={leftTab === 'structure' ? 'secondary' : 'ghost'}
+                     size='icon'
+                     className={cn(
+                       'size-8 transition-all',
+                       leftTab === 'structure' && 'bg-background shadow-sm'
+                     )}
+                     onClick={() => {
+                       setLeftTab('structure')
+                       setLeftCollapsibleOpen(true)
+                       // Close right panel if app sidebar is open
+                       if (isAppSidebarOpen) {
+                         setRightCollapsibleOpen(false)
+                       }
+                     }}
+                     title='Document Structure'
+                   >
+                     <Layers className='size-4' />
+                   </Button>
+ 
+                   <Button
+                     variant={leftTab === 'design' ? 'secondary' : 'ghost'}
+                     size='icon'
+                     className={cn(
+                       'size-8 transition-all',
+                       leftTab === 'design' && 'bg-background shadow-sm'
+                     )}
+                     onClick={() => {
+                       setLeftTab('design')
+                       setLeftCollapsibleOpen(true)
+                       // Close right panel if app sidebar is open
+                       if (isAppSidebarOpen) {
+                         setRightCollapsibleOpen(false)
+                       }
+                     }}
+                     title='Branding & Design'
+                   >
+                     <Palette className='size-4' />
+                   </Button>
                 </div>
 
                 {/* Expanded Content */}
@@ -427,7 +474,7 @@ export function ProposalBuilderLayout({
             {/* Right Sidebar: Editor Panel */}
             <Collapsible
               open={rightCollapsibleOpen}
-              onOpenChange={setRightCollapsibleOpen}
+              onOpenChange={handleRightPanelChange}
               className='h-full'
             >
               <div

@@ -91,13 +91,13 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
 
   // Migration: Handle legacy data and ensure structure
   const data = useMemo((): ScopeData => {
-    const d = rawData as any
+    const d = rawData as unknown as (ScopeData & { items?: string[] })
     if (d?.categories && Array.isArray(d.categories)) {
       return d as ScopeData
     }
 
     // Legacy or Empty Fallback
-    const legacyItems = Array.isArray(d?.items) ? d.items : ['']
+    const legacyItems = Array.isArray(d?.items) ? (d.items as string[]) : ['']
 
     return {
       summary: d?.summary || '',
