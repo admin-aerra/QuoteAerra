@@ -45,7 +45,9 @@ export function ExportPreviewPage() {
               size: A4;
               margin: 0;
             }
-            body {
+            html, body {
+              height: auto;
+              overflow: visible;
               background: white !important;
               print-color-adjust: exact;
               -webkit-print-color-adjust: exact;
@@ -55,6 +57,59 @@ export function ExportPreviewPage() {
             }
             .print-container {
               padding: 0 !important;
+              overflow: visible !important;
+              background: white !important;
+            }
+            .pages-container {
+              display: block !important;
+              gap: 0 !important;
+              padding-bottom: 0 !important;
+            }
+            .a4-page {
+              box-shadow: none !important;
+              margin: 0 auto !important;
+              transform: none !important;
+              page-break-after: always;
+              page-break-inside: avoid;
+              height: auto !important;
+              min-height: 0 !important;
+              width: 210mm !important;
+              overflow: visible !important;
+            }
+            .a4-page:last-child {
+              page-break-after: avoid;
+              padding-bottom: 20mm !important;
+            }
+            .a4-page:first-child {
+              padding-top: 20mm !important;
+            }
+          }
+        `}
+      </style>
+      <style>
+        {`
+          @media print {
+            .print-content {
+              orphans: 3;
+              widows: 3;
+            }
+            .print-content p,
+            .print-content ul,
+            .print-content ol,
+            .print-content table,
+            .print-content blockquote {
+              break-inside: avoid;
+            }
+            .print-content h1,
+            .print-content h2,
+            .print-content h3,
+            .print-content h4 {
+              break-after: avoid;
+            }
+            .print-content img {
+              break-inside: avoid;
+              max-width: 100% !important;
+              height: auto !important;
             }
           }
         `}
@@ -72,7 +127,7 @@ export function ExportPreviewPage() {
               Export Preview
             </h1>
             <p className='text-[10px] font-bold text-muted-foreground uppercase'>
-              {proposal.title} &middot; {proposal.clientName}
+              {proposal.title} · {proposal.clientName}
             </p>
           </div>
         </div>

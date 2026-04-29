@@ -88,13 +88,15 @@ export function generateInvoicePDF(document: DocType): jsPDF {
   pdf.line(ml, y, pw - mr, y)
   y += 6
 
-  const rows = (inv.line_items || []).map((item: any) => [
-    item.description || '',
-    (item.quantity || 0).toString(),
-    formatCurrency(item.unit_price || 0, currency),
-    `${item.tax_rate || 0}%`,
-    formatCurrency(item.amount || 0, currency),
-  ])
+  const rows = (inv.line_items || []).map(
+    (item: NonNullable<Invoice['line_items']>[0]) => [
+      item.description || '',
+      (item.quantity || 0).toString(),
+      formatCurrency(item.unit_price || 0, currency),
+      `${item.tax_rate || 0}%`,
+      formatCurrency(item.amount || 0, currency),
+    ]
+  )
 
   autoTable(pdf, {
     startY: y,
@@ -120,7 +122,7 @@ export function generateInvoicePDF(document: DocType): jsPDF {
     theme: 'grid',
   })
 
-  // @ts-ignore
+  // @ts-expect-error - jspdf-autotable types are not up to date
   y = pdf.lastAutoTable.finalY + 10
 
   const sRows: [string, string][] = [
@@ -196,8 +198,10 @@ export function generateInvoicePDF(document: DocType): jsPDF {
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const pc = (pdf as any).internal.getNumberOfPages?.() ?? 1
+  const pc =
+    (
+      pdf as jsPDF & { internal: { getNumberOfPages: () => number } }
+    ).internal.getNumberOfPages?.() ?? 1
   for (let i = 1; i <= pc; i++) {
     pdf.setPage(i)
     pdf.setFontSize(8)

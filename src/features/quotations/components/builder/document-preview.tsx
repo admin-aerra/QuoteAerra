@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Download, Maximize, Minus, Plus, Layout, Loader2 } from 'lucide-react'
+import {
+  Download,
+  Maximize,
+  Minus,
+  Plus,
+  Layout,
+  Loader2,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import {
@@ -8,26 +17,60 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { useBuilderStore } from './use-builder-store'
+import {
+  ProposalViewer,
+  type ProposalViewerHandle,
+} from './preview/proposal-viewer'
 import { useBuilderSave } from './use-builder-save'
-import { ProposalViewer } from './preview/proposal-viewer'
+import { useBuilderStore } from './use-builder-store'
 
 export function DocumentPreview() {
   const { document, previewZoom, setPreviewZoom } = useBuilderStore()
   const { saveDocument } = useBuilderSave()
   const containerRef = useRef<HTMLDivElement>(null)
+  const viewerRef = useRef<ProposalViewerHandle>(null)
   const [isExporting, setIsExporting] = useState(false)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
 
   const handleFitToWidth = useCallback(() => {
     if (!containerRef.current) return
-    const padding = 80 // Increased padding for better visual comfort
-    const availableWidth = containerRef.current.clientWidth - padding
+    const container = containerRef.current
+    const style = window.getComputedStyle(container)
+    const paddingLeft = parseFloat(style.paddingLeft)
+    const paddingRight = parseFloat(style.paddingRight)
+    const paddingTop = parseFloat(style.paddingTop)
+    const paddingBottom = parseFloat(style.paddingBottom)
+    const availableWidth = container.clientWidth - paddingLeft - paddingRight
+    const availableHeight = container.clientHeight - paddingTop - paddingBottom
+
     const a4WidthInMm = 210
-    const mmToPx = 3.7795275591 // Standard 96 DPI conversion
+    const a4HeightInMm = 297
+    const mmToPx = 3.7795275591
     const a4WidthInPx = a4WidthInMm * mmToPx
-    const scale = (availableWidth / a4WidthInPx) * 100
-    setPreviewZoom(Math.min(100, Math.round(scale))) // Don't exceed 100% on fit
+    const a4HeightInPx = a4HeightInMm * mmToPx
+
+    const scaleX = (availableWidth / a4WidthInPx) * 100
+    const scaleY = (availableHeight / a4HeightInPx) * 100
+    const scale = Math.min(scaleX, scaleY, 150)
+
+    const finalZoom = Math.max(30, Math.round(scale))
+    setPreviewZoom(finalZoom)
   }, [setPreviewZoom])
+
+  const handlePageCountChange = useCallback((count: number) => {
+    setTotalPages(count)
+    setCurrentPage((prev) => Math.min(prev, count))
+  }, [])
+
+  useEffect(() => {
+    if (!document?.sections) {
+      setTotalPages(1)
+      return
+    }
+    const visibleSections = document.sections.filter((s) => s.isVisible)
+    setTotalPages(visibleSections.length)
+  }, [document?.sections])
 
   useEffect(() => {
     // Initial fit to width on mount
@@ -84,7 +127,7 @@ export function DocumentPreview() {
             @media print {
               @page {
                 size: A4;
-                margin: 0;
+                margin:0;
               }
               body {
                 print-color-adjust: exact;
@@ -94,21 +137,32 @@ export function DocumentPreview() {
                 display: none !important;
               }
               .print-container {
-                padding: 0 !important;
+                padding:0 !important;
                 background: white !important;
               }
               .pages-container {
                 display: block !important;
-                gap: 0 !important;
-                padding-bottom: 0 !important;
+                gap:0 !important;
+                padding-bottom:0 !important;
               }
               .a4-page {
                 box-shadow: none !important;
-                margin: 0 !important;
+                margin:0 !important;
                 transform: none !important;
                 page-break-after: always;
-                height: 297mm !important;
+                page-break-inside: avoid;
+                height: auto !important;
+                min-height: 297mm !important;
                 width: 210mm !important;
+                overflow: visible !important;
+              }
+              .a4-page {
+                padding: 12mm !important;
+                padding-bottom: 15mm !important;
+              }
+              .a4-page:first-child {
+                padding: 0 !important;
+                padding-bottom: 0 !important;
               }
             }
           `}
@@ -187,6 +241,52 @@ export function DocumentPreview() {
 
             <Separator orientation='vertical' className='mx-1.5 h-4' />
 
+            <div className='flex items-center gap-1'>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    className='size-7 shadow-none hover:bg-background'
+                    onClick={() => {
+                      const newPage = Math.max(1, currentPage - 1)
+                      setCurrentPage(newPage)
+                      viewerRef.current?.scrollToPage(newPage)
+                    }}
+                    disabled={currentPage <= 1}
+                  >
+                    <ChevronLeft className='size-3.5' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Previous Page</TooltipContent>
+              </Tooltip>
+
+              <span className='min-w-12 text-center font-mono text-[10px] font-bold'>
+                {currentPage} / {totalPages}
+              </span>
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    className='size-7 shadow-none hover:bg-background'
+                    onClick={() => {
+                      const newPage = Math.min(totalPages, currentPage + 1)
+                      setCurrentPage(newPage)
+                      viewerRef.current?.scrollToPage(newPage)
+                    }}
+                    disabled={currentPage >= totalPages}
+                  >
+                    <ChevronRight className='size-3.5' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Next Page</TooltipContent>
+              </Tooltip>
+            </div>
+
+            <Separator orientation='vertical' className='mx-1.5 h-4' />
+
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -212,10 +312,15 @@ export function DocumentPreview() {
         {/* Preview Area */}
         <div
           ref={containerRef}
-          className='custom-scrollbar print-container flex-1 overflow-auto p-12'
+          className='custom-scrollbar flex flex-1 flex-col overflow-auto p-2 sm:p-3'
           style={{ scrollBehavior: 'smooth' }}
         >
-          <ProposalViewer document={document} previewZoom={previewZoom} />
+          <ProposalViewer
+            ref={viewerRef}
+            document={document}
+            previewZoom={previewZoom}
+            onPageCountChange={handlePageCountChange}
+          />
         </div>
       </div>
     </TooltipProvider>

@@ -1,6 +1,14 @@
 import type { QuotationData } from '@/features/quotations/hooks/use-quotations'
-import type { ProposalDocument, ProposalSection } from '../types'
+import type {
+  ProposalDocument,
+  ProposalSection,
+  SectionData,
+  SectionType,
+} from '../types'
 
+/**
+ * Replaces template variables like {{client_name}} with actual document data.
+ */
 export function replaceVariables(content: string, document: ProposalDocument) {
   if (!content) return content
   return content
@@ -9,10 +17,29 @@ export function replaceVariables(content: string, document: ProposalDocument) {
     .replace(/{{issue_date}}/g, new Date().toLocaleDateString())
 }
 
+interface QuotationSection {
+  id?: string
+  type: SectionType
+  title: string
+  content: SectionData[SectionType]
+  is_active?: boolean
+}
+
+interface QuotationLineItem {
+  id?: string
+  description?: string
+  quantity?: number
+  unit_price?: number
+  tax_rate?: number
+}
+
 /**
  * Maps standard Supabase QuotationData to the ProposalDocument structure used by the builder/viewer.
+ * This ensures that data from the backend is compatible with the frontend's paged rendering logic.
  */
-export function mapQuotationToProposal(quotation: QuotationData): ProposalDocument {
+export function mapQuotationToProposal(
+  quotation: QuotationData
+): ProposalDocument {
   let sections: ProposalSection[] = []
 
   if (
@@ -20,8 +47,8 @@ export function mapQuotationToProposal(quotation: QuotationData): ProposalDocume
     Array.isArray(quotation.sections) &&
     quotation.sections.length > 0
   ) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    sections = (quotation.sections as any[]).map((s, index) => ({
+    const quotationSections = quotation.sections as unknown as QuotationSection[]
+    sections = quotationSections.map((s, index) => ({
       id: s.id || crypto.randomUUID(),
       type: s.type,
       label: s.title,
@@ -31,18 +58,17 @@ export function mapQuotationToProposal(quotation: QuotationData): ProposalDocume
     }))
   } else {
     // Legacy fallback: Create a pricing section from line_items
-    const lineItems = Array.isArray(quotation.line_items)
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ? (quotation.line_items as any[])
-      : []
+    const lineItems = (
+      Array.isArray(quotation.line_items) ? quotation.line_items : []
+    ) as unknown as QuotationLineItem[]
+
     if (lineItems.length > 0) {
       sections.push({
         id: crypto.randomUUID(),
         type: 'pricing' as const,
         label: 'Pricing',
         data: {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          items: lineItems.map((item: any) => ({
+          items: lineItems.map((item) => ({
             id: item.id || crypto.randomUUID(),
             description: item.description || '',
             quantity: item.quantity || 0,
@@ -50,9 +76,10 @@ export function mapQuotationToProposal(quotation: QuotationData): ProposalDocume
             taxRate: item.tax_rate || 0,
             isOptional: false,
             category: 'Standard',
-            billingType: 'one-time',
+            billingType: 'one-time' as const,
           })),
-          discountType: (quotation.discount_type as 'percentage' | 'fixed') || 'percentage',
+          discountType:
+            (quotation.discount_type as 'percentage' | 'fixed') || 'percentage',
           discountValue: quotation.discount_value || 0,
         },
         isVisible: true,

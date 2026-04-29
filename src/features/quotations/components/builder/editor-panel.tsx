@@ -5,6 +5,8 @@ import { CoverPageEditor } from './editors/cover-page-editor'
 import { NarrativeEditor } from './editors/narrative-editor'
 import { PricingEditor } from './editors/pricing-editor'
 import { ScopeEditor } from './editors/scope-editor'
+import { TimelineEditor } from './editors/timeline-editor'
+import type { ProposalSection } from './types'
 import { useBuilderStore } from './use-builder-store'
 
 export function EditorPanel() {
@@ -32,14 +34,34 @@ export function EditorPanel() {
   const renderEditor = () => {
     switch (activeSection.type) {
       case 'cover':
-        return <CoverPageEditor section={activeSection as any} />
+        return (
+          <CoverPageEditor
+            section={activeSection as ProposalSection<'cover'>}
+          />
+        )
       case 'about':
       case 'terms':
-        return <NarrativeEditor section={activeSection as any} />
+        return (
+          <NarrativeEditor
+            section={activeSection as ProposalSection<'about' | 'terms'>}
+          />
+        )
       case 'scope':
-        return <ScopeEditor section={activeSection as any} />
+        return (
+          <ScopeEditor section={activeSection as ProposalSection<'scope'>} />
+        )
       case 'pricing':
-        return <PricingEditor section={activeSection as any} />
+        return (
+          <PricingEditor
+            section={activeSection as ProposalSection<'pricing'>}
+          />
+        )
+      case 'timeline':
+        return (
+          <TimelineEditor
+            section={activeSection as ProposalSection<'timeline'>}
+          />
+        )
       default:
         return (
           <div className='rounded-xl border-2 border-dashed p-8 text-center text-muted-foreground'>

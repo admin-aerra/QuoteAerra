@@ -15,7 +15,8 @@ export function UnsavedChanges({
 }: UnsavedChangesProps) {
   const blocker = useBlocker({
     shouldBlockFn: () => isDirty,
-  })
+    withResolver: true,
+  }) as { status: string; proceed: () => void; reset: () => void } | undefined
 
   // Browser level navigation (tab close/refresh)
   useEffect(() => {
@@ -30,11 +31,13 @@ export function UnsavedChanges({
     return () => window.removeEventListener('beforeunload', handleBeforeUnload)
   }, [isDirty])
 
+  if (!blocker) return null
+
   return (
     <ConfirmDialog
       open={blocker.status === 'blocked'}
       onOpenChange={(isOpen) => {
-        if (!isOpen) blocker.reset()
+        if (!isOpen && blocker.reset) blocker.reset()
       }}
       title={title}
       desc={description}

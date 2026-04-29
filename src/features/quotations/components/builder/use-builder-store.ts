@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import type { QuotationData } from '@/features/quotations/hooks/use-quotations'
 import {
   type ProposalDocument,
   type ProposalSection,
@@ -18,7 +19,7 @@ interface BuilderState {
 
   setDocument: (doc: ProposalDocument) => void
   setQuotationId: (id: string) => void
-  loadQuotation: (quotation: any) => void
+  loadQuotation: (quotation: QuotationData) => void
   setActiveSection: (id: string | null) => void
   toggleLeftPanel: () => void
   toggleRightPanel: () => void
@@ -66,6 +67,51 @@ const createInitialDocument = (): ProposalDocument => ({
   updatedAt: new Date().toISOString(),
 })
 
+interface OldTimelineData {
+  milestones?: Array<{
+    title?: string
+    date?: string
+    description?: string
+  }>
+  phases?: unknown[]
+}
+
+const migrateSectionData = (
+  type: SectionType,
+  data: ProposalSection['data'] | OldTimelineData
+): ProposalSection['data'] => {
+  if (type === 'timeline') {
+    const timelineData = data as OldTimelineData
+    // Check if it's the old structure
+    if (timelineData && timelineData.milestones && !timelineData.phases) {
+      return {
+        config: {
+          mode: 'relative',
+          showGanttSummary: true,
+        },
+        phases: (timelineData.milestones || []).map((m) => ({
+          id: crypto.randomUUID(),
+          title: m.title || '',
+          duration: '',
+          description: 'Project milestone.',
+          milestones: [
+            {
+              id: crypto.randomUUID(),
+              title: m.title || '',
+              dateOffset: m.date || '',
+              description: m.description || '',
+              deliverables: [],
+            },
+          ],
+        })),
+        clientObligations: [],
+        assumptions: [],
+      }
+    }
+  }
+  return data as ProposalSection['data']
+}
+
 export const useBuilderStore = create<BuilderState>()(
   persist(
     (set, get) => ({
@@ -88,25 +134,31 @@ export const useBuilderStore = create<BuilderState>()(
         })),
 
       loadQuotation: (quotation) => {
-        let sections: any[] = []
+        let sections: ProposalSection[] = []
 
         if (
           quotation.sections &&
           Array.isArray(quotation.sections) &&
           quotation.sections.length > 0
         ) {
-          sections = (quotation.sections as any[]).map((s, index) => ({
-            id: s.id || crypto.randomUUID(),
-            type: s.type,
-            label: s.title,
-            data: s.content,
-            isVisible: s.is_active !== false,
-            order: index,
-          }))
+          sections = (quotation.sections as Array<Record<string, unknown>>).map(
+            (s, index) => {
+              const type = s.type as SectionType
+              const rawData = s.content as ProposalSection['data']
+              return {
+                id: (s.id as string) || crypto.randomUUID(),
+                type,
+                label: s.title as string,
+                data: migrateSectionData(type, rawData),
+                isVisible: s.is_active !== false,
+                order: index,
+              }
+            }
+          ) as ProposalSection[]
         } else {
           // Legacy fallback: Create a pricing section from line_items
           const lineItems = Array.isArray(quotation.line_items)
-            ? quotation.line_items
+            ? (quotation.line_items as Array<Record<string, unknown>>)
             : []
           if (lineItems.length > 0) {
             sections.push({
@@ -114,18 +166,20 @@ export const useBuilderStore = create<BuilderState>()(
               type: 'pricing',
               label: 'Pricing',
               data: {
-                items: lineItems.map((item: any) => ({
-                  id: item.id || crypto.randomUUID(),
-                  description: item.description || '',
-                  quantity: item.quantity || 0,
-                  unitPrice: item.unit_price || 0,
-                  taxRate: item.tax_rate || 0,
+                items: lineItems.map((item: Record<string, unknown>) => ({
+                  id: (item.id as string) || crypto.randomUUID(),
+                  description: (item.description as string) || '',
+                  quantity: (item.quantity as number) || 0,
+                  unitPrice: (item.unit_price as number) || 0,
+                  taxRate: (item.tax_rate as number) || 0,
                   isOptional: false,
                   category: 'Standard',
-                  billingType: 'one-time',
+                  billingType: 'one-time' as const,
                 })),
-                discountType: quotation.discount_type || 'percentage',
-                discountValue: quotation.discount_value || 0,
+                discountType:
+                  (quotation.discount_type as 'percentage' | 'fixed') ||
+                  'percentage',
+                discountValue: (quotation.discount_value as number) || 0,
               },
               isVisible: true,
               order: 0,

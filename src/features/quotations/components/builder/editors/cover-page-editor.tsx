@@ -11,7 +11,7 @@ interface CoverPageEditorProps {
   section: ProposalSection<'cover'>
 }
 
-export function CoverPageEditor({ section }: CoverPageEditorProps) {
+export const CoverPageEditor = ({ section }: CoverPageEditorProps) => {
   const { updateSection, updateClient } = useBuilderStore()
   const { data } = section
 
