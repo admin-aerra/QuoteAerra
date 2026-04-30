@@ -86,6 +86,38 @@ export function PagedTimelineSection({
   const timelineHtml = useMemo(() => {
     const blocks: string[] = []
 
+    // Helper to calculate duration from dates
+    const calcDuration = (startDate: string, endDate: string): string | null => {
+      if (!startDate || !endDate) return null
+      const start = new Date(startDate)
+      const end = new Date(endDate)
+      const diffTime = Math.abs(end.getTime() - start.getTime())
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+      const weeks = Math.floor(diffDays / 7)
+      const days = diffDays % 7
+      if (weeks === 0) return `${days}d`
+      if (days === 0) return `${weeks}w`
+      return `${weeks}w ${days}d`
+    }
+
+    // Helper to get phase duration from milestones
+    const getPhaseDuration = (phase: (typeof data.phases)[number]): string | null => {
+      const milestones = phase.milestones || []
+      if (milestones.length === 0) return null
+      let earliestStart: string | null = null
+      let latestEnd: string | null = null
+      for (const ms of milestones) {
+        if (ms.startDate && (!earliestStart || ms.startDate < earliestStart)) {
+          earliestStart = ms.startDate
+        }
+        if (ms.endDate && (!latestEnd || ms.endDate > latestEnd)) {
+          latestEnd = ms.endDate
+        }
+      }
+      if (!earliestStart || !latestEnd) return null
+      return calcDuration(earliestStart, latestEnd)
+    }
+
     if (!data.phases || data.phases.length === 0) {
       blocks.push(
         renderToStaticMarkup(
@@ -126,7 +158,7 @@ export function PagedTimelineSection({
                       />
                       <div className='absolute inset-0 flex items-center justify-end px-3'>
                         <span className='text-[9px] font-black text-foreground/60 uppercase'>
-                          {phase.duration}
+                          {getPhaseDuration(phase) || ''}
                         </span>
                       </div>
                     </div>
@@ -166,14 +198,25 @@ export function PagedTimelineSection({
             </div>
 
             <div className='flex flex-col gap-1'>
-              <div className='flex items-center gap-3'>
-                <h3 className='font-(family-name:--p-heading-font) text-xl font-bold tracking-tight'>
-                  {phase.title}
-                </h3>
-                <div className='rounded-full bg-secondary px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-secondary-foreground uppercase'>
-                  {phase.duration}
+                <div className='flex items-center gap-3'>
+                  <h3 className='font-(family-name:--p-heading-font) text-xl font-bold tracking-tight'>
+                    {phase.title}
+                  </h3>
+                  <div className='rounded-full bg-secondary px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-secondary-foreground uppercase'>
+                    {(() => {
+                      if (!phase.startDate || !phase.endDate) return ''
+                      const start = new Date(phase.startDate)
+                      const end = new Date(phase.endDate)
+                      const diffTime = Math.abs(end.getTime() - start.getTime())
+                      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+                      const weeks = Math.floor(diffDays / 7)
+                      const days = diffDays % 7
+                      if (weeks === 0) return `${days}d`
+                      if (days === 0) return `${weeks}w`
+                      return `${weeks}w ${days}d`
+                    })()}
+                  </div>
                 </div>
-              </div>
               {phase.description && (
                 <p className='font-(family-name:--p-body-font) text-sm leading-relaxed text-muted-foreground'>
                   {phase.description}
@@ -223,9 +266,11 @@ export function PagedTimelineSection({
                             {ms.title}
                           </span>
                         </div>
-                        <div className='rounded border border-muted-foreground/20 px-1.5 py-0.5 text-[9px] font-black text-muted-foreground uppercase'>
-                          {ms.dateOffset}
-                        </div>
+                        {calcDuration(ms.startDate, ms.endDate) && (
+                          <div className='rounded border border-muted-foreground/20 px-1.5 py-0.5 text-[9px] font-black text-muted-foreground uppercase'>
+                            {calcDuration(ms.startDate, ms.endDate)}
+                          </div>
+                        )}
                       </div>
                       {ms.description && (
                         <p className='text-xs leading-relaxed text-muted-foreground'>

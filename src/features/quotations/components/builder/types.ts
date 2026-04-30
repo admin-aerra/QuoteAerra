@@ -47,12 +47,14 @@ export interface SectionData {
     phases: Array<{
       id: string
       title: string
-      duration: string
+      startDate: string
+      endDate: string
       description?: string
       milestones: Array<{
         id: string
         title: string
-        dateOffset: string
+        startDate: string
+        endDate: string
         description: string
         deliverables: string[]
       }>
@@ -187,13 +189,15 @@ export const createDefaultSection = (
         {
           id: crypto.randomUUID(),
           title: 'Discovery & Planning',
-          duration: '1 Week',
+          startDate: '',
+          endDate: '',
           description: 'Initial requirements gathering and project kickoff.',
           milestones: [
             {
               id: crypto.randomUUID(),
               title: 'Project Kickoff',
-              dateOffset: 'Day 1',
+              startDate: '',
+              endDate: '',
               description: 'Initial meeting with stakeholders.',
               deliverables: ['Project Roadmap', 'Communication Plan'],
             },

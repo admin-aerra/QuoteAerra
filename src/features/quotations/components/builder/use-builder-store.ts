@@ -94,13 +94,14 @@ const migrateSectionData = (
         phases: (timelineData.milestones || []).map((m) => ({
           id: crypto.randomUUID(),
           title: m.title || '',
-          duration: '',
+          startDate: '',
+          endDate: '',
           description: 'Project milestone.',
           milestones: [
             {
               id: crypto.randomUUID(),
               title: m.title || '',
-              dateOffset: m.date || '',
+              date: m.date || '',
               description: m.description || '',
               deliverables: [],
             },

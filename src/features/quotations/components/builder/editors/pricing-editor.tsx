@@ -23,12 +23,21 @@ const LIMITS = {
   description: 200,
 }
 
-function CharCount({ current, limit }: { current: number; limit: number }) {
+function CharCount({
+  current,
+  limit,
+  isTextarea,
+}: {
+  current: number
+  limit: number
+  isTextarea?: boolean
+}) {
   const isOver = current > limit
   return (
     <span
       className={cn(
-        'text-[10px] font-bold tabular-nums',
+        'pointer-events-none absolute text-[10px] font-bold tabular-nums',
+        isTextarea ? 'right-2 bottom-2' : 'top-1/2 right-2 -translate-y-1/2',
         isOver ? 'text-destructive' : 'text-muted-foreground/60'
       )}
     >
@@ -77,7 +86,7 @@ function CategoryGroupHeader({
 
   return (
     <div className='flex items-start gap-3 px-1'>
-      <div className='flex-1 space-y-1'>
+      <div className='relative flex-1'>
         <Input
           value={localValue}
           onChange={(e) => setLocalValue(e.target.value)}
@@ -85,11 +94,9 @@ function CategoryGroupHeader({
           onKeyDown={handleKeyDown}
           maxLength={LIMITS.categoryName}
           placeholder='Category Name'
-          className='max-w-md border-none bg-transparent text-lg font-bold shadow-none focus-visible:ring-1'
+          className='max-w-md border-none bg-transparent pr-16 text-lg font-bold shadow-none focus-visible:ring-1'
         />
-        <div className='flex justify-end'>
-          <CharCount current={localValue.length} limit={LIMITS.categoryName} />
-        </div>
+        <CharCount current={localValue.length} limit={LIMITS.categoryName} />
       </div>
       <div className='flex items-baseline gap-2'>
         <Badge variant='outline' className='font-mono text-[10px]'>
@@ -227,7 +234,7 @@ export function PricingEditor({ section }: PricingEditorProps) {
       </div>
 
       {/* Category Management */}
-      <div className='flex max-h-[600px] flex-col gap-8 overflow-y-auto pr-2'>
+      <div className='flex max-h-[500px] flex-col gap-8 overflow-y-auto pr-2'>
         <div className='flex flex-col gap-8'>
           {categories.map((category) => (
             <div key={category} className='flex flex-col gap-4'>
@@ -245,7 +252,7 @@ export function PricingEditor({ section }: PricingEditorProps) {
                   <Card
                     key={item.id}
                     className={cn(
-                      'relative overflow-hidden py-0 transition-all duration-200',
+                      'relative overflow-hidden py-0 shadow-none transition-all duration-200',
                       item.isOptional &&
                         'border-dashed opacity-80 grayscale-[0.5]'
                     )}
@@ -254,7 +261,7 @@ export function PricingEditor({ section }: PricingEditorProps) {
                       <div className='grid gap-4'>
                         <div className='grid gap-2'>
                           <div className='flex items-start gap-2'>
-                            <div className='flex-1 space-y-1'>
+                            <div className='relative flex-1'>
                               <Input
                                 value={item.description}
                                 onChange={(e) =>
@@ -264,14 +271,12 @@ export function PricingEditor({ section }: PricingEditorProps) {
                                 }
                                 maxLength={LIMITS.description}
                                 placeholder='e.g. Solution Architecture & Design'
-                                className='border-none bg-secondary/5 font-bold shadow-none focus-visible:ring-1'
+                                className='border-none bg-secondary/5 pr-16 font-bold shadow-none focus-visible:ring-1'
                               />
-                              <div className='flex justify-end'>
-                                <CharCount
-                                  current={(item.description || '').length}
-                                  limit={LIMITS.description}
-                                />
-                              </div>
+                              <CharCount
+                                current={(item.description || '').length}
+                                limit={LIMITS.description}
+                              />
                             </div>
                             <Button
                               variant='ghost'
@@ -378,17 +383,17 @@ export function PricingEditor({ section }: PricingEditorProps) {
             </div>
           ))}
         </div>
+      </div>
 
-        <div className='flex flex-col gap-3'>
-          <Button
-            onClick={addNewCategory}
-            className='h-12 w-full border-2 border-dashed font-bold'
-            variant='outline'
-          >
-            <Plus className='mr-2 size-4' />
-            CREATE NEW CATEGORY
-          </Button>
-        </div>
+      <div className='flex flex-col gap-3'>
+        <Button
+          onClick={addNewCategory}
+          className='h-12 w-full border-2 border-dashed font-bold'
+          variant='outline'
+        >
+          <Plus className='mr-2 size-4' />
+          CREATE NEW CATEGORY
+        </Button>
       </div>
     </div>
   )
