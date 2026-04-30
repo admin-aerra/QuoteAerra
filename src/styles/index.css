@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@plugin '@tailwindcss/typography';
 @import 'tw-animate-css';
 @import './theme.css';
 
@@ -139,4 +140,91 @@
   to {
     height: 0;
   }
+}
+
+/* --- Tiptap Editor Styles --- */
+.ProseMirror {
+  @apply p-4 outline-none;
+}
+
+/* Preserve Google Docs formatting - ensure inline styles take precedence */
+.ProseMirror p[style],
+.ProseMirror h1[style],
+.ProseMirror h2[style],
+.ProseMirror h3[style] {
+}
+
+/* Override prose line-height to allow Google Docs line-height to work */
+.ProseMirror p {
+  line-height: inherit;
+}
+
+.ProseMirror h1,
+.ProseMirror h2,
+.ProseMirror h3 {
+  line-height: inherit;
+}
+
+.ProseMirror mark[data-type='highlight'] {
+  padding: 0.15em 0.2em;
+  border-radius: 0.125em;
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  @apply pointer-events-none float-start h-0 text-muted-foreground;
+  content: attr(data-placeholder);
+  white-space: normal !important;
+  position: relative;
+  z-index: 1;
+  color: oklch(0.554 0.046 257.417) !important;
+  font-style: italic;
+  word-break: break-word;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block;
+  overflow: visible;
+  white-space: pre-wrap;
+  height: auto;
+  font-size: 1.125rem !important;
+  font-family: var(--p-body-font) !important;
+  letter-spacing: 0.5px !important;
+  line-height: 1.5 !important;
+}
+/* Mobile toolbar touch targets */
+@media (max-width: 767px) {
+  .rich-toolbar button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .rich-toolbar {
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    touch-action: pan-y;
+  }
+}
+
+/* --- Proposal Viewer Styles --- */
+@utility a4-page {
+  width: 210mm;
+  height: 297mm;
+  min-height: 297mm;
+}
+
+.pages-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  padding-bottom: 5rem;
+}
+
+/* Ensure page content flows properly */
+.a4-page {
+  flex-shrink: 0;
+}
+
+/* Fallback for prose utilities */
+.prose-strong\:font-bold strong,
+.prose-strong\:font-bold b {
+  font-weight: 700;
 }

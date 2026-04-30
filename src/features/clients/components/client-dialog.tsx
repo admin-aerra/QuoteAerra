@@ -35,12 +35,12 @@ import {
   type ClientData,
   type ClientInsertInput,
 } from '../hooks/use-clients'
-import { useClients } from './clients-provider'
+import { useClientsContext } from './clients-provider'
 
 const formSchema = clientSchema
 
 export function ClientDialog() {
-  const { open, setOpen, currentClient } = useClients()
+  const { open, setOpen, currentClient } = useClientsContext()
   const isEditing = !!currentClient
 
   const createMutation = useCreateClient()
@@ -57,7 +57,7 @@ export function ClientDialog() {
           address: currentClient.address ?? '',
           tax_number: currentClient.tax_number ?? '',
           notes: currentClient.notes ?? '',
-          status: currentClient.status,
+          status: currentClient.status as 'active' | 'inactive',
         }
       : {
           name: '',
@@ -67,7 +67,7 @@ export function ClientDialog() {
           address: '',
           tax_number: '',
           notes: '',
-          status: 'active' as const,
+          status: 'active',
         },
   })
 
@@ -84,7 +84,7 @@ export function ClientDialog() {
               address: currentClient.address ?? '',
               tax_number: currentClient.tax_number ?? '',
               notes: currentClient.notes ?? '',
-              status: currentClient.status,
+              status: currentClient.status as 'active' | 'inactive',
             }
           : {
               name: '',

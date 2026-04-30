@@ -30,15 +30,18 @@ export function DatePicker({
   initialFocus = true,
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false)
+  const isInputStyle = className?.includes('border-none')
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild disabled={disabled}>
         <Button
-          variant='outline'
+          variant={isInputStyle ? 'ghost' : 'outline'}
           className={cn(
             'w-full justify-start text-left font-normal',
             !date && 'text-muted-foreground',
+            isInputStyle &&
+              'border border-transparent bg-secondary/5 shadow-none hover:bg-secondary/10 focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/50',
             className
           )}
         >

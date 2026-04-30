@@ -40,7 +40,7 @@ function EditInvoice() {
       <Header fixed />
       <Main className='flex flex-1 flex-col gap-6'>
         <InvoiceForm
-          initialData={invoice}
+          initialData={invoice as any}
           mode='edit'
           onSubmit={handleSubmit}
           isSubmitting={updateInvoice.isPending}

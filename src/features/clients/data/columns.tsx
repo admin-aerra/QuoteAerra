@@ -7,11 +7,11 @@ import { DataTableColumnHeader } from '@/components/data-table'
 export function getClientColumns<
   T extends {
     name: string
-    company: string
+    company: string | null
     email: string | null
     phone: string | null
     status: string
-    created_at: string
+    created_at: string | null
   },
 >(): ColumnDef<T>[] {
   return [

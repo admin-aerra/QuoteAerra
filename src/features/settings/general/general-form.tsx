@@ -59,17 +59,15 @@ const defaultValues: Partial<GeneralFormValues> = {
 function mapSettingsToForm(settings: SettingsData | null): GeneralFormValues {
   if (!settings) return defaultValues as GeneralFormValues
   return {
-    quotation_prefix: settings.quotation_prefix,
-    invoice_prefix: settings.invoice_prefix,
-    quotation_start_number: settings.quotation_start_number,
-    invoice_start_number: settings.invoice_start_number,
-    default_validity_days: settings.default_validity_days,
-    default_due_days: settings.default_due_days,
-    country_code:
-      ((settings as unknown as Record<string, unknown>)
-        ?.country_code as string) ?? 'US',
-    default_currency: settings.default_currency,
-    default_tax_rate: settings.default_tax_rate,
+    quotation_prefix: settings.quotation_prefix || 'QT',
+    invoice_prefix: settings.invoice_prefix || 'INV',
+    quotation_start_number: settings.quotation_start_number ?? 1,
+    invoice_start_number: settings.invoice_start_number ?? 1,
+    default_validity_days: settings.default_validity_days ?? 30,
+    default_due_days: settings.default_due_days ?? 30,
+    country_code: settings.country_code || 'US',
+    default_currency: settings.default_currency || 'USD',
+    default_tax_rate: settings.default_tax_rate ?? 0,
   }
 }
 
@@ -93,9 +91,9 @@ export function GeneralForm() {
   function onSubmit(data: GeneralFormValues) {
     upsertMutation.mutate({
       ...data,
-      default_quotation_terms: null,
-      default_invoice_terms: null,
-    } as SettingsData & { country_code: string })
+      default_quotation_terms: settings?.default_quotation_terms ?? null,
+      default_invoice_terms: settings?.default_invoice_terms ?? null,
+    })
   }
 
   if (isLoading) {

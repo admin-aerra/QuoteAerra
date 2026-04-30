@@ -6,8 +6,16 @@ import { supabase } from '@/lib/supabase/client'
 
 // --- KPI Cards ---
 
+type KPIResult = {
+  totalRevenue: number
+  pendingQuotations: number
+  pendingQuotationsValue: number
+  overdueInvoices: number
+  totalClients: number
+}
+
 export function useDashboardKPIs(dateRange?: { from: string; to: string }) {
-  return useQuery({
+  return useQuery<KPIResult>({
     queryKey: ['dashboard-kpis', dateRange],
     queryFn: async () => {
       const dateFilter = dateRange
@@ -71,8 +79,10 @@ export function useDashboardKPIs(dateRange?: { from: string; to: string }) {
 
 // --- Revenue Chart (Monthly) ---
 
+type RevenueChartResult = Array<{ month: string; revenue: number }>
+
 export function useRevenueChart(months: number = 12) {
-  return useQuery({
+  return useQuery<RevenueChartResult>({
     queryKey: ['dashboard-revenue-chart', months],
     queryFn: async () => {
       const startDate = new Date()
@@ -105,8 +115,10 @@ export function useRevenueChart(months: number = 12) {
 
 // --- Status Distribution ---
 
+type StatusDistributionResult = Array<{ status: string; count: number }>
+
 export function useStatusDistribution() {
-  return useQuery({
+  return useQuery<StatusDistributionResult>({
     queryKey: ['dashboard-status-distribution'],
     queryFn: async () => {
       // Quotation statuses
@@ -139,8 +151,18 @@ export function useStatusDistribution() {
 
 // --- Recent Activity ---
 
+type RecentActivityResult = Array<{
+  id: string
+  number: string
+  client_name: string
+  total: number
+  status: string
+  created_at: string
+  type: 'quotation' | 'invoice'
+}>
+
 export function useRecentActivity(limit: number = 10) {
-  return useQuery({
+  return useQuery<RecentActivityResult>({
     queryKey: ['dashboard-recent-activity', limit],
     queryFn: async () => {
       const { data: qtData, error: qtError } = await supabase
@@ -159,13 +181,17 @@ export function useRecentActivity(limit: number = 10) {
 
       if (invError) throw invError
 
-      const combined = [
+      const combined: RecentActivityResult = [
         ...(qtData ?? []).map((q) => ({
           ...q,
+          total: Number(q.total),
+          created_at: q.created_at || '',
           type: 'quotation' as const,
         })),
         ...(invData ?? []).map((i) => ({
           ...i,
+          total: Number(i.total),
+          created_at: i.created_at || '',
           type: 'invoice' as const,
         })),
       ]
@@ -182,8 +208,15 @@ export function useRecentActivity(limit: number = 10) {
 
 // --- Top Clients ---
 
+type TopClientsResult = Array<{
+  id: string
+  name: string
+  totalRevenue: number
+  invoiceCount: number
+}>
+
 export function useTopClients(limit: number = 10) {
-  return useQuery({
+  return useQuery<TopClientsResult>({
     queryKey: ['dashboard-top-clients', limit],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -221,8 +254,25 @@ export function useTopClients(limit: number = 10) {
 
 // --- Upcoming Deadlines ---
 
+type UpcomingDeadlinesResult = {
+  invoices: Array<{
+    id: string
+    number: string
+    client_name: string
+    total: number
+    due_date: string
+  }>
+  quotations: Array<{
+    id: string
+    number: string
+    client_name: string
+    total: number
+    valid_until: string
+  }>
+}
+
 export function useUpcomingDeadlines(daysAhead: number = 30) {
-  return useQuery({
+  return useQuery<UpcomingDeadlinesResult>({
     queryKey: ['dashboard-upcoming-deadlines', daysAhead],
     queryFn: async () => {
       const today = new Date().toISOString().split('T')[0]
@@ -252,8 +302,8 @@ export function useUpcomingDeadlines(daysAhead: number = 30) {
         .limit(5)
 
       return {
-        invoices: invoices ?? [],
-        quotations: quotations ?? [],
+        invoices: (invoices ?? []) as UpcomingDeadlinesResult['invoices'],
+        quotations: (quotations ?? []) as UpcomingDeadlinesResult['quotations'],
       }
     },
   })

@@ -5,47 +5,21 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { logAudit } from '@/lib/audit-logger'
 import { supabase } from '@/lib/supabase/client'
-import type { Json } from '@/lib/supabase/database.types'
+import type { Database, Json } from '@/lib/supabase/database.types'
 
-export interface CreditNoteData {
-  id: string
-  user_id: string
-  invoice_id: string
-  invoice_number?: string
-  client_name?: string
-  number: string
-  amount: number
-  reason: string
-  notes: string | null
-  status: string
-  date: string
-  created_at: string
-  updated_at: string
-}
-
-export type CreditNoteInsert = {
-  invoice_id: string
-  client_name: string
-  amount: number
-  reason: string
-  notes?: string | null
-  status?: string
-  date?: string
-  user_id: string
-  number?: string
-}
-
-export type CreditNoteUpdate = Partial<{
-  invoice_id: string
-  client_name: string
-  amount: number
-  reason: string
-  notes: string | null
-  status: string
-  date: string
-}>
+export type CreditNoteData =
+  Database['public']['Tables']['credit_notes']['Row'] & {
+    invoice_number?: string
+    client_name?: string
+  }
+export type CreditNoteInsert =
+  Database['public']['Tables']['credit_notes']['Insert']
+export type CreditNoteUpdate =
+  Database['public']['Tables']['credit_notes']['Update']
 
 export type CreditNoteInsertInput = Omit<CreditNoteInsert, 'user_id'>
+
+// --- Queries ---
 
 export function useCreditNotes(options?: {
   page?: number
@@ -54,12 +28,12 @@ export function useCreditNotes(options?: {
 }) {
   const { page = 0, pageSize = 10, status } = options ?? {}
 
-  return useQuery({
+  return useQuery<{ data: CreditNoteData[]; count: number }>({
     queryKey: ['credit-notes', { page, pageSize, status }],
     queryFn: async () => {
       let query = supabase
         .from('credit_notes')
-        .select('*, invoices(number)', { count: 'exact' })
+        .select('*, invoices(number, client_name)', { count: 'exact' })
 
       if (status) {
         query = query.eq('status', status)
@@ -74,20 +48,18 @@ export function useCreditNotes(options?: {
 
       if (error) throw error
 
-      // Flatten nested invoice data and generate number
+      // Flatten nested invoice data
       const flattened = (data ?? []).map((item) => {
-        const invoiceData = (
-          item as unknown as {
-            invoices: { number: string; client_name?: string }
-          }
-        ).invoices
+        const invoice = item.invoices as unknown as {
+          number: string
+          client_name: string
+        } | null
         return {
           ...item,
-          number: `CN-${item.id.slice(0, 8).toUpperCase()}`,
-          invoice_number: invoiceData?.number ?? '',
-          client_name: invoiceData?.client_name ?? '',
+          invoice_number: invoice?.number ?? '',
+          client_name: invoice?.client_name ?? '',
         }
-      }) as unknown as CreditNoteData[]
+      })
 
       return { data: flattened, count: count ?? 0 }
     },
@@ -95,7 +67,7 @@ export function useCreditNotes(options?: {
 }
 
 export function useCreditNote(id: string) {
-  return useQuery({
+  return useQuery<CreditNoteData>({
     queryKey: ['credit-note', id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -106,23 +78,23 @@ export function useCreditNote(id: string) {
 
       if (error) throw error
 
-      const invoiceData = (
-        data as unknown as {
-          invoices: { number: string; client_name?: string }
-        }
-      ).invoices
+      const invoice = data.invoices as unknown as {
+        number: string
+        client_name: string
+      } | null
       const flattened = {
         ...data,
-        number: `CN-${data.id.slice(0, 8).toUpperCase()}`,
-        invoice_number: invoiceData?.number ?? '',
-        client_name: invoiceData?.client_name ?? '',
-      } as unknown as CreditNoteData
+        invoice_number: invoice?.number ?? '',
+        client_name: invoice?.client_name ?? '',
+      }
 
       return flattened
     },
     enabled: !!id,
   })
 }
+
+// --- Mutations ---
 
 export function useCreateCreditNote() {
   const queryClient = useQueryClient()
@@ -134,29 +106,14 @@ export function useCreateCreditNote() {
       } = await supabase.auth.getUser()
       if (!user) throw new Error('Not authenticated')
 
-      // Generate the number before inserting
-      const insertData = {
-        ...data,
-        user_id: user.id,
-        number: `CN-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
-      }
-
       const { data: result, error } = await supabase
         .from('credit_notes')
-        .insert(insertData)
+        .insert({ ...data, user_id: user.id } as CreditNoteInsert)
         .select()
         .single()
 
       if (error) throw error
-
-      // Flatten result
-      const flattened = {
-        ...result,
-        invoice_number: '',
-        client_name: '',
-      } as unknown as CreditNoteData
-
-      return flattened
+      return result
     },
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ['credit-notes'] })
@@ -166,7 +123,7 @@ export function useCreateCreditNote() {
         action: 'created',
         details: { amount: data.amount, reason: data.reason } as Json,
       })
-      toast.success('Credit note created')
+      toast.success('Credit note created successfully')
     },
     onError: (error) => {
       toast.error(error.message || 'Failed to create credit note')
@@ -179,17 +136,9 @@ export function useUpdateCreditNote(id: string) {
 
   return useMutation({
     mutationFn: async (data: CreditNoteUpdate) => {
-      // Strip computed fields that aren't DB columns
-      const { invoice_number, client_name, number, ...updateData } =
-        data as CreditNoteUpdate & {
-          invoice_number?: string
-          client_name?: string
-          number?: string
-        }
-
       const { data: result, error } = await supabase
         .from('credit_notes')
-        .update(updateData)
+        .update(data)
         .eq('id', id)
         .select()
         .single()
@@ -197,9 +146,15 @@ export function useUpdateCreditNote(id: string) {
       if (error) throw error
       return result
     },
-    onSuccess: async () => {
+    onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ['credit-notes'] })
-      toast.success('Credit note updated')
+      await queryClient.invalidateQueries({ queryKey: ['credit-note', id] })
+      await logAudit({
+        entityType: 'credit_note',
+        entityId: data.id,
+        action: 'updated',
+      })
+      toast.success('Credit note updated successfully')
     },
     onError: (error) => {
       toast.error(error.message || 'Failed to update credit note')
@@ -221,12 +176,13 @@ export function useDeleteCreditNote() {
     },
     onSuccess: async (id) => {
       await queryClient.invalidateQueries({ queryKey: ['credit-notes'] })
+      await queryClient.invalidateQueries({ queryKey: ['credit-note', id] })
       await logAudit({
         entityType: 'credit_note',
         entityId: id,
         action: 'deleted',
       })
-      toast.success('Credit note deleted')
+      toast.success('Credit note deleted successfully')
     },
     onError: (error) => {
       toast.error(error.message || 'Failed to delete credit note')

@@ -1,5 +1,5 @@
 import jsPDF from 'jspdf'
-import 'jspdf-autotable'
+import autoTable from 'jspdf-autotable'
 import { formatCurrency, formatDate } from '@/lib/formatters'
 import type { Invoice, Quotation } from '@/lib/types'
 
@@ -22,15 +22,16 @@ export function generateInvoicePDF(document: DocType): jsPDF {
   pdf.setFontSize(11)
   pdf.setFont('helvetica', 'normal')
   pdf.setTextColor(120, 120, 120)
-  pdf.text(inv.number, ml, y)
+  pdf.text(inv.number || 'No Number', ml, y)
   y += 4
   pdf.setFontSize(9)
+  const status = inv.status || 'draft'
   pdf.setTextColor(
-    inv.status === 'paid' ? 34 : inv.status === 'overdue' ? 220 : 120,
-    inv.status === 'paid' ? 140 : inv.status === 'overdue' ? 60 : 120,
-    inv.status === 'paid' ? 34 : inv.status === 'overdue' ? 60 : 120
+    status === 'paid' ? 34 : status === 'overdue' ? 220 : 120,
+    status === 'paid' ? 140 : status === 'overdue' ? 60 : 120,
+    status === 'paid' ? 34 : status === 'overdue' ? 60 : 120
   )
-  pdf.text(inv.status.toUpperCase(), ml, y)
+  pdf.text(status.toUpperCase(), ml, y)
   y = Math.max(y, 38)
 
   const cX = pw - mr - 60
@@ -59,11 +60,11 @@ export function generateInvoicePDF(document: DocType): jsPDF {
   pdf.setFontSize(10)
   pdf.setFont('helvetica', 'bold')
   pdf.setTextColor(30, 30, 30)
-  pdf.text(inv.client_name, ml, y)
+  pdf.text(inv.client_name || 'No Client Name', ml, y)
   pdf.setFont('helvetica', 'normal')
   pdf.setFontSize(9)
   pdf.setTextColor(100, 100, 100)
-  pdf.text(inv.client_email, ml, y + 5)
+  pdf.text(inv.client_email || '', ml, y + 5)
   if (inv.client_address) pdf.text(inv.client_address, ml, y + 10)
 
   const dX = pw / 2
@@ -73,7 +74,7 @@ export function generateInvoicePDF(document: DocType): jsPDF {
   const details: [string, string][] = [
     ['Issue Date:', formatDate(inv.issue_date)],
     ['Due Date:', formatDate(inv.due_date)],
-    ['Amount Due:', formatCurrency(inv.amount_due)],
+    ['Amount Due:', formatCurrency(inv.amount_due || 0, currency)],
   ]
   details.forEach(([l, v], i) => {
     pdf.setFont('helvetica', 'bold')
@@ -87,15 +88,17 @@ export function generateInvoicePDF(document: DocType): jsPDF {
   pdf.line(ml, y, pw - mr, y)
   y += 6
 
-  const rows = inv.line_items.map((item) => [
-    item.description,
-    item.quantity.toString(),
-    formatCurrency(item.unit_price, currency),
-    `${item.tax_rate}%`,
-    formatCurrency(item.amount, currency),
-  ])
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  ;(pdf as any).autoTable({
+  const rows = (inv.line_items || []).map(
+    (item: NonNullable<Invoice['line_items']>[0]) => [
+      item.description || '',
+      (item.quantity || 0).toString(),
+      formatCurrency(item.unit_price || 0, currency),
+      `${item.tax_rate || 0}%`,
+      formatCurrency(item.amount || 0, currency),
+    ]
+  )
+
+  autoTable(pdf, {
     startY: y,
     margin: { left: ml, right: mr },
     head: [['Description', 'Qty', 'Unit Price', 'Tax', 'Amount']],
@@ -119,12 +122,11 @@ export function generateInvoicePDF(document: DocType): jsPDF {
     theme: 'grid',
   })
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  y = (pdf as any).lastAutoTable.finalY + 10
+  // @ts-expect-error - jspdf-autotable types are not up to date
+  y = pdf.lastAutoTable.finalY + 10
 
-  const sX = pw - mr - 70
   const sRows: [string, string][] = [
-    ['Subtotal:', formatCurrency(inv.subtotal, currency)],
+    ['Subtotal:', formatCurrency(inv.subtotal || 0, currency)],
   ]
   if (inv.discount_value > 0)
     sRows.push([
@@ -132,13 +134,13 @@ export function generateInvoicePDF(document: DocType): jsPDF {
       `-${formatCurrency(inv.discount_value, currency)}`,
     ])
   sRows.push([
-    `Tax (${inv.tax_rate}%):`,
-    formatCurrency(inv.tax_amount, currency),
+    `Tax (${inv.tax_rate || 0}%):`,
+    formatCurrency(inv.tax_amount || 0, currency),
   ])
   sRows.push(['', ''])
-  sRows.push(['Total:', formatCurrency(inv.total, currency)])
-  sRows.push(['Amount Paid:', formatCurrency(inv.amount_paid, currency)])
-  sRows.push(['Amount Due:', formatCurrency(inv.amount_due, currency)])
+  sRows.push(['Total:', formatCurrency(inv.total || 0, currency)])
+  sRows.push(['Amount Paid:', formatCurrency(inv.amount_paid || 0, currency)])
+  sRows.push(['Amount Due:', formatCurrency(inv.amount_due || 0, currency)])
 
   pdf.setFontSize(9)
   sRows.forEach(([l, v], i) => {
@@ -153,10 +155,10 @@ export function generateInvoicePDF(document: DocType): jsPDF {
     if (l === '' && v === '') {
       pdf.setDrawColor(200, 200, 200)
       pdf.setLineWidth(0.3)
-      pdf.line(sX, y + i * 5.5 - 1, pw - mr, y + i * 5.5 - 1)
+      pdf.line(pw - mr - 70, y + i * 5.5 - 1, pw - mr, y + i * 5.5 - 1)
       return
     }
-    pdf.text(l, sX, y + i * 5.5)
+    pdf.text(l, pw - mr - 70, y + i * 5.5)
     pdf.text(v, pw - mr, y + i * 5.5, { align: 'right' })
   })
 
@@ -196,8 +198,10 @@ export function generateInvoicePDF(document: DocType): jsPDF {
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const pc = (pdf as any).internal.getNumberOfPages?.() ?? 1
+  const pc =
+    (
+      pdf as jsPDF & { internal: { getNumberOfPages: () => number } }
+    ).internal.getNumberOfPages?.() ?? 1
   for (let i = 1; i <= pc; i++) {
     pdf.setPage(i)
     pdf.setFontSize(8)
@@ -216,5 +220,5 @@ export function generateInvoicePDF(document: DocType): jsPDF {
 export function downloadInvoicePDF(document: DocType): void {
   const pdf = generateInvoicePDF(document)
   const inv = document as Invoice
-  pdf.save(`${inv.number}.pdf`)
+  pdf.save(`${inv.number || 'document'}.pdf`)
 }

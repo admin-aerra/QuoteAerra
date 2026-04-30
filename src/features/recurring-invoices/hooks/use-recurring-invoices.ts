@@ -53,7 +53,7 @@ export function useRecurringInvoices(options?: {
 }) {
   const { page = 0, pageSize = 10, status } = options ?? {}
 
-  return useQuery({
+  return useQuery<{ data: RecurringInvoiceData[]; count: number }>({
     queryKey: ['recurring-invoices', { page, pageSize, status }],
     queryFn: async () => {
       let query = supabase
@@ -111,7 +111,7 @@ export function useRecurringInvoices(options?: {
 }
 
 export function useRecurringInvoice(id: string) {
-  return useQuery({
+  return useQuery<RecurringInvoiceData>({
     queryKey: ['recurring-invoice', id],
     queryFn: async () => {
       const { data, error } = await supabase

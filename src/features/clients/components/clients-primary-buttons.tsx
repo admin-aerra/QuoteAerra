@@ -1,9 +1,9 @@
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { useClients } from './clients-provider'
+import { useClientsContext } from './clients-provider'
 
 export function ClientsPrimaryButtons() {
-  const { setOpen, setCurrentClient } = useClients()
+  const { setOpen, setCurrentClient } = useClientsContext()
 
   const handleAddClient = () => {
     setCurrentClient(null)
