@@ -8,7 +8,8 @@ export const IT_TIMELINE_TEMPLATES = [
         title: 'Discovery & UX Design',
         startDate: '',
         endDate: '',
-        description: 'Requirements gathering, sitemap, wireframes, and UI design.',
+        description:
+          'Requirements gathering, sitemap, wireframes, and UI design.',
         milestones: [
           {
             title: 'Design Approval',
@@ -22,7 +23,8 @@ export const IT_TIMELINE_TEMPLATES = [
         title: 'Frontend & Backend Development',
         startDate: '',
         endDate: '',
-        description: 'Development of the core application features and database.',
+        description:
+          'Development of the core application features and database.',
         milestones: [
           {
             title: 'Alpha Version',
@@ -65,7 +67,8 @@ export const IT_TIMELINE_TEMPLATES = [
   {
     id: 'cloud-migration',
     name: 'Cloud Migration',
-    description: 'Timeline for migrating on-premise infrastructure to AWS/Azure.',
+    description:
+      'Timeline for migrating on-premise infrastructure to AWS/Azure.',
     phases: [
       {
         title: 'Assessment & Strategy',
@@ -85,7 +88,8 @@ export const IT_TIMELINE_TEMPLATES = [
         title: 'Foundation Setup',
         startDate: '',
         endDate: '',
-        description: 'Landing zone setup, networking, and security configuration.',
+        description:
+          'Landing zone setup, networking, and security configuration.',
         milestones: [
           {
             title: 'Cloud Landing Zone Ready',

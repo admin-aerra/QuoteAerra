@@ -9,8 +9,12 @@ import { supabase } from '@/lib/supabase/client'
 import type { Database } from '@/lib/supabase/database.types'
 
 export type QuotationData = Database['public']['Tables']['quotations']['Row']
-export type QuotationInsert = Database['public']['Tables']['quotations']['Insert']
-export type QuotationUpdate = Database['public']['Tables']['quotations']['Update']
+export type QuotationInsert =
+  Database['public']['Tables']['quotations']['Insert']
+export type QuotationUpdate =
+  Database['public']['Tables']['quotations']['Update']
+export type QuotationItemData =
+  Database['public']['Tables']['quotation_items']['Row']
 
 // Types for mutations (user_id is injected automatically)
 export type QuotationInsertInput = Omit<QuotationInsert, 'user_id'>
@@ -36,7 +40,7 @@ export function useQuotations(options?: {
     dateTo,
   } = options ?? {}
 
-  return useQuery({
+  return useQuery<{ data: QuotationData[]; count: number }>({
     queryKey: [
       'quotations',
       { page, pageSize, search, status, clientId, dateFrom, dateTo },
@@ -76,7 +80,7 @@ export function useQuotations(options?: {
 }
 
 export function useQuotation(id: string) {
-  return useQuery({
+  return useQuery<QuotationData>({
     queryKey: ['quotation', id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -307,7 +311,7 @@ export function useTrackQuotationView() {
 }
 
 export function useQuotationLineItems(quotationId: string) {
-  return useQuery({
+  return useQuery<QuotationItemData[]>({
     queryKey: ['quotation-items', quotationId],
     queryFn: async () => {
       const { data, error } = await supabase

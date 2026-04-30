@@ -57,7 +57,7 @@ export interface Quotation {
   issue_date: string
   valid_until: string
   subtotal: number
-  discount_type: 'percentage' | 'fixed' | null
+  discount_type: 'fixed' | 'percentage' | null
   discount_value: number
   tax_rate: number
   tax_amount: number
@@ -109,7 +109,7 @@ export interface Invoice {
   issue_date: string
   due_date: string
   subtotal: number
-  discount_type: 'percentage' | 'fixed' | null
+  discount_type: 'fixed' | 'percentage' | null
   discount_value: number
   tax_rate: number
   tax_amount: number
@@ -142,7 +142,7 @@ export interface Payment {
   invoice_id: string
   amount: number
   payment_date: string
-  method: PaymentMethod
+  method: string
   notes?: string
   created_at: string
 }

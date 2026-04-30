@@ -1,4 +1,5 @@
 import { Loader2 } from 'lucide-react'
+import type { Invoice } from '@/lib/types'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
@@ -11,7 +12,7 @@ import { AgingSummaryCards } from './aging-summary-cards'
 
 export function AgingReport() {
   const { data, isLoading } = useInvoices({ pageSize: 1000 })
-  const invoices = data?.data ?? []
+  const invoices = (data?.data ?? []) as unknown as Invoice[]
 
   return (
     <>

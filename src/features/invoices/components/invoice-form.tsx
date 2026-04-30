@@ -220,8 +220,12 @@ export function InvoiceForm({
       updated_at: new Date().toISOString(),
     }
 
-    const invoiceData = { ...data, client_name: invoice.client_name }
-    onSubmit(invoiceData)
+    const invoiceData = {
+      ...data,
+      client_name: invoice.client_name,
+      number: invoice.number,
+    }
+    onSubmit(invoiceData as any)
     form.reset(data)
 
     toast.success(

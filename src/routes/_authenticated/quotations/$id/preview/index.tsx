@@ -3,7 +3,7 @@ import { format, isPast } from 'date-fns'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { ArrowLeft, Printer, Download } from 'lucide-react'
 import { formatDate, formatCurrency } from '@/lib/formatters'
-import { downloadInvoicePDF } from '@/lib/pdf/invoice-pdf'
+import { downloadQuotationPDF } from '@/lib/pdf/quotation-pdf'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -33,14 +33,14 @@ function QuotationPreview({ id }: { id: string }) {
     throw notFound()
   }
 
-  const isExpired = isPast(new Date(quotation.valid_until))
+  const isExpired = isPast(new Date(quotation.valid_until || new Date()))
 
   const handlePrint = () => {
     window.print()
   }
 
   const handleDownloadPdf = () => {
-    downloadInvoicePDF(quotation)
+    downloadQuotationPDF(quotation as any)
   }
 
   return (
@@ -61,7 +61,7 @@ function QuotationPreview({ id }: { id: string }) {
               <h3 className='truncate font-semibold'>{quotation.number}</h3>
               <div className='flex items-center gap-2'>
                 <StatusBadge
-                  status={quotation.status}
+                  status={quotation.status || 'draft'}
                   className='h-5 px-1.5 text-[10px]'
                 />
                 {isExpired && (
@@ -96,7 +96,7 @@ function QuotationPreview({ id }: { id: string }) {
             <Button
               size='sm'
               onClick={handleDownloadPdf}
-              className='hidden sm:flex'
+              className='hidden h-8 sm:flex'
             >
               <Download className='me-1 h-4 w-4' />
               Download
@@ -104,7 +104,7 @@ function QuotationPreview({ id }: { id: string }) {
             <Button
               size='icon'
               onClick={handleDownloadPdf}
-              className='sm:hidden'
+              className='h-8 w-8 sm:hidden'
             >
               <Download className='h-4 w-4' />
             </Button>
@@ -216,7 +216,7 @@ function QuotationPreview({ id }: { id: string }) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {quotation.line_items.map(
+                {((quotation.line_items as any[]) || []).map(
                   (item: import('@/lib/types').QuotationItem) => (
                     <TableRow
                       key={item.id}
@@ -258,25 +258,26 @@ function QuotationPreview({ id }: { id: string }) {
                 </span>
                 <span className='text-sm font-bold text-foreground'>
                   {formatCurrency(
-                    quotation.subtotal,
+                    quotation.subtotal ?? 0,
                     quotation.currency ?? 'USD'
                   )}
                 </span>
               </div>
-              {quotation.discount_value > 0 && (
+              {(quotation.discount_value ?? 0) > 0 && (
                 <div className='flex items-center justify-between rounded bg-destructive/5 p-2'>
                   <span className='text-[10px] font-black tracking-widest text-destructive uppercase'>
                     Discount{' '}
                     {quotation.discount_type === 'percentage'
-                      ? `(${quotation.discount_value}%)`
+                      ? `(${quotation.discount_value ?? 0}%)`
                       : ''}
                   </span>
                   <span className='text-sm font-black text-destructive'>
                     -
                     {formatCurrency(
                       quotation.discount_type === 'percentage'
-                        ? quotation.subtotal * (quotation.discount_value / 100)
-                        : quotation.discount_value,
+                        ? (quotation.subtotal ?? 0) *
+                            ((quotation.discount_value ?? 0) / 100)
+                        : (quotation.discount_value ?? 0),
                       quotation.currency ?? 'USD'
                     )}
                   </span>
@@ -284,11 +285,11 @@ function QuotationPreview({ id }: { id: string }) {
               )}
               <div className='flex items-center justify-between px-2'>
                 <span className='text-[10px] font-black tracking-widest text-muted-foreground uppercase'>
-                  Tax ({quotation.tax_rate}%)
+                  Tax ({quotation.tax_rate ?? 0}%)
                 </span>
                 <span className='text-sm font-bold text-foreground'>
                   {formatCurrency(
-                    quotation.tax_amount,
+                    quotation.tax_amount ?? 0,
                     quotation.currency ?? 'USD'
                   )}
                 </span>
@@ -298,7 +299,10 @@ function QuotationPreview({ id }: { id: string }) {
                   Grand Total
                 </span>
                 <span className='text-xl font-black text-white'>
-                  {formatCurrency(quotation.total, quotation.currency ?? 'USD')}
+                  {formatCurrency(
+                    quotation.total ?? 0,
+                    quotation.currency ?? 'USD'
+                  )}
                 </span>
               </div>
             </div>

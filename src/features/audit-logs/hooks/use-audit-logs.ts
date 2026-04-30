@@ -35,7 +35,7 @@ export function useAuditLogs(options?: {
     dateTo,
   } = options ?? {}
 
-  return useQuery({
+  return useQuery<{ data: AuditLogEntry[]; count: number }>({
     queryKey: [
       'audit-logs',
       { page, pageSize, entityType, action, dateFrom, dateTo },
@@ -66,7 +66,7 @@ export function useAuditLogs(options?: {
       if (error) throw error
 
       // Flatten details JSON and enrich with user info
-      const flattened = (data ?? []).map((item) => {
+      const flattened = (data ?? []).map((item: Record<string, unknown>) => {
         const detailsRaw = item.details as Record<string, unknown> | null
         const details = detailsRaw ? JSON.stringify(detailsRaw) : null
 

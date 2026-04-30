@@ -47,7 +47,8 @@ export function mapQuotationToProposal(
     Array.isArray(quotation.sections) &&
     quotation.sections.length > 0
   ) {
-    const quotationSections = quotation.sections as unknown as QuotationSection[]
+    const quotationSections =
+      quotation.sections as unknown as QuotationSection[]
     sections = quotationSections.map((s, index) => ({
       id: s.id || crypto.randomUUID(),
       type: s.type,
@@ -58,9 +59,9 @@ export function mapQuotationToProposal(
     }))
   } else {
     // Legacy fallback: Create a pricing section from line_items
-    const lineItems = (
-      Array.isArray(quotation.line_items) ? quotation.line_items : []
-    ) as unknown as QuotationLineItem[]
+    const lineItems = (Array.isArray(quotation.line_items)
+      ? quotation.line_items
+      : []) as unknown as QuotationLineItem[]
 
     if (lineItems.length > 0) {
       sections.push({
@@ -116,10 +117,11 @@ export function mapQuotationToProposal(
     clientId: quotation.client_id ?? '',
     clientName: quotation.client_name ?? '',
     currency: quotation.currency || 'USD',
+    countryCode: (quotation as any).country_code || 'US',
     tax_rate: quotation.tax_rate || 0,
     theme,
     sections,
-    createdAt: quotation.created_at,
-    updatedAt: quotation.updated_at,
+    createdAt: quotation.created_at || '',
+    updatedAt: quotation.updated_at || '',
   }
 }

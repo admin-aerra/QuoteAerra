@@ -87,7 +87,10 @@ export function PagedTimelineSection({
     const blocks: string[] = []
 
     // Helper to calculate duration from dates
-    const calcDuration = (startDate: string, endDate: string): string | null => {
+    const calcDuration = (
+      startDate: string,
+      endDate: string
+    ): string | null => {
       if (!startDate || !endDate) return null
       const start = new Date(startDate)
       const end = new Date(endDate)
@@ -101,7 +104,9 @@ export function PagedTimelineSection({
     }
 
     // Helper to get phase duration from milestones
-    const getPhaseDuration = (phase: (typeof data.phases)[number]): string | null => {
+    const getPhaseDuration = (
+      phase: (typeof data.phases)[number]
+    ): string | null => {
       const milestones = phase.milestones || []
       if (milestones.length === 0) return null
       let earliestStart: string | null = null
@@ -198,25 +203,25 @@ export function PagedTimelineSection({
             </div>
 
             <div className='flex flex-col gap-1'>
-                <div className='flex items-center gap-3'>
-                  <h3 className='font-(family-name:--p-heading-font) text-xl font-bold tracking-tight'>
-                    {phase.title}
-                  </h3>
-                  <div className='rounded-full bg-secondary px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-secondary-foreground uppercase'>
-                    {(() => {
-                      if (!phase.startDate || !phase.endDate) return ''
-                      const start = new Date(phase.startDate)
-                      const end = new Date(phase.endDate)
-                      const diffTime = Math.abs(end.getTime() - start.getTime())
-                      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
-                      const weeks = Math.floor(diffDays / 7)
-                      const days = diffDays % 7
-                      if (weeks === 0) return `${days}d`
-                      if (days === 0) return `${weeks}w`
-                      return `${weeks}w ${days}d`
-                    })()}
-                  </div>
+              <div className='flex items-center gap-3'>
+                <h3 className='font-(family-name:--p-heading-font) text-xl font-bold tracking-tight'>
+                  {phase.title}
+                </h3>
+                <div className='rounded-full bg-secondary px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-secondary-foreground uppercase'>
+                  {(() => {
+                    if (!phase.startDate || !phase.endDate) return ''
+                    const start = new Date(phase.startDate)
+                    const end = new Date(phase.endDate)
+                    const diffTime = Math.abs(end.getTime() - start.getTime())
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+                    const weeks = Math.floor(diffDays / 7)
+                    const days = diffDays % 7
+                    if (weeks === 0) return `${days}d`
+                    if (days === 0) return `${weeks}w`
+                    return `${weeks}w ${days}d`
+                  })()}
                 </div>
+              </div>
               {phase.description && (
                 <p className='font-(family-name:--p-body-font) text-sm leading-relaxed text-muted-foreground'>
                   {phase.description}

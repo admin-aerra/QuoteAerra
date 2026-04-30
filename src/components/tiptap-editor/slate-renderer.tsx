@@ -94,24 +94,58 @@ export function convertHtmlToSlate(html: string): SlateNode[] {
 
   function elementToSlateNode(element: Element): SlateNode {
     const tagName = element.nodeName.toLowerCase()
-    const blockTags = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'blockquote', 'p', 'div']
-    const inlineTags = ['strong', 'b', 'em', 'i', 'u', 'code', 's', 'strike', 'del', 'a', 'span']
+    const blockTags = [
+      'h1',
+      'h2',
+      'h3',
+      'h4',
+      'h5',
+      'h6',
+      'ul',
+      'ol',
+      'li',
+      'blockquote',
+      'p',
+      'div',
+    ]
+    const inlineTags = [
+      'strong',
+      'b',
+      'em',
+      'i',
+      'u',
+      'code',
+      's',
+      'strike',
+      'del',
+      'a',
+      'span',
+    ]
 
     const isBlock = blockTags.includes(tagName)
 
     const type = (() => {
       switch (tagName) {
-        case 'h1': return 'heading-one'
-        case 'h2': return 'heading-two'
-        case 'h3': return 'heading-three'
+        case 'h1':
+          return 'heading-one'
+        case 'h2':
+          return 'heading-two'
+        case 'h3':
+          return 'heading-three'
         case 'h4':
         case 'h5':
-        case 'h6': return 'heading-three'
-        case 'ul': return 'bulleted-list'
-        case 'ol': return 'numbered-list'
-        case 'li': return 'list-item'
-        case 'blockquote': return 'block-quote'
-        default: return 'paragraph'
+        case 'h6':
+          return 'heading-three'
+        case 'ul':
+          return 'bulleted-list'
+        case 'ol':
+          return 'numbered-list'
+        case 'li':
+          return 'list-item'
+        case 'blockquote':
+          return 'block-quote'
+        default:
+          return 'paragraph'
       }
     })()
 
@@ -131,8 +165,10 @@ export function convertHtmlToSlate(html: string): SlateNode[] {
             if (childTag === 'em' || childTag === 'i') textNode.italic = true
             if (childTag === 'u') textNode.underline = true
             if (childTag === 'code') textNode.code = true
-            if (childTag === 's' || childTag === 'strike' || childTag === 'del') textNode.strikethrough = true
-            if (childTag === 'a') textNode.href = (childEl as HTMLAnchorElement).href
+            if (childTag === 's' || childTag === 'strike' || childTag === 'del')
+              textNode.strikethrough = true
+            if (childTag === 'a')
+              textNode.href = (childEl as HTMLAnchorElement).href
             children.push(textNode)
           } else {
             children.push(elementToSlateNode(childEl))
@@ -141,7 +177,11 @@ export function convertHtmlToSlate(html: string): SlateNode[] {
       }
     }
 
-    return { type, children: children.length > 0 ? children : [{ text: element.textContent || '' }] }
+    return {
+      type,
+      children:
+        children.length > 0 ? children : [{ text: element.textContent || '' }],
+    }
   }
 
   for (const child of Array.from(div.children)) {
@@ -157,7 +197,11 @@ interface SlateRendererProps {
   spacing?: 'sm' | 'base' | 'lg'
 }
 
-export function SlateRenderer({ nodes, className, spacing = 'base' }: SlateRendererProps): ReactNode {
+export function SlateRenderer({
+  nodes,
+  className,
+  spacing = 'base',
+}: SlateRendererProps): ReactNode {
   if (!nodes || nodes.length === 0) return null
 
   const html = slateToHtml(nodes)

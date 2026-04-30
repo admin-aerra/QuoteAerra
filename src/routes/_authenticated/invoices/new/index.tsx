@@ -10,7 +10,7 @@ function NewInvoice() {
   const createInvoice = useCreateInvoice()
 
   const handleSubmit = async (data: InvoiceFormValues) => {
-    await createInvoice.mutateAsync(data)
+    await createInvoice.mutateAsync(data as any)
     navigate({ to: '/invoices' })
   }
 

@@ -47,7 +47,7 @@ export function ClientDialog() {
   const updateMutation = useUpdateClient(currentClient?.id ?? '')
 
   const form = useForm<ClientFormValues>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(formSchema) as never,
     defaultValues: currentClient
       ? {
           name: currentClient.name,

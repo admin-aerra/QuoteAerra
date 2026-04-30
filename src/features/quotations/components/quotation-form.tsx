@@ -5,11 +5,7 @@ import { useForm, FormProvider, type DefaultValues } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { Loader2, ArrowLeft } from 'lucide-react'
-import {
-  CURRENCIES,
-  COUNTRIES,
-  getCurrencyForCountry,
-} from '@/lib/currency'
+import { CURRENCIES, COUNTRIES, getCurrencyForCountry } from '@/lib/currency'
 import { useNextQuotationNumber } from '@/lib/document-number'
 import { formatCurrency } from '@/lib/formatters'
 import type { Json } from '@/lib/supabase/database.types'

@@ -128,6 +128,7 @@ export function NotificationsForm() {
       default_tax_rate: settings?.default_tax_rate ?? 0,
       default_quotation_terms: settings?.default_quotation_terms ?? null,
       default_invoice_terms: settings?.default_invoice_terms ?? null,
+      country_code: settings?.country_code ?? 'US',
     })
 
     // For now, store notification preferences in a separate localStorage fallback

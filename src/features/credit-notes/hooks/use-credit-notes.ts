@@ -7,12 +7,15 @@ import { logAudit } from '@/lib/audit-logger'
 import { supabase } from '@/lib/supabase/client'
 import type { Database, Json } from '@/lib/supabase/database.types'
 
-export type CreditNoteData = Database['public']['Tables']['credit_notes']['Row'] & {
-  invoice_number?: string
-  client_name?: string
-}
-export type CreditNoteInsert = Database['public']['Tables']['credit_notes']['Insert']
-export type CreditNoteUpdate = Database['public']['Tables']['credit_notes']['Update']
+export type CreditNoteData =
+  Database['public']['Tables']['credit_notes']['Row'] & {
+    invoice_number?: string
+    client_name?: string
+  }
+export type CreditNoteInsert =
+  Database['public']['Tables']['credit_notes']['Insert']
+export type CreditNoteUpdate =
+  Database['public']['Tables']['credit_notes']['Update']
 
 export type CreditNoteInsertInput = Omit<CreditNoteInsert, 'user_id'>
 
@@ -25,7 +28,7 @@ export function useCreditNotes(options?: {
 }) {
   const { page = 0, pageSize = 10, status } = options ?? {}
 
-  return useQuery({
+  return useQuery<{ data: CreditNoteData[]; count: number }>({
     queryKey: ['credit-notes', { page, pageSize, status }],
     queryFn: async () => {
       let query = supabase
@@ -47,7 +50,10 @@ export function useCreditNotes(options?: {
 
       // Flatten nested invoice data
       const flattened = (data ?? []).map((item) => {
-        const invoice = item.invoices as unknown as { number: string; client_name: string } | null
+        const invoice = item.invoices as unknown as {
+          number: string
+          client_name: string
+        } | null
         return {
           ...item,
           invoice_number: invoice?.number ?? '',
@@ -61,7 +67,7 @@ export function useCreditNotes(options?: {
 }
 
 export function useCreditNote(id: string) {
-  return useQuery({
+  return useQuery<CreditNoteData>({
     queryKey: ['credit-note', id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -72,7 +78,10 @@ export function useCreditNote(id: string) {
 
       if (error) throw error
 
-      const invoice = data.invoices as unknown as { number: string; client_name: string } | null
+      const invoice = data.invoices as unknown as {
+        number: string
+        client_name: string
+      } | null
       const flattened = {
         ...data,
         invoice_number: invoice?.number ?? '',
@@ -158,7 +167,10 @@ export function useDeleteCreditNote() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('credit_notes').delete().eq('id', id)
+      const { error } = await supabase
+        .from('credit_notes')
+        .delete()
+        .eq('id', id)
       if (error) throw error
       return id
     },

@@ -56,17 +56,18 @@ export function PagedNarrativeSection({
         '-my-1 prose-base prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg prose-h4:text-base prose-h5:text-base prose-h6:text-base prose-li:-m-0.5',
       spacing === 'spacious' &&
         '-my-1.5 prose-lg prose-h1:text-2xl prose-h2:text-xl prose-h3:text-lg prose-h4:text-base prose-h5:text-base prose-h6:text-base prose-li:-m-1',
-    ].filter(Boolean).join(' ')
-    }, [spacing])
+    ]
+      .filter(Boolean)
+      .join(' ')
+  }, [spacing])
 
-    const { pages } = usePagedContent(
+  const { pages } = usePagedContent(
     processedContent,
     maxHeightPx,
     FIRST_PAGE_HEADER_HEIGHT_PX,
     themeStyles,
     contentClassName
-    )
-
+  )
 
   useEffect(() => {
     onPageCountChange?.(pages.length)

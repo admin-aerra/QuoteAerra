@@ -8,26 +8,31 @@ import type { Json } from '@/lib/supabase/database.types'
 
 export interface TemplateData {
   id: string
-  user_id: string
+  user_id: string | null
   name: string
   type: string
   description: string | null
-  is_default: boolean
-  is_system: boolean
-  preview_url: string | null
-  content: Json
-  created_at: string
+  is_default: boolean | null
+  is_system: boolean | null
+  thumbnail_url: string | null
+  layout: Json
+  styles: Json | null
+  created_at: string | null
+  updated_at: string | null
 }
 
-export type TemplateInsert = Omit<TemplateData, 'id' | 'created_at'>
+export type TemplateInsert = Omit<
+  TemplateData,
+  'id' | 'created_at' | 'updated_at'
+>
 export type TemplateUpdate = Partial<
-  Omit<TemplateData, 'id' | 'user_id' | 'created_at'>
+  Omit<TemplateData, 'id' | 'user_id' | 'created_at' | 'updated_at'>
 >
 
 export function useTemplates(options?: { type?: string | null }) {
   const { type } = options ?? {}
 
-  return useQuery({
+  return useQuery<TemplateData[]>({
     queryKey: ['templates', { type }],
     queryFn: async () => {
       let query = supabase.from('templates').select('*')
@@ -47,7 +52,7 @@ export function useTemplates(options?: { type?: string | null }) {
 }
 
 export function useTemplate(id: string) {
-  return useQuery({
+  return useQuery<TemplateData>({
     queryKey: ['template', id],
     queryFn: async () => {
       const { data, error } = await supabase

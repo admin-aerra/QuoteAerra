@@ -1,4 +1,5 @@
 import { Check, Palette, Type, Globe } from 'lucide-react'
+import { COUNTRIES, CURRENCIES, getCurrencyForCountry } from '@/lib/currency'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -11,7 +12,6 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
-import { COUNTRIES, CURRENCIES, getCurrencyForCountry } from '@/lib/currency'
 import { useBuilderStore } from './use-builder-store'
 
 const THEME_PRESETS = [
@@ -96,9 +96,7 @@ export function CustomizationPanel() {
             </Label>
             <Select
               value={document.currency}
-              onValueChange={(v) =>
-                setDocument({ ...document, currency: v })
-              }
+              onValueChange={(v) => setDocument({ ...document, currency: v })}
             >
               <SelectTrigger>
                 <SelectValue placeholder='Select Currency' />

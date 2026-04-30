@@ -21,11 +21,11 @@ export function DeleteClientDialog() {
       open={deleteOpen}
       onOpenChange={setDeleteOpen}
       title='Delete Client'
-      description={`Are you sure you want to delete ${currentClient?.name}? This action cannot be undone.`}
+      desc={`Are you sure you want to delete ${currentClient?.name}? This action cannot be undone.`}
       confirmText='Delete'
       variant='destructive'
-      loading={deleteMutation.isPending}
-      onConfirm={handleDelete}
+      isLoading={deleteMutation.isPending}
+      handleConfirm={handleDelete}
     />
   )
 }

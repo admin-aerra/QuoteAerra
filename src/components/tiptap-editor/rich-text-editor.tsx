@@ -109,7 +109,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
       />
 
       {limit && (
-        <div className='absolute right-2 bottom-2 pointer-events-none'>
+        <div className='pointer-events-none absolute right-2 bottom-2'>
           <div
             className={cn(
               'rounded-full bg-background/80 px-2 py-0.5 text-[10px] font-bold tabular-nums backdrop-blur-xs',

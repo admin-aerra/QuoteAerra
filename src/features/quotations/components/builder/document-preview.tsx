@@ -25,7 +25,8 @@ import { useBuilderSave } from './use-builder-save'
 import { useBuilderStore } from './use-builder-store'
 
 export function DocumentPreview() {
-  const { document, previewZoom, setPreviewZoom, activeSectionId } = useBuilderStore()
+  const { document, previewZoom, setPreviewZoom, activeSectionId } =
+    useBuilderStore()
   const { saveDocument } = useBuilderSave()
   const containerRef = useRef<HTMLDivElement>(null)
   const viewerRef = useRef<ProposalViewerHandle>(null)

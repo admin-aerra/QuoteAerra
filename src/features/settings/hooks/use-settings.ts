@@ -4,33 +4,15 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase/client'
+import type { Database } from '@/lib/supabase/database.types'
 
-export interface SettingsData {
-  id: string
-  user_id: string
-  quotation_prefix: string
-  invoice_prefix: string
-  quotation_start_number: number
-  invoice_start_number: number
-  default_validity_days: number
-  default_due_days: number
-  default_currency: string
-  default_tax_rate: number
-  default_quotation_terms: string | null
-  default_invoice_terms: string | null
-  country_code: string
-  created_at: string
-  updated_at: string
-}
+export type SettingsData = Database['public']['Tables']['settings']['Row']
 
 // For mutations — user_id is auto-injected
-export type SettingsUpsert = Omit<
-  SettingsData,
-  'id' | 'created_at' | 'updated_at'
->
+export type SettingsUpsert = Database['public']['Tables']['settings']['Insert']
 
 export function useSettings() {
-  return useQuery({
+  return useQuery<SettingsData | null>({
     queryKey: ['settings'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -43,7 +25,7 @@ export function useSettings() {
         throw error
       }
 
-      return data
+      return data as SettingsData | null
     },
   })
 }
@@ -52,7 +34,9 @@ export function useUpsertSettings() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (data: Omit<SettingsUpsert, 'user_id'>) => {
+    mutationFn: async (
+      data: Omit<SettingsUpsert, 'user_id' | 'id' | 'created_at' | 'updated_at'>
+    ) => {
       const {
         data: { user },
       } = await supabase.auth.getUser()
@@ -61,7 +45,7 @@ export function useUpsertSettings() {
       // Upsert: insert if not exists, update if exists
       const { data: result, error } = await supabase
         .from('settings')
-        .upsert({ ...data, user_id: user.id }, { onConflict: 'user_id' })
+        .upsert({ ...data, user_id: user.id } as any, { onConflict: 'user_id' })
         .select()
         .single()
 

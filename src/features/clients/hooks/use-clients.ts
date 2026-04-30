@@ -21,7 +21,7 @@ export function useClients(options?: {
 }) {
   const { page = 0, pageSize = 10, search, status } = options ?? {}
 
-  return useQuery({
+  return useQuery<{ data: ClientData[]; count: number }>({
     queryKey: ['clients', { page, pageSize, search, status }],
     queryFn: async () => {
       let query = supabase.from('clients').select('*', { count: 'exact' })
@@ -49,7 +49,7 @@ export function useClients(options?: {
 }
 
 export function useClient(id: string) {
-  return useQuery({
+  return useQuery<ClientData>({
     queryKey: ['client', id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -80,9 +80,9 @@ export function useCreateClient() {
       } = await supabase.auth.getUser()
       if (!user) throw new Error('Not authenticated')
 
-      const { data: result, error } = await supabase
+      const { data: result, error } = await (supabase as any)
         .from('clients')
-        .insert({ ...data, user_id: user.id } as ClientInsert)
+        .insert({ ...data, user_id: user.id })
         .select()
         .single()
 
@@ -111,7 +111,7 @@ export function useUpdateClient(id: string) {
 
   return useMutation({
     mutationFn: async (data: ClientUpdate) => {
-      const { data: result, error } = await supabase
+      const { data: result, error } = await (supabase as any)
         .from('clients')
         .update(data)
         .eq('id', id)
@@ -129,7 +129,6 @@ export function useUpdateClient(id: string) {
         entityId: data.id,
         entityNumber: data.name,
         action: 'updated',
-        details: { name: data.name },
       })
       toast.success('Client updated successfully')
     },

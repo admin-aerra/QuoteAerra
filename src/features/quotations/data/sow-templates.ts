@@ -24,11 +24,13 @@ export const IT_SOW_TEMPLATES: SOWTemplate[] = [
         items: [
           {
             task: 'Infrastructure Audit',
-            description: 'Review existing on-premise hardware and software licenses.',
+            description:
+              'Review existing on-premise hardware and software licenses.',
           },
           {
             task: 'Cloud Strategy',
-            description: 'Define landing zone architecture and cost estimation.',
+            description:
+              'Define landing zone architecture and cost estimation.',
           },
         ],
       },
@@ -37,11 +39,13 @@ export const IT_SOW_TEMPLATES: SOWTemplate[] = [
         items: [
           {
             task: 'Data Transfer',
-            description: 'Secure transfer of database and file storage to the cloud.',
+            description:
+              'Secure transfer of database and file storage to the cloud.',
           },
           {
             task: 'Application Deployment',
-            description: 'Setup and configuration of compute instances/containers.',
+            description:
+              'Setup and configuration of compute instances/containers.',
           },
         ],
       },

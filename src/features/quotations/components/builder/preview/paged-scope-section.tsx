@@ -99,7 +99,7 @@ export function PagedScopeSection({
           <h3
             className={cn(
               'text-xs font-black tracking-widest text-black uppercase',
-              s.pb_sm || 'pb-2',
+              s.mb_sm || 'pb-2',
               s.mb_sm,
               s.mt_md
             )}
@@ -118,7 +118,7 @@ export function PagedScopeSection({
           <h3
             className={cn(
               'text-xs font-black tracking-widest text-black uppercase',
-              s.pb_sm || 'pb-2',
+              s.mb_sm || 'pb-2',
               s.mb_sm,
               s.mt_lg
             )}
@@ -182,7 +182,7 @@ export function PagedScopeSection({
           <h3
             className={cn(
               'text-xs font-black tracking-widest text-black uppercase',
-              s.pb_sm || 'pb-2',
+              s.mb_sm || 'pb-2',
               s.mb_sm,
               s.mt_lg
             )}
@@ -286,7 +286,7 @@ export function PagedScopeSection({
           <h3
             className={cn(
               'text-xs font-black tracking-widest uppercase',
-              s.pb_sm || 'pb-2',
+              s.mb_sm || 'pb-2',
               s.mb_sm,
               s.mt_lg
             )}

@@ -85,16 +85,20 @@ export const ProposalViewer = forwardRef<
     }
   }
 
-  useImperativeHandle(ref, () => ({
-    scrollToPage: scrollToPageFunc,
-    scrollToSection: (sectionId: string) => {
-      const startPage = sectionOffsets[sectionId]
-      if (startPage !== undefined) {
-        scrollToPageFunc(startPage)
-      }
-    },
-    getPageCount: () => totalPages,
-  }), [sectionOffsets, totalPages])
+  useImperativeHandle(
+    ref,
+    () => ({
+      scrollToPage: scrollToPageFunc,
+      scrollToSection: (sectionId: string) => {
+        const startPage = sectionOffsets[sectionId]
+        if (startPage !== undefined) {
+          scrollToPageFunc(startPage)
+        }
+      },
+      getPageCount: () => totalPages,
+    }),
+    [sectionOffsets, totalPages]
+  )
 
   const { theme } = document
 

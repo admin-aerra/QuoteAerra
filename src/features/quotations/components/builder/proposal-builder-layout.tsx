@@ -406,44 +406,44 @@ export function ProposalBuilderLayout({
                   </CollapsibleTrigger>
 
                   <Button
-                     variant={leftTab === 'structure' ? 'secondary' : 'ghost'}
-                     size='icon'
-                     className={cn(
-                       'size-8 transition-all',
-                       leftTab === 'structure' && 'bg-background shadow-sm'
-                     )}
-                     onClick={() => {
-                       setLeftTab('structure')
-                       setLeftCollapsibleOpen(true)
-                       // Close right panel if app sidebar is open
-                       if (isAppSidebarOpen) {
-                         setRightCollapsibleOpen(false)
-                       }
-                     }}
-                     title='Document Structure'
-                   >
-                     <Layers className='size-4' />
-                   </Button>
- 
-                   <Button
-                     variant={leftTab === 'design' ? 'secondary' : 'ghost'}
-                     size='icon'
-                     className={cn(
-                       'size-8 transition-all',
-                       leftTab === 'design' && 'bg-background shadow-sm'
-                     )}
-                     onClick={() => {
-                       setLeftTab('design')
-                       setLeftCollapsibleOpen(true)
-                       // Close right panel if app sidebar is open
-                       if (isAppSidebarOpen) {
-                         setRightCollapsibleOpen(false)
-                       }
-                     }}
-                     title='Branding & Design'
-                   >
-                     <Palette className='size-4' />
-                   </Button>
+                    variant={leftTab === 'structure' ? 'secondary' : 'ghost'}
+                    size='icon'
+                    className={cn(
+                      'size-8 transition-all',
+                      leftTab === 'structure' && 'bg-background shadow-sm'
+                    )}
+                    onClick={() => {
+                      setLeftTab('structure')
+                      setLeftCollapsibleOpen(true)
+                      // Close right panel if app sidebar is open
+                      if (isAppSidebarOpen) {
+                        setRightCollapsibleOpen(false)
+                      }
+                    }}
+                    title='Document Structure'
+                  >
+                    <Layers className='size-4' />
+                  </Button>
+
+                  <Button
+                    variant={leftTab === 'design' ? 'secondary' : 'ghost'}
+                    size='icon'
+                    className={cn(
+                      'size-8 transition-all',
+                      leftTab === 'design' && 'bg-background shadow-sm'
+                    )}
+                    onClick={() => {
+                      setLeftTab('design')
+                      setLeftCollapsibleOpen(true)
+                      // Close right panel if app sidebar is open
+                      if (isAppSidebarOpen) {
+                        setRightCollapsibleOpen(false)
+                      }
+                    }}
+                    title='Branding & Design'
+                  >
+                    <Palette className='size-4' />
+                  </Button>
                 </div>
 
                 {/* Expanded Content */}

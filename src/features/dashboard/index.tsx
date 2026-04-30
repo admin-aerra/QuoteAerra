@@ -153,17 +153,15 @@ export function Dashboard() {
             </CardHeader>
             <CardContent>
               <RecentActivity
-                activities={
-                  recentActivity?.map((a) => ({
-                    id: a.id,
-                    type: a.type,
-                    number: a.number,
-                    client: a.client_name,
-                    amount: Number(a.total),
-                    status: a.status,
-                    created_at: a.created_at,
-                  })) ?? []
-                }
+                activities={((recentActivity as any[]) || []).map((a: any) => ({
+                  id: a.id,
+                  type: a.type,
+                  number: a.number,
+                  client: a.client_name,
+                  amount: Number(a.total),
+                  status: a.status,
+                  created_at: a.created_at,
+                }))}
                 currency={currency}
                 isLoading={isLoading}
               />

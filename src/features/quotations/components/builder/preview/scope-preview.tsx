@@ -8,9 +8,12 @@ export function ScopePreview({ section }: { section: ProposalSection }) {
 
   // Legacy Fallback
   if ('items' in data && !('categories' in data)) {
-    const displayItems =
-      data.items.length > 0 && data.items[0] !== ''
-        ? (data.items as string[])
+    const items =
+      data &&
+      (data as any).items &&
+      (data as any).items.length > 0 &&
+      (data as any).items[0] !== ''
+        ? ((data as any).items as string[])
         : [
             'Strategic Planning & Discovery',
             'High-Fidelity Interface Design',
@@ -27,7 +30,7 @@ export function ScopePreview({ section }: { section: ProposalSection }) {
           Scope of Work
         </h2>
         <div className='grid gap-3'>
-          {displayItems.map((item, index) => (
+          {items.map((item, index) => (
             <div key={index} className='group/item flex items-start gap-3'>
               <div
                 className='mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-bold shadow-sm'
@@ -38,7 +41,7 @@ export function ScopePreview({ section }: { section: ProposalSection }) {
               >
                 {index + 1}
               </div>
-              <p className='font-(family-name:--p-body-font) text-sm font-medium leading-relaxed tracking-tight text-foreground'>
+              <p className='font-(family-name:--p-body-font) text-sm leading-relaxed font-medium tracking-tight text-foreground'>
                 {item}
               </p>
             </div>
@@ -90,7 +93,7 @@ export function ScopePreview({ section }: { section: ProposalSection }) {
                     {index + 1}
                   </div>
                   <div className='flex flex-col gap-1.5'>
-                    <p className='font-(family-name:--p-body-font) text-sm font-bold leading-tight'>
+                    <p className='font-(family-name:--p-body-font) text-sm leading-tight font-bold'>
                       {item.task}
                     </p>
                     {item.description && (
