@@ -6,78 +6,18 @@ import { toast } from 'sonner'
 import { logAudit } from '@/lib/audit-logger'
 import { generateDocumentNumber } from '@/lib/document-number'
 import { supabase } from '@/lib/supabase/client'
-import type { Json } from '@/lib/supabase/database.types'
+import type { Database } from '@/lib/supabase/database.types'
 
-export interface QuotationData {
-  id: string
-  user_id: string
-  number: string
-  client_id: string | null
-  client_name: string
-  client_email: string | null
-  client_address: string | null
-  issue_date: string
-  valid_until: string
-  subtotal: number
-  discount_type: string | null
-  discount_value: number
-  tax_rate: number
-  tax_amount: number
-  total: number
-  currency: string
-  status: string
-  line_items: Json
-  sections: Json
-  theme: Json
-  notes: string | null
-  terms_and_conditions: string | null
-  share_token: string | null
-  sent_at: string | null
-  viewed_at: string | null
-  accepted_at: string | null
-  rejected_at: string | null
-  version: number
-  created_at: string
-  updated_at: string
-}
-
-export type QuotationInsert = Omit<
-  QuotationData,
-  'id' | 'created_at' | 'updated_at'
->
-export type QuotationUpdate = Partial<
-  Omit<QuotationData, 'id' | 'user_id' | 'created_at' | 'updated_at'>
->
+export type QuotationData = Database['public']['Tables']['quotations']['Row']
+export type QuotationInsert =
+  Database['public']['Tables']['quotations']['Insert']
+export type QuotationUpdate =
+  Database['public']['Tables']['quotations']['Update']
+export type QuotationItemData =
+  Database['public']['Tables']['quotation_items']['Row']
 
 // Types for mutations (user_id is injected automatically)
-export type QuotationInsertInput = {
-  number: string
-  client_id: string | null
-  client_name: string
-  client_email?: string | null
-  client_address?: string | null
-  issue_date?: string
-  valid_until: string
-  subtotal?: number
-  discount_type?: string | null
-  discount_value?: number
-  tax_rate?: number
-  tax_amount?: number
-  total?: number
-  currency?: string
-  status?: string
-  line_items?: Json
-  sections?: Json
-  theme?: Json
-  notes?: string | null
-  terms_and_conditions?: string | null
-  share_token?: string | null
-  sent_at?: string | null
-  viewed_at?: string | null
-  accepted_at?: string | null
-  rejected_at?: string | null
-  version?: number
-}
+export type QuotationInsertInput = Omit<QuotationInsert, 'user_id'>
 
 // --- Queries ---
 
@@ -100,7 +40,7 @@ export function useQuotations(options?: {
     dateTo,
   } = options ?? {}
 
-  return useQuery({
+  return useQuery<{ data: QuotationData[]; count: number }>({
     queryKey: [
       'quotations',
       { page, pageSize, search, status, clientId, dateFrom, dateTo },
@@ -140,7 +80,7 @@ export function useQuotations(options?: {
 }
 
 export function useQuotation(id: string) {
-  return useQuery({
+  return useQuery<QuotationData>({
     queryKey: ['quotation', id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -170,12 +110,12 @@ export function useCreateQuotation() {
 
       const { data: result, error } = await supabase
         .from('quotations')
-        .insert({ ...data, user_id: user.id })
+        .insert({ ...data, user_id: user.id } as QuotationInsert)
         .select()
         .single()
 
       if (error) throw error
-      return result as QuotationData
+      return result
     },
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ['quotations'] })
@@ -213,7 +153,7 @@ export function useUpdateQuotation(id?: string) {
         .single()
 
       if (error) throw error
-      return result as QuotationData
+      return result
     },
     onSuccess: async (data) => {
       const targetId = data.id
@@ -371,7 +311,7 @@ export function useTrackQuotationView() {
 }
 
 export function useQuotationLineItems(quotationId: string) {
-  return useQuery({
+  return useQuery<QuotationItemData[]>({
     queryKey: ['quotation-items', quotationId],
     queryFn: async () => {
       const { data, error } = await supabase

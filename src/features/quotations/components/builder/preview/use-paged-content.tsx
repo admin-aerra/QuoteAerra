@@ -159,4 +159,3 @@ export function usePagedContent(
 
   return { pages, isCalculating }
 }
-

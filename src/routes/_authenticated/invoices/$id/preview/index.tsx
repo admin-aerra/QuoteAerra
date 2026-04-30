@@ -87,14 +87,14 @@ function InvoicePreview({ id }: { id: string }) {
             </Button>
             <Button
               size='sm'
-              onClick={() => downloadInvoicePDF(invoice)}
+              onClick={() => downloadInvoicePDF(invoice as any)}
               className='hidden h-8 sm:flex'
             >
               <Download className='me-1 h-4 w-4' /> Download
             </Button>
             <Button
               size='icon'
-              onClick={() => downloadInvoicePDF(invoice)}
+              onClick={() => downloadInvoicePDF(invoice as any)}
               className='h-8 w-8 sm:hidden'
             >
               <Download className='h-4 w-4' />
@@ -204,30 +204,32 @@ function InvoicePreview({ id }: { id: string }) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {invoice.line_items.map((item: InvoiceItem) => (
-                  <TableRow
-                    key={item.id}
-                    className='border-muted/50 hover:bg-transparent'
-                  >
-                    <TableCell className='px-6 py-6 align-top'>
-                      <p className='text-sm font-bold text-foreground'>
-                        {item.description}
-                      </p>
-                    </TableCell>
-                    <TableCell className='px-4 py-6 text-right align-top text-sm font-medium'>
-                      {item.quantity}
-                    </TableCell>
-                    <TableCell className='hidden px-4 py-6 text-right align-top text-sm font-medium sm:table-cell'>
-                      {formatCurrency(
-                        item.unit_price,
-                        invoice.currency ?? 'USD'
-                      )}
-                    </TableCell>
-                    <TableCell className='px-6 py-6 text-right align-top text-sm font-black text-foreground'>
-                      {formatCurrency(item.amount, invoice.currency ?? 'USD')}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {((invoice.line_items as any[]) || []).map(
+                  (item: InvoiceItem) => (
+                    <TableRow
+                      key={item.id}
+                      className='border-muted/50 hover:bg-transparent'
+                    >
+                      <TableCell className='px-6 py-6 align-top'>
+                        <p className='text-sm font-bold text-foreground'>
+                          {item.description}
+                        </p>
+                      </TableCell>
+                      <TableCell className='px-4 py-6 text-right align-top text-sm font-medium'>
+                        {item.quantity}
+                      </TableCell>
+                      <TableCell className='hidden px-4 py-6 text-right align-top text-sm font-medium sm:table-cell'>
+                        {formatCurrency(
+                          item.unit_price,
+                          invoice.currency ?? 'USD'
+                        )}
+                      </TableCell>
+                      <TableCell className='px-6 py-6 text-right align-top text-sm font-black text-foreground'>
+                        {formatCurrency(item.amount, invoice.currency ?? 'USD')}
+                      </TableCell>
+                    </TableRow>
+                  )
+                )}
               </TableBody>
             </Table>
           </div>
@@ -240,10 +242,13 @@ function InvoicePreview({ id }: { id: string }) {
                   Subtotal
                 </span>
                 <span className='text-sm font-bold text-foreground'>
-                  {formatCurrency(invoice.subtotal, invoice.currency ?? 'USD')}
+                  {formatCurrency(
+                    invoice.subtotal ?? 0,
+                    invoice.currency ?? 'USD'
+                  )}
                 </span>
               </div>
-              {invoice.discount_value > 0 && (
+              {(invoice.discount_value ?? 0) > 0 && (
                 <div className='flex items-center justify-between rounded bg-destructive/5 p-2'>
                   <span className='text-[10px] font-black tracking-widest text-destructive uppercase'>
                     Discount{' '}
@@ -255,8 +260,9 @@ function InvoicePreview({ id }: { id: string }) {
                     -
                     {formatCurrency(
                       invoice.discount_type === 'percentage'
-                        ? invoice.subtotal * (invoice.discount_value / 100)
-                        : invoice.discount_value,
+                        ? (invoice.subtotal ?? 0) *
+                            ((invoice.discount_value ?? 0) / 100)
+                        : (invoice.discount_value ?? 0),
                       invoice.currency ?? 'USD'
                     )}
                   </span>
@@ -264,11 +270,11 @@ function InvoicePreview({ id }: { id: string }) {
               )}
               <div className='flex items-center justify-between px-2'>
                 <span className='text-[10px] font-black tracking-widest text-muted-foreground uppercase'>
-                  Tax ({invoice.tax_rate}%)
+                  Tax ({invoice.tax_rate ?? 0}%)
                 </span>
                 <span className='text-sm font-bold text-foreground'>
                   {formatCurrency(
-                    invoice.tax_amount,
+                    invoice.tax_amount ?? 0,
                     invoice.currency ?? 'USD'
                   )}
                 </span>
@@ -278,7 +284,10 @@ function InvoicePreview({ id }: { id: string }) {
                   Grand Total
                 </span>
                 <span className='text-xl font-black text-white'>
-                  {formatCurrency(invoice.total, invoice.currency ?? 'USD')}
+                  {formatCurrency(
+                    invoice.total ?? 0,
+                    invoice.currency ?? 'USD'
+                  )}
                 </span>
               </div>
               <div className='flex items-center justify-between px-2 pt-2'>
@@ -287,7 +296,7 @@ function InvoicePreview({ id }: { id: string }) {
                 </span>
                 <span className='text-sm font-bold text-green-600'>
                   {formatCurrency(
-                    invoice.amount_paid,
+                    invoice.amount_paid ?? 0,
                     invoice.currency ?? 'USD'
                   )}
                 </span>
@@ -298,7 +307,7 @@ function InvoicePreview({ id }: { id: string }) {
                 </span>
                 <span className='text-sm font-black text-destructive'>
                   {formatCurrency(
-                    invoice.amount_due,
+                    invoice.amount_due ?? 0,
                     invoice.currency ?? 'USD'
                   )}
                 </span>

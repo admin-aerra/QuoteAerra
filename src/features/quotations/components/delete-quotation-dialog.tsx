@@ -34,7 +34,7 @@ export function DeleteQuotationDialog({
       title='Delete Quotation'
       desc={`Are you sure you want to delete "${quotation?.number}"? This action cannot be undone.`}
       confirmText='Delete'
-      destructive
+      variant='destructive'
       handleConfirm={handleDelete}
       isLoading={deleteQuotation.isPending}
       className='sm:max-w-sm'

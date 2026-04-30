@@ -6,7 +6,7 @@ import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router'
 import { Loader2, ArrowLeft } from 'lucide-react'
 import { formatCurrency } from '@/lib/formatters'
 import { downloadPaymentReceiptPDF } from '@/lib/pdf/payment-receipt'
-import type { Invoice, Payment } from '@/lib/types'
+import type { Invoice, Payment, InvoiceStatus } from '@/lib/types'
 import { paymentSchema, type PaymentFormValues } from '@/lib/validations'
 import { Button } from '@/components/ui/button'
 import {
@@ -111,17 +111,20 @@ function RecordPayment() {
       },
       {
         onSuccess: () => {
-          const newAmountPaid = invoice.amount_paid + data.amount
-          const newAmountDue = calculateAmountDue(invoice.total, newAmountPaid)
+          const newAmountPaid = (invoice.amount_paid ?? 0) + data.amount
+          const newAmountDue = calculateAmountDue(
+            invoice.total ?? 0,
+            newAmountPaid
+          )
           const newStatus = determineInvoiceStatus(
-            invoice.total,
+            invoice.total ?? 0,
             newAmountPaid,
-            invoice.status,
-            invoice.due_date
+            invoice.status as InvoiceStatus,
+            invoice.due_date || ''
           )
 
           const updatedInvoice: Invoice = {
-            ...invoice,
+            ...(invoice as any),
             amount_paid: newAmountPaid,
             amount_due: newAmountDue,
             status: newStatus,
@@ -192,7 +195,7 @@ function RecordPayment() {
                               type='number'
                               step='0.01'
                               min={0.01}
-                              max={invoice.amount_due}
+                              max={invoice.amount_due ?? 0}
                               {...field}
                             />
                           </FormControl>
@@ -200,7 +203,7 @@ function RecordPayment() {
                             Amount due:{' '}
                             <span className='font-medium text-destructive'>
                               {formatCurrency(
-                                invoice.amount_due,
+                                invoice.amount_due ?? 0,
                                 invoice.currency ?? 'USD'
                               )}
                             </span>
@@ -311,14 +314,17 @@ function RecordPayment() {
                 <div className='flex justify-between text-sm'>
                   <span className='text-muted-foreground'>Total</span>
                   <span className='font-medium tabular-nums'>
-                    {formatCurrency(invoice.total, invoice.currency ?? 'USD')}
+                    {formatCurrency(
+                      invoice.total ?? 0,
+                      invoice.currency ?? 'USD'
+                    )}
                   </span>
                 </div>
                 <div className='flex justify-between text-sm'>
                   <span className='text-muted-foreground'>Paid</span>
                   <span className='text-green-600 tabular-nums'>
                     {formatCurrency(
-                      invoice.amount_paid,
+                      invoice.amount_paid ?? 0,
                       invoice.currency ?? 'USD'
                     )}
                   </span>
@@ -328,7 +334,7 @@ function RecordPayment() {
                   <span>Due</span>
                   <span className='text-destructive tabular-nums'>
                     {formatCurrency(
-                      invoice.amount_due,
+                      invoice.amount_due ?? 0,
                       invoice.currency ?? 'USD'
                     )}
                   </span>

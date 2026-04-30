@@ -1,8 +1,9 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import { Plus, Trash2, Info, XCircle, Library } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardAction } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
@@ -43,17 +44,90 @@ const LIMITS = {
   acceptance: 500,
 }
 
-function CharCount({ current, limit }: { current: number; limit: number }) {
+function CharCount({
+  current,
+  limit,
+  isTextarea,
+}: {
+  current: number
+  limit: number
+  isTextarea?: boolean
+}) {
   const isOver = current > limit
   return (
     <span
       className={cn(
-        'text-[10px] font-bold tabular-nums',
+        'pointer-events-none absolute text-[10px] font-bold tabular-nums',
+        isTextarea ? 'right-2 bottom-2' : 'top-1/2 right-2 -translate-y-1/2',
         isOver ? 'text-destructive' : 'text-muted-foreground/60'
       )}
     >
       {current} / {limit}
     </span>
+  )
+}
+
+interface ScopeCategoryHeaderProps {
+  category: ScopeData['categories'][number]
+  onRename: (id: string, newName: string) => void
+  onAddItem: (id: string) => void
+  onDelete: (id: string) => void
+}
+
+function ScopeCategoryHeader({
+  category,
+  onRename,
+  onAddItem,
+}: ScopeCategoryHeaderProps) {
+  const [localTitle, setLocalTitle] = useState(category.title)
+
+  const handleBlur = () => {
+    if (localTitle.trim() && localTitle !== category.title) {
+      onRename(category.id, localTitle.trim())
+    } else {
+      setLocalTitle(category.title)
+    }
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.currentTarget.blur()
+    }
+    if (e.key === 'Escape') {
+      setLocalTitle(category.title)
+      e.currentTarget.blur()
+    }
+  }
+
+  return (
+    <div className='sticky top-0 z-20 flex items-baseline gap-3 bg-background/95 px-2 pt-1 pb-2 backdrop-blur-sm'>
+      <div className='relative flex-1'>
+        <Input
+          value={localTitle}
+          onChange={(e) => setLocalTitle(e.target.value)}
+          onBlur={handleBlur}
+          onKeyDown={handleKeyDown}
+          maxLength={LIMITS.categoryTitle}
+          placeholder='Category Title'
+          className='max-w-md border-none bg-transparent pr-16 text-lg font-bold shadow-none focus-visible:ring-1'
+        />
+        <CharCount current={localTitle.length} limit={LIMITS.categoryTitle} />
+      </div>
+      <div className='flex items-center gap-2'>
+        <Badge variant='outline' className='font-mono text-[10px]'>
+          {category.items.length} ITEMS
+        </Badge>
+        <Button
+          variant='ghost'
+          size='sm'
+          className='h-7 gap-1 text-[10px] font-bold'
+          onClick={() => onAddItem(category.id)}
+        >
+          <Plus className='size-3' />
+          ADD TASK
+        </Button>
+      </div>
+    </div>
   )
 }
 
@@ -91,13 +165,13 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
 
   // Migration: Handle legacy data and ensure structure
   const data = useMemo((): ScopeData => {
-    const d = rawData as any
+    const d = rawData as unknown as ScopeData & { items?: string[] }
     if (d?.categories && Array.isArray(d.categories)) {
       return d as ScopeData
     }
 
     // Legacy or Empty Fallback
-    const legacyItems = Array.isArray(d?.items) ? d.items : ['']
+    const legacyItems = Array.isArray(d?.items) ? (d.items as string[]) : ['']
 
     return {
       summary: d?.summary || '',
@@ -120,9 +194,19 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
     }
   }, [rawData])
 
-  const updateScope = (updates: Partial<ScopeData>) => {
-    updateSection<'scope'>(section.id, updates)
-  }
+  const hasCategoriesWithItems = useMemo(() => {
+    return (
+      (data.categories?.filter((cat) => cat.items && cat.items.length > 0)
+        .length || 0) > 0
+    )
+  }, [data.categories])
+
+  const updateScope = useCallback(
+    (updates: Partial<ScopeData>) => {
+      updateSection<'scope'>(section.id, updates)
+    },
+    [updateSection, section.id]
+  )
 
   // Template Handlers
   const applyTemplate = (templateId: string) => {
@@ -162,7 +246,7 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
   }
 
   // Categories & Items handlers
-  const addCategory = () => {
+  const addCategory = useCallback(() => {
     updateScope({
       categories: [
         ...(data.categories ?? []),
@@ -180,71 +264,87 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
         },
       ],
     })
-  }
+  }, [data.categories, updateScope])
 
-  const removeCategory = (id: string) => {
-    updateScope({
-      categories: data.categories?.filter((cat) => cat.id !== id),
-    })
-  }
+  const removeCategory = useCallback(
+    (id: string) => {
+      updateScope({
+        categories: data.categories?.filter((cat) => cat.id !== id),
+      })
+    },
+    [data.categories, updateScope]
+  )
 
-  const updateCategory = (id: string, title: string) => {
-    updateScope({
-      categories: data.categories?.map((cat) =>
-        cat.id === id ? { ...cat, title } : cat
-      ),
-    })
-  }
+  const updateCategory = useCallback(
+    (id: string, title: string) => {
+      updateScope({
+        categories: data.categories?.map((cat) =>
+          cat.id === id ? { ...cat, title } : cat
+        ),
+      })
+    },
+    [data.categories, updateScope]
+  )
 
-  const addItem = (categoryId: string) => {
-    updateScope({
-      categories: data.categories?.map((cat) =>
-        cat.id === categoryId
-          ? {
-              ...cat,
-              items: [
-                ...cat.items,
-                {
-                  id: crypto.randomUUID(),
-                  task: '',
-                  description: '',
-                  isCrucial: false,
-                },
-              ],
-            }
-          : cat
-      ),
-    })
-  }
+  const addItem = useCallback(
+    (categoryId: string) => {
+      updateScope({
+        categories: data.categories?.map((cat) =>
+          cat.id === categoryId
+            ? {
+                ...cat,
+                items: [
+                  ...cat.items,
+                  {
+                    id: crypto.randomUUID(),
+                    task: '',
+                    description: '',
+                    isCrucial: false,
+                  },
+                ],
+              }
+            : cat
+        ),
+      })
+    },
+    [data.categories, updateScope]
+  )
 
-  const removeItem = (categoryId: string, itemId: string) => {
-    updateScope({
-      categories: data.categories?.map((cat) =>
-        cat.id === categoryId
-          ? { ...cat, items: cat.items.filter((item) => item.id !== itemId) }
-          : cat
-      ),
-    })
-  }
+  const removeItem = useCallback(
+    (categoryId: string, itemId: string) => {
+      const updatedCategories = (data.categories || [])
+        .map((cat) =>
+          cat.id === categoryId
+            ? { ...cat, items: cat.items.filter((item) => item.id !== itemId) }
+            : cat
+        )
+        .filter((cat) => cat.items.length > 0)
+      updateScope({ categories: updatedCategories })
+    },
+    [data.categories, updateScope]
+  )
 
-  const updateItem = (
-    categoryId: string,
-    itemId: string,
-    updates: Partial<ScopeData['categories'][number]['items'][number]>
-  ) => {
-    updateScope({
-      categories: data.categories?.map((cat) =>
-        cat.id === categoryId
-          ? {
-              ...cat,
-              items: cat.items.map((item) =>
-                item.id === itemId ? { ...item, ...updates } : item
-              ),
-            }
-          : cat
-      ),
-    })
-  }
+  const updateItem = useCallback(
+    (
+      categoryId: string,
+      itemId: string,
+      updates: Partial<ScopeData['categories'][number]['items'][number]>
+    ) => {
+      updateScope({
+        categories: data.categories?.map((cat) =>
+          cat.id === categoryId
+            ? {
+                ...cat,
+                items: cat.items.map((item) =>
+                  item.id === itemId ? { ...item, ...updates } : item
+                ),
+              }
+            : cat
+        ),
+      })
+    },
+    [data.categories, updateScope]
+  )
 
   // Deliverables handlers
   const addDeliverable = () => {
@@ -347,66 +447,29 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
         </TabsContent>
 
         <TabsContent value='services' className='mt-6'>
-          <div className='flex flex-col gap-6'>
-            <div className='flex items-center justify-between'>
-              <Label className='text-xs font-bold tracking-wider text-muted-foreground uppercase'>
-                In-Scope Service Categories
-              </Label>
-              <Button variant='outline' size='sm' onClick={addCategory}>
-                <Plus data-icon='inline-start' />
-                Add Category
-              </Button>
-            </div>
-
-            <div className='max-h-[465px] overflow-y-auto'>
-              <div className='flex h-full flex-col gap-6'>
-                {data.categories?.map((category) => (
-                  <Card
-                    key={category.id}
-                    className='overflow-hidden border-secondary/50 py-0 shadow-none'
-                  >
-                    <CardHeader className='bg-secondary/10 p-4'>
-                      <div className='flex flex-1 items-center gap-2'>
-                        <div className='flex-1 space-y-1'>
-                          <Input
-                            value={category.title}
-                            onChange={(e) =>
-                              updateCategory(category.id, e.target.value)
-                            }
-                            maxLength={LIMITS.categoryTitle}
-                            placeholder='Category Title (e.g. Frontend Development)'
-                            className='max-w-md border-none bg-transparent text-lg font-bold shadow-none focus-visible:ring-0'
-                          />
-                          <div className='px-3'>
-                            <CharCount
-                              current={category.title.length}
-                              limit={LIMITS.categoryTitle}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                      <CardAction>
-                        <Button
-                          variant='ghost'
-                          size='icon'
-                          className='text-destructive hover:bg-destructive/10'
-                          onClick={() => removeCategory(category.id)}
+          <div className='flex flex-col gap-8'>
+            <div className='flex max-h-[450px] flex-col gap-8 overflow-y-auto pr-2'>
+              {data.categories
+                ?.filter((cat) => cat.items && cat.items.length > 0)
+                .map((category) => (
+                  <div key={category.id} className='flex flex-col gap-4'>
+                    <ScopeCategoryHeader
+                      category={category}
+                      onRename={updateCategory}
+                      onAddItem={addItem}
+                      onDelete={removeCategory}
+                    />
+                    <div className='grid gap-4'>
+                      {category.items?.map((item) => (
+                        <Card
+                          key={item.id}
+                          className='relative overflow-hidden py-0 shadow-none transition-all duration-200'
                         >
-                          <Trash2 data-icon='inline-start' />
-                        </Button>
-                      </CardAction>
-                    </CardHeader>
-                    <CardContent className='p-4'>
-                      <div className='flex flex-col gap-4'>
-                        {category.items?.map((item) => (
-                          <div
-                            key={item.id}
-                            className='group relative rounded-lg border bg-background/50 p-4 transition-all hover:border-primary/50'
-                          >
-                            <div className='flex items-start gap-3'>
-                              <div className='flex flex-1 flex-col gap-3'>
-                                <div className='flex items-center gap-4'>
-                                  <div className='flex-1 space-y-1'>
+                          <CardContent className='p-4'>
+                            <div className='grid gap-4'>
+                              <div className='grid gap-2'>
+                                <div className='flex items-start gap-2'>
+                                  <div className='relative flex-1'>
                                     <Input
                                       value={item.task}
                                       onChange={(e) =>
@@ -416,28 +479,28 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
                                       }
                                       maxLength={LIMITS.task}
                                       placeholder='Task name (e.g. Responsive Landing Page)'
-                                      className='border-none bg-transparent p-0 text-base font-medium shadow-none focus-visible:ring-0'
+                                      className='border-none bg-secondary/5 pr-16 font-bold shadow-none focus-visible:ring-1'
                                     />
                                     <CharCount
                                       current={item.task.length}
                                       limit={LIMITS.task}
                                     />
                                   </div>
-                                  <div className='flex items-center gap-2'>
-                                    <Label className='text-[10px] font-bold text-muted-foreground uppercase'>
-                                      Crucial
-                                    </Label>
-                                    <Switch
-                                      checked={item.isCrucial}
-                                      onCheckedChange={(checked) =>
-                                        updateItem(category.id, item.id, {
-                                          isCrucial: checked,
-                                        })
-                                      }
-                                    />
-                                  </div>
+                                  <Button
+                                    variant='ghost'
+                                    size='icon'
+                                    className='size-7 shrink-0 text-destructive hover:bg-destructive/10'
+                                    onClick={() =>
+                                      removeItem(category.id, item.id)
+                                    }
+                                  >
+                                    <Trash2 className='size-4' />
+                                  </Button>
                                 </div>
-                                <div className='space-y-1'>
+                              </div>
+
+                              <div className='flex flex-col gap-2'>
+                                <div className='relative'>
                                   <Textarea
                                     value={item.description}
                                     onChange={(e) =>
@@ -447,44 +510,50 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
                                     }
                                     maxLength={LIMITS.taskDescription}
                                     placeholder='Detailed description of this task...'
-                                    className='min-h-[80px] resize-none border-none bg-secondary/5 p-2 text-sm shadow-none focus-visible:ring-1'
+                                    className='min-h-[80px] resize-none border-none bg-secondary/5 p-2 pr-16 text-sm shadow-none focus-visible:ring-1'
                                   />
-                                  <div className='flex justify-end'>
-                                    <CharCount
-                                      current={(item.description || '').length}
-                                      limit={LIMITS.taskDescription}
-                                    />
+                                  <CharCount
+                                    current={(item.description || '').length}
+                                    limit={LIMITS.taskDescription}
+                                    isTextarea
+                                  />
+                                </div>
+                              </div>
+
+                              <div className='flex items-center justify-between border-t border-muted/20 pt-3'>
+                                <div className='flex items-center space-x-3'>
+                                  <Switch
+                                    id={`crucial-${item.id}`}
+                                    checked={item.isCrucial}
+                                    onCheckedChange={(checked) =>
+                                      updateItem(category.id, item.id, {
+                                        isCrucial: checked,
+                                      })
+                                    }
+                                  />
+                                  <div className='flex flex-col'>
+                                    <Label
+                                      htmlFor={`crucial-${item.id}`}
+                                      className='cursor-pointer text-xs font-bold tracking-wider uppercase'
+                                    >
+                                      Mark as Crucial
+                                    </Label>
+                                    <span className='text-[9px] text-muted-foreground'>
+                                      Highlights key deliverables
+                                    </span>
                                   </div>
                                 </div>
                               </div>
-                              <Button
-                                variant='ghost'
-                                size='icon'
-                                className='size-8 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-destructive'
-                                onClick={() => removeItem(category.id, item.id)}
-                              >
-                                <Trash2 data-icon='inline-start' />
-                              </Button>
                             </div>
-                          </div>
-                        ))}
-                        <Button
-                          variant='ghost'
-                          size='sm'
-                          className='w-full border-2 border-dashed border-secondary/50 py-6 text-muted-foreground hover:border-primary/50 hover:text-primary'
-                          onClick={() => addItem(category.id)}
-                        >
-                          <Plus data-icon='inline-start' />
-                          Add Task to {category.title}
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </div>
                 ))}
-              </div>
             </div>
 
-            {(!data.categories || data.categories.length === 0) && (
+            {!hasCategoriesWithItems && (
               <div className='flex flex-col items-center justify-center rounded-xl border-2 border-dashed bg-muted/20 py-20'>
                 <Library className='mb-4 size-10 opacity-10' />
                 <h4 className='font-bold text-muted-foreground'>
@@ -506,6 +575,17 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
                 </div>
               </div>
             )}
+
+            <div className='flex flex-col gap-3'>
+              <Button
+                onClick={addCategory}
+                className='h-12 w-full border-2 border-dashed font-bold'
+                variant='outline'
+              >
+                <Plus className='mr-2 size-4' />
+                CREATE NEW CATEGORY
+              </Button>
+            </div>
           </div>
         </TabsContent>
 
@@ -522,14 +602,14 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
             </div>
 
             <div className='max-h-[465px] overflow-y-auto'>
-              <div className='grid gap-3'>
+              <div className='grid grid-cols-1 gap-3'>
                 {data.deliverables?.map((d) => (
                   <div
                     key={d.id}
-                    className='flex items-center gap-3 rounded-lg border p-3'
+                    className='flex items-start gap-3 rounded-lg border p-3'
                   >
-                    <div className='grid flex-1 grid-cols-2 gap-3'>
-                      <div className='space-y-1'>
+                    <div className='grid flex-1 grid-cols-1 gap-3'>
+                      <div className='relative'>
                         <Input
                           value={d.item}
                           onChange={(e) =>
@@ -537,19 +617,21 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
                           }
                           maxLength={LIMITS.deliverableItem}
                           placeholder='Deliverable name'
+                          className='border-none bg-secondary/5 pr-16 font-normal shadow-none focus-visible:ring-1'
                         />
                         <CharCount
                           current={d.item.length}
                           limit={LIMITS.deliverableItem}
                         />
                       </div>
-                      <div className='space-y-1'>
+                      <div className='relative'>
                         <Input
                           value={d.format}
                           onChange={(e) =>
                             updateDeliverable(d.id, { format: e.target.value })
                           }
                           maxLength={LIMITS.deliverableFormat}
+                          className='border-none bg-secondary/5 pr-16 font-normal shadow-none focus-visible:ring-1'
                           placeholder='Format (e.g. PDF, Source Code)'
                         />
                         <CharCount
@@ -561,10 +643,10 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
                     <Button
                       variant='ghost'
                       size='icon'
-                      className='text-muted-foreground hover:text-destructive'
+                      className='size-7 shrink-0 text-destructive hover:bg-destructive/10'
                       onClick={() => removeDeliverable(d.id)}
                     >
-                      <Trash2 data-icon='inline-start' />
+                      <Trash2 className='size-4' />
                     </Button>
                   </div>
                 ))}
@@ -619,21 +701,27 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
                         <div className='flex size-6 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive'>
                           <XCircle className='size-4' />
                         </div>
-                        <Input
-                          value={ex}
-                          onChange={(e) => {
-                            const newEx = [...(data.exclusions ?? [])]
-                            newEx[i] = e.target.value
-                            updateScope({ exclusions: newEx })
-                          }}
-                          maxLength={LIMITS.exclusion}
-                          placeholder='What is NOT included in this project?'
-                          className='flex-1'
-                        />
+                        <div className='relative flex-1'>
+                          <Input
+                            value={ex}
+                            onChange={(e) => {
+                              const newEx = [...(data.exclusions ?? [])]
+                              newEx[i] = e.target.value
+                              updateScope({ exclusions: newEx })
+                            }}
+                            maxLength={LIMITS.exclusion}
+                            placeholder='What is NOT included in this project?'
+                            className='border-none bg-secondary/5 pr-16 font-normal shadow-none focus-visible:ring-1'
+                          />
+                          <CharCount
+                            current={ex.length}
+                            limit={LIMITS.exclusion}
+                          />
+                        </div>
                         <Button
                           variant='ghost'
                           size='icon'
-                          className='text-destructive hover:bg-destructive/10'
+                          className='size-7 shrink-0 text-destructive hover:bg-destructive/10'
                           onClick={() =>
                             updateScope({
                               exclusions: data.exclusions?.filter(
@@ -642,14 +730,8 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
                             })
                           }
                         >
-                          <Trash2 data-icon='inline-start' />
+                          <Trash2 className='size-4' />
                         </Button>
-                      </div>
-                      <div className='flex justify-end px-12'>
-                        <CharCount
-                          current={ex.length}
-                          limit={LIMITS.exclusion}
-                        />
                       </div>
                     </div>
                   ))}
@@ -692,21 +774,27 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
                         <div className='flex size-6 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-blue-500'>
                           <Info className='size-4' />
                         </div>
-                        <Input
-                          value={as}
-                          onChange={(e) => {
-                            const newAs = [...(data.assumptions ?? [])]
-                            newAs[i] = e.target.value
-                            updateScope({ assumptions: newAs })
-                          }}
-                          maxLength={LIMITS.assumption}
-                          placeholder='Project dependency (e.g. Client to provide API access)'
-                          className='flex-1'
-                        />
+                        <div className='relative flex-1'>
+                          <Input
+                            value={as}
+                            onChange={(e) => {
+                              const newAs = [...(data.assumptions ?? [])]
+                              newAs[i] = e.target.value
+                              updateScope({ assumptions: newAs })
+                            }}
+                            maxLength={LIMITS.assumption}
+                            placeholder='Project dependency (e.g. Client to provide API access)'
+                            className='border-none bg-secondary/5 pr-16 font-normal shadow-none focus-visible:ring-1'
+                          />
+                          <CharCount
+                            current={as.length}
+                            limit={LIMITS.assumption}
+                          />
+                        </div>
                         <Button
                           variant='ghost'
                           size='icon'
-                          className='text-destructive hover:bg-destructive/10'
+                          className='size-7 shrink-0 text-destructive hover:bg-destructive/10'
                           onClick={() =>
                             updateScope({
                               assumptions: data.assumptions?.filter(
@@ -715,14 +803,8 @@ export function ScopeEditor({ section }: ScopeEditorProps) {
                             })
                           }
                         >
-                          <Trash2 data-icon='inline-start' />
+                          <Trash2 className='size-4' />
                         </Button>
-                      </div>
-                      <div className='flex justify-end px-12'>
-                        <CharCount
-                          current={as.length}
-                          limit={LIMITS.assumption}
-                        />
                       </div>
                     </div>
                   ))}

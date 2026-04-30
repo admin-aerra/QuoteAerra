@@ -85,12 +85,13 @@ function ConvertQuotationToInvoice() {
   if (!quotation) throw notFound()
 
   const eligibleStatuses = ['accepted', 'sent', 'viewed']
-  if (!eligibleStatuses.includes(quotation.status)) {
+  if (!eligibleStatuses.includes(quotation.status || '')) {
     navigate({ to: `/quotations/${quotation.id}` })
     return null
   }
 
   function onSubmit(_data: ConvertFormValues) {
+    if (!quotation) return
     convertToInvoice.mutate(quotation.id, {
       onSuccess: (invoice) => {
         navigate({ to: `/invoices/${invoice.id}`, replace: true })
@@ -149,7 +150,7 @@ function ConvertQuotationToInvoice() {
                   </div>
                   <div className='flex justify-between'>
                     <span className='text-muted-foreground'>Status</span>
-                    <StatusBadge status={quotation.status} />
+                    <StatusBadge status={quotation.status || 'draft'} />
                   </div>
                 </div>
               </div>
@@ -162,7 +163,7 @@ function ConvertQuotationToInvoice() {
                     <span className='text-muted-foreground'>Subtotal</span>
                     <span>
                       {formatCurrency(
-                        quotation.subtotal,
+                        quotation.subtotal ?? 0,
                         quotation.currency ?? 'USD'
                       )}
                     </span>
@@ -171,7 +172,7 @@ function ConvertQuotationToInvoice() {
                     <span className='text-muted-foreground'>Tax</span>
                     <span>
                       {formatCurrency(
-                        quotation.tax_amount,
+                        quotation.tax_amount ?? 0,
                         quotation.currency ?? 'USD'
                       )}
                     </span>
@@ -181,7 +182,7 @@ function ConvertQuotationToInvoice() {
                     <span>Total</span>
                     <span>
                       {formatCurrency(
-                        quotation.total,
+                        quotation.total ?? 0,
                         quotation.currency ?? 'USD'
                       )}
                     </span>
@@ -210,7 +211,7 @@ function ConvertQuotationToInvoice() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {quotation.line_items.map(
+                {((quotation.line_items as any[]) || []).map(
                   (item: import('@/lib/types').QuotationItem) => (
                     <TableRow key={item.id}>
                       <TableCell className='font-medium'>

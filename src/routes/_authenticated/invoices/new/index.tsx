@@ -1,18 +1,17 @@
-import { useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { type InvoiceFormValues } from '@/lib/validations'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { InvoiceForm } from '@/features/invoices/components/invoice-form'
+import { useCreateInvoice } from '@/features/invoices/hooks/use-invoices'
 
 function NewInvoice() {
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const navigate = useNavigate()
+  const createInvoice = useCreateInvoice()
 
-  const handleSubmit = async (_data: InvoiceFormValues) => {
-    setIsSubmitting(true)
-    // TODO: Replace with actual Supabase mutation
-    await new Promise((resolve) => setTimeout(resolve, 500))
-    setIsSubmitting(false)
+  const handleSubmit = async (data: InvoiceFormValues) => {
+    await createInvoice.mutateAsync(data as any)
+    navigate({ to: '/invoices' })
   }
 
   return (
@@ -22,7 +21,7 @@ function NewInvoice() {
         <InvoiceForm
           mode='create'
           onSubmit={handleSubmit}
-          isSubmitting={isSubmitting}
+          isSubmitting={createInvoice.isPending}
         />
       </Main>
     </>

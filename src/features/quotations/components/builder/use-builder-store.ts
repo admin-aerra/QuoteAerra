@@ -5,6 +5,7 @@ import {
   type ProposalDocument,
   type ProposalSection,
   type SectionType,
+  type SectionData,
   createDefaultSection,
 } from './types'
 
@@ -49,6 +50,7 @@ const createInitialDocument = (): ProposalDocument => ({
   clientId: '',
   clientName: '',
   currency: 'USD',
+  countryCode: 'US',
   tax_rate: 0,
   theme: {
     primaryColor: '#000000',
@@ -92,13 +94,15 @@ const migrateSectionData = (
         phases: (timelineData.milestones || []).map((m) => ({
           id: crypto.randomUUID(),
           title: m.title || '',
-          duration: '',
+          startDate: '',
+          endDate: '',
           description: 'Project milestone.',
           milestones: [
             {
               id: crypto.randomUUID(),
               title: m.title || '',
-              dateOffset: m.date || '',
+              startDate: m.date || '',
+              endDate: m.date || '',
               description: m.description || '',
               deliverables: [],
             },
@@ -109,6 +113,40 @@ const migrateSectionData = (
       }
     }
   }
+
+  if (type === 'pricing') {
+    const pricingData = data as SectionData['pricing']
+    // Ensure items exist and have all required fields
+    if (pricingData && Array.isArray(pricingData.items)) {
+      return {
+        ...pricingData,
+        items: pricingData.items.map((item) => {
+          const rawItem = item as unknown as Record<string, unknown>
+          return {
+            ...item,
+            quantity: 1, // Force quantity to 1
+            billingType:
+              item.billingType ||
+              (rawItem.billing_type as SectionData['pricing']['items'][0]['billingType']) ||
+              'one-time',
+            isOptional:
+              item.isOptional !== undefined
+                ? item.isOptional
+                : rawItem.is_optional !== undefined
+                  ? !!rawItem.is_optional
+                  : false,
+            category:
+              item.category || (rawItem.category as string) || 'General',
+            taxRate: item.taxRate || (rawItem.tax_rate as number) || 0,
+            unitPrice: item.unitPrice || (rawItem.unit_price as number) || 0,
+          }
+        }),
+        discountType: pricingData.discountType || 'percentage',
+        discountValue: pricingData.discountValue || 0,
+      }
+    }
+  }
+
   return data as ProposalSection['data']
 }
 
@@ -169,7 +207,7 @@ export const useBuilderStore = create<BuilderState>()(
                 items: lineItems.map((item: Record<string, unknown>) => ({
                   id: (item.id as string) || crypto.randomUUID(),
                   description: (item.description as string) || '',
-                  quantity: (item.quantity as number) || 0,
+                  quantity: 1, // Force quantity to 1
                   unitPrice: (item.unit_price as number) || 0,
                   taxRate: (item.tax_rate as number) || 0,
                   isOptional: false,
@@ -225,11 +263,12 @@ export const useBuilderStore = create<BuilderState>()(
             clientId: quotation.client_id ?? '',
             clientName: quotation.client_name ?? '',
             currency: quotation.currency || 'USD',
+            countryCode: quotation.country_code || 'US',
             tax_rate: quotation.tax_rate || 0,
             theme,
             sections,
-            createdAt: quotation.created_at,
-            updatedAt: quotation.updated_at,
+            createdAt: quotation.created_at || '',
+            updatedAt: quotation.updated_at || '',
           },
           activeSectionId: sections[0]?.id ?? null,
           isDirty: false,

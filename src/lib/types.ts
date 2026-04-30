@@ -42,6 +42,9 @@ export interface QuotationItem {
   unit_price: number
   tax_rate: number
   amount: number
+  is_optional: boolean
+  category: string
+  billing_type: 'one-time' | 'milestone' | 'monthly' | 'quarterly' | 'annual'
 }
 
 export interface Quotation {
@@ -54,12 +57,13 @@ export interface Quotation {
   issue_date: string
   valid_until: string
   subtotal: number
-  discount_type: 'percentage' | 'fixed' | null
+  discount_type: 'fixed' | 'percentage' | null
   discount_value: number
   tax_rate: number
   tax_amount: number
   total: number
   currency: string
+  country_code: string
   status: QuotationStatus
   line_items: QuotationItem[]
   notes?: string
@@ -91,6 +95,8 @@ export interface InvoiceItem {
   unit_price: number
   tax_rate: number
   amount: number
+  billing_type: 'one-time' | 'milestone' | 'monthly' | 'quarterly' | 'annual'
+  category: string
 }
 
 export interface Invoice {
@@ -103,7 +109,7 @@ export interface Invoice {
   issue_date: string
   due_date: string
   subtotal: number
-  discount_type: 'percentage' | 'fixed' | null
+  discount_type: 'fixed' | 'percentage' | null
   discount_value: number
   tax_rate: number
   tax_amount: number
@@ -136,7 +142,7 @@ export interface Payment {
   invoice_id: string
   amount: number
   payment_date: string
-  method: PaymentMethod
+  method: string
   notes?: string
   created_at: string
 }

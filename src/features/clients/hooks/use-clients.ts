@@ -5,26 +5,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { logAudit } from '@/lib/audit-logger'
 import { supabase } from '@/lib/supabase/client'
+import type { Database } from '@/lib/supabase/database.types'
 
-export interface ClientData {
-  id: string
-  user_id: string
-  name: string
-  company: string
-  email: string | null
-  phone: string | null
-  address: string | null
-  tax_number: string | null
-  notes: string | null
-  status: string
-  created_at: string
-  updated_at: string
-}
-
-export type ClientInsert = Omit<ClientData, 'id' | 'created_at' | 'updated_at'>
-export type ClientUpdate = Partial<
-  Omit<ClientData, 'id' | 'user_id' | 'created_at' | 'updated_at'>
->
+export type ClientData = Database['public']['Tables']['clients']['Row']
+export type ClientInsert = Database['public']['Tables']['clients']['Insert']
+export type ClientUpdate = Database['public']['Tables']['clients']['Update']
 
 // --- Queries ---
 
@@ -36,7 +21,7 @@ export function useClients(options?: {
 }) {
   const { page = 0, pageSize = 10, search, status } = options ?? {}
 
-  return useQuery({
+  return useQuery<{ data: ClientData[]; count: number }>({
     queryKey: ['clients', { page, pageSize, search, status }],
     queryFn: async () => {
       let query = supabase.from('clients').select('*', { count: 'exact' })
@@ -58,13 +43,13 @@ export function useClients(options?: {
         .range(from, to)
 
       if (error) throw error
-      return { data: data as ClientData[] | null, count: count ?? 0 }
+      return { data, count: count ?? 0 }
     },
   })
 }
 
 export function useClient(id: string) {
-  return useQuery({
+  return useQuery<ClientData>({
     queryKey: ['client', id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -74,7 +59,7 @@ export function useClient(id: string) {
         .single()
 
       if (error) throw error
-      return data as ClientData
+      return data
     },
     enabled: !!id,
   })
@@ -95,14 +80,14 @@ export function useCreateClient() {
       } = await supabase.auth.getUser()
       if (!user) throw new Error('Not authenticated')
 
-      const { data: result, error } = await supabase
+      const { data: result, error } = await (supabase as any)
         .from('clients')
         .insert({ ...data, user_id: user.id })
         .select()
         .single()
 
       if (error) throw error
-      return result as ClientData
+      return result
     },
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ['clients'] })
@@ -126,7 +111,7 @@ export function useUpdateClient(id: string) {
 
   return useMutation({
     mutationFn: async (data: ClientUpdate) => {
-      const { data: result, error } = await supabase
+      const { data: result, error } = await (supabase as any)
         .from('clients')
         .update(data)
         .eq('id', id)
@@ -134,7 +119,7 @@ export function useUpdateClient(id: string) {
         .single()
 
       if (error) throw error
-      return result as ClientData
+      return result
     },
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ['clients'] })
@@ -144,7 +129,6 @@ export function useUpdateClient(id: string) {
         entityId: data.id,
         entityNumber: data.name,
         action: 'updated',
-        details: { name: data.name },
       })
       toast.success('Client updated successfully')
     },

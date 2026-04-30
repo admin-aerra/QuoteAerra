@@ -19,7 +19,7 @@ export function SignOutDialog({ open, onOpenChange }: SignOutDialogProps) {
       to: '/sign-in',
       search: { redirect: currentPath },
       replace: true,
-    })
+    } as any)
   }
 
   return (
@@ -29,7 +29,7 @@ export function SignOutDialog({ open, onOpenChange }: SignOutDialogProps) {
       title='Sign out'
       desc='Are you sure you want to sign out? You will need to sign in again to access your account.'
       confirmText='Sign out'
-      destructive
+      variant='destructive'
       handleConfirm={handleSignOut}
       className='sm:max-w-sm'
     />

@@ -36,6 +36,7 @@ export function useBuilderSave() {
       const sections = mapSectionsForSupabase(document)
       const theme = document.theme
       const currency = document.currency
+      const countryCode = document.countryCode
       const taxRate = document.tax_rate
 
       const payload: QuotationUpdate & { id: string } = {
@@ -43,6 +44,7 @@ export function useBuilderSave() {
         sections: sections as Json,
         theme: theme as Json,
         currency,
+        country_code: countryCode,
         tax_rate: taxRate,
       }
 

@@ -131,8 +131,8 @@ export function ClientCombobox({
                         onSelect({
                           id: client.id,
                           name: client.name,
-                          company: client.company,
-                          email: client.email ?? '',
+                          company: client.company || '',
+                          email: client.email || '',
                           phone: client.phone ?? '',
                           address: client.address ?? '',
                         })

@@ -65,7 +65,7 @@ const queryClient = new QueryClient({
         toast.error('Session expired!')
         useAuthStore.getState().reset()
         const redirect = `${router.history.location.href}`
-        router.navigate({ to: '/sign-in', search: { redirect } })
+        router.navigate({ to: '/sign-in', search: { redirect } } as any)
       }
 
       // Check for HTTP error status codes (from Supabase REST responses)
@@ -74,7 +74,7 @@ const queryClient = new QueryClient({
         toast.error('Session expired!')
         useAuthStore.getState().reset()
         const redirect = `${router.history.location.href}`
-        router.navigate({ to: '/sign-in', search: { redirect } })
+        router.navigate({ to: '/sign-in', search: { redirect } } as any)
       }
       if (status === 500) {
         toast.error('Internal Server Error!')

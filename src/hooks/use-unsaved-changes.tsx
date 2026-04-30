@@ -43,7 +43,7 @@ export function UnsavedChanges({
       desc={description}
       confirmText='Leave'
       cancelBtnText='Stay'
-      destructive
+      variant='destructive'
       handleConfirm={() => blocker.proceed()}
     />
   )

@@ -146,6 +146,7 @@ export function CreditNoteForm({ initialData, mode }: CreditNoteFormProps) {
       notes: data.notes ?? null,
       status: data.status,
       date: new Date().toISOString().split('T')[0],
+      number: `CN-${Date.now()}`, // Generate a temporary number
     }
 
     if (isEdit && initialData) {

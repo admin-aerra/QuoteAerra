@@ -6,12 +6,14 @@ export const IT_TIMELINE_TEMPLATES = [
     phases: [
       {
         title: 'Discovery & UX Design',
-        duration: '2 Weeks',
-        description: 'Requirements gathering, sitemap, wireframes, and UI design.',
+        startDate: '',
+        endDate: '',
+        description:
+          'Requirements gathering, sitemap, wireframes, and UI design.',
         milestones: [
           {
             title: 'Design Approval',
-            dateOffset: 'End of Week 2',
+            date: '',
             description: 'Client signs off on high-fidelity mockups.',
             deliverables: ['Sitemap', 'Wireframes', 'Hi-Fi Mockups'],
           },
@@ -19,12 +21,14 @@ export const IT_TIMELINE_TEMPLATES = [
       },
       {
         title: 'Frontend & Backend Development',
-        duration: '4 Weeks',
-        description: 'Development of the core application features and database.',
+        startDate: '',
+        endDate: '',
+        description:
+          'Development of the core application features and database.',
         milestones: [
           {
             title: 'Alpha Version',
-            dateOffset: 'End of Week 6',
+            date: '',
             description: 'Core functionality ready for internal testing.',
             deliverables: ['Staging Environment Access', 'API Documentation'],
           },
@@ -32,12 +36,13 @@ export const IT_TIMELINE_TEMPLATES = [
       },
       {
         title: 'UAT & Bug Fixing',
-        duration: '1 Week',
+        startDate: '',
+        endDate: '',
         description: 'Client testing and final refinements.',
         milestones: [
           {
             title: 'UAT Sign-off',
-            dateOffset: 'End of Week 7',
+            date: '',
             description: 'Client confirms all requirements are met.',
             deliverables: ['Test Reports', 'Final Bug Fixes'],
           },
@@ -45,12 +50,13 @@ export const IT_TIMELINE_TEMPLATES = [
       },
       {
         title: 'Deployment & Handover',
-        duration: '1 Week',
+        startDate: '',
+        endDate: '',
         description: 'Go-live and staff training.',
         milestones: [
           {
             title: 'Project Completion',
-            dateOffset: 'End of Week 8',
+            date: '',
             description: 'Application is live and handed over to client.',
             deliverables: ['Production Site', 'User Manual', 'Handover Docs'],
           },
@@ -61,16 +67,18 @@ export const IT_TIMELINE_TEMPLATES = [
   {
     id: 'cloud-migration',
     name: 'Cloud Migration',
-    description: 'Timeline for migrating on-premise infrastructure to AWS/Azure.',
+    description:
+      'Timeline for migrating on-premise infrastructure to AWS/Azure.',
     phases: [
       {
         title: 'Assessment & Strategy',
-        duration: '1 Week',
+        startDate: '',
+        endDate: '',
         description: 'Audit of current infrastructure and migration planning.',
         milestones: [
           {
             title: 'Migration Roadmap',
-            dateOffset: 'End of Week 1',
+            date: '',
             description: 'Detailed plan for migration waves.',
             deliverables: ['Inventory Report', 'Risk Assessment'],
           },
@@ -78,12 +86,14 @@ export const IT_TIMELINE_TEMPLATES = [
       },
       {
         title: 'Foundation Setup',
-        duration: '1 Week',
-        description: 'Landing zone setup, networking, and security configuration.',
+        startDate: '',
+        endDate: '',
+        description:
+          'Landing zone setup, networking, and security configuration.',
         milestones: [
           {
             title: 'Cloud Landing Zone Ready',
-            dateOffset: 'End of Week 2',
+            date: '',
             description: 'Environment is secure and ready for data.',
             deliverables: ['Network Diagram', 'Security Policy Docs'],
           },
@@ -91,12 +101,13 @@ export const IT_TIMELINE_TEMPLATES = [
       },
       {
         title: 'Migration Waves',
-        duration: '2-3 Weeks',
+        startDate: '',
+        endDate: '',
         description: 'Data and application migration.',
         milestones: [
           {
             title: 'Cutover Completion',
-            dateOffset: 'End of Week 5',
+            date: '',
             description: 'All services migrated to the cloud.',
             deliverables: ['Migration Logs', 'System Validation Report'],
           },

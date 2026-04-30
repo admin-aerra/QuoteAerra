@@ -34,10 +34,10 @@ export function ClientsProvider({ children }: { children: ReactNode }) {
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
-export function useClients() {
+export function useClientsContext() {
   const context = useContext(ClientsContext)
   if (!context) {
-    throw new Error('useClients must be used within a ClientsProvider')
+    throw new Error('useClientsContext must be used within a ClientsProvider')
   }
   return context
 }

@@ -17,7 +17,7 @@ const LineHeight = TextStyleKit.extend({
       lineHeight: {
         default: null,
         parseHTML: (element: HTMLElement) => element.style.lineHeight || null,
-        renderHTML: (attributes: Record<string, any>) => {
+        renderHTML: (attributes: Record<string, unknown>) => {
           if (!attributes.lineHeight) return {}
           return { style: `line-height: ${attributes.lineHeight}` }
         },
@@ -28,12 +28,14 @@ const LineHeight = TextStyleKit.extend({
     return {
       setLineHeight:
         (lineHeight: string) =>
-        ({ commands }: any) => {
+        ({ commands }: { commands: any }) => {
+          // @ts-ignore - Tiptap complex types
           return commands.updateAttributes('textStyle', { lineHeight })
         },
       unsetLineHeight:
         () =>
-        ({ commands }: any) => {
+        ({ commands }: { commands: any }) => {
+          // @ts-ignore - Tiptap complex types
           return commands.updateAttributes('textStyle', { lineHeight: null })
         },
     } as any

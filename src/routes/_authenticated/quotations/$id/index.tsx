@@ -1,6 +1,11 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useState } from 'react'
-import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  Link,
+  notFound,
+  useNavigate,
+} from '@tanstack/react-router'
 import {
   ArrowLeft,
   Pencil,
@@ -8,15 +13,24 @@ import {
   Download,
   Copy,
   Share2,
-  FileText,
   Trash2,
   MoreHorizontal,
+  ArrowRightLeft,
+  Calendar,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { formatDate, formatCurrency } from '@/lib/formatters'
+import { downloadQuotationPDF } from '@/lib/pdf/quotation-pdf'
+import type { Quotation } from '@/lib/types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -35,61 +49,50 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { ShareDialog } from '@/components/share-dialog'
-import { DeleteQuotationDialog } from '@/features/quotations/components/delete-quotation-dialog'
 import {
   useQuotation,
-  type QuotationData,
+  useDeleteQuotation,
 } from '@/features/quotations/hooks/use-quotations'
 
-function QuotationDetail({ id, now }: { id: string; now: number }) {
+function QuotationDetail({ id }: { id: string }) {
   const navigate = useNavigate()
-  const [deleteOpen, setDeleteOpen] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
-  const [selectedQuotation, setSelectedQuotation] =
-    useState<QuotationData | null>(null)
-
+  const [deleteOpen, setDeleteOpen] = useState(false)
   const { data: quotation, isLoading } = useQuotation(id)
+  const deleteMutation = useDeleteQuotation()
 
   if (isLoading) {
     return (
       <>
-        <Header fixed>
-          <div className='flex items-center gap-4'>
-            <Skeleton className='h-9 w-9' />
-            <div className='space-y-2'>
-              <Skeleton className='h-7 w-48' />
-              <Skeleton className='h-4 w-64' />
-            </div>
-          </div>
-        </Header>
+        <Header fixed />
         <Main className='flex flex-1 flex-col gap-6'>
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
-            <Skeleton className='h-32' />
-            <Skeleton className='h-32' />
-            <Skeleton className='h-32' />
-          </div>
-          <Skeleton className='h-64' />
-          <Skeleton className='h-48' />
+          <Skeleton className='h-10 w-full' />
+          <Skeleton className='h-40 w-full' />
+          <Skeleton className='h-40 w-full' />
+          <Skeleton className='h-40 w-full' />
         </Main>
       </>
     )
   }
 
-  if (!quotation) {
-    throw notFound()
-  }
-
-  const daysRemaining = Math.ceil(
-    (new Date(quotation.valid_until).getTime() - now) / (1000 * 60 * 60 * 24)
-  )
+  if (!quotation) throw notFound()
 
   const handleDelete = () => {
-    setSelectedQuotation(quotation)
-    setDeleteOpen(true)
+    deleteMutation.mutate(id, {
+      onSuccess: () => {
+        navigate({ to: '/quotations' })
+      },
+    })
   }
+
+  const isConverted = quotation.status === 'converted'
+  const isExpired =
+    quotation.status === 'expired' ||
+    (quotation.valid_until && new Date(quotation.valid_until) < new Date())
 
   return (
     <>
@@ -110,14 +113,14 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
                   {quotation.number}
                 </h2>
                 <StatusBadge
-                  status={quotation.status}
+                  status={quotation.status || 'draft'}
                   className='h-4 px-1 text-[9px] uppercase'
                 />
               </div>
             </div>
           </div>
           <div className='flex items-center gap-1.5'>
-            {quotation.status === 'draft' && (
+            {!isConverted && (
               <Button
                 variant='outline'
                 size='sm'
@@ -130,6 +133,21 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
                 <span className='hidden sm:inline'>Edit</span>
               </Button>
             )}
+            {!isConverted &&
+              (quotation.status === 'accepted' ||
+                quotation.status === 'sent') && (
+                <Button
+                  variant='default'
+                  size='sm'
+                  onClick={() =>
+                    navigate({ to: `/quotations/${quotation.id}/convert` })
+                  }
+                  className='h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm'
+                >
+                  <ArrowRightLeft className='me-1 h-3 w-3' />
+                  <span>Convert</span>
+                </Button>
+              )}
             <Button
               variant='outline'
               size='sm'
@@ -150,9 +168,7 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align='end'>
                 <DropdownMenuItem
-                  onClick={() => {
-                    toast.info('PDF download coming soon')
-                  }}
+                  onClick={() => downloadQuotationPDF(quotation as any)}
                 >
                   <Download className='me-2 h-4 w-4' /> Download PDF
                 </DropdownMenuItem>
@@ -161,23 +177,16 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => {
-                    navigate({ to: '/quotations/new' })
-                    toast.success('Quotation duplicated — edit the details')
+                    toast.info('Duplicating quotation...')
                   }}
                 >
                   <Copy className='me-2 h-4 w-4' /> Duplicate
                 </DropdownMenuItem>
-                {['accepted', 'sent', 'viewed'].includes(quotation.status) && (
-                  <DropdownMenuItem
-                    onClick={() => {
-                      navigate({ to: `/quotations/${quotation.id}/convert` })
-                    }}
-                  >
-                    <FileText className='me-2 h-4 w-4' /> Convert to Invoice
-                  </DropdownMenuItem>
-                )}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem variant='destructive' onClick={handleDelete}>
+                <DropdownMenuItem
+                  variant='destructive'
+                  onClick={() => setDeleteOpen(true)}
+                >
                   <Trash2 className='me-2 h-4 w-4' /> Delete
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -187,6 +196,53 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
       </Header>
 
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
+        {/* Banner for Status */}
+        {isConverted && (
+          <div className='flex items-center gap-3 rounded-lg border border-green-200 bg-green-50 p-4 text-green-800'>
+            <div className='rounded-full bg-green-100 p-1'>
+              <ArrowRightLeft className='h-4 w-4' />
+            </div>
+            <div className='flex-1 text-sm'>
+              <p className='font-bold'>Quotation converted to invoice</p>
+              <p className='text-xs opacity-90'>
+                This quotation is now an active invoice and cannot be modified.
+              </p>
+            </div>
+            <Button
+              size='sm'
+              variant='outline'
+              className='h-8 border-green-200 bg-white hover:bg-green-50'
+              asChild
+            >
+              <Link to='/invoices'>View Invoice</Link>
+            </Button>
+          </div>
+        )}
+
+        {isExpired && !isConverted && (
+          <div className='flex items-center gap-3 rounded-lg border border-destructive/20 bg-destructive/5 p-4 text-destructive'>
+            <div className='rounded-full bg-destructive/10 p-1'>
+              <Calendar className='h-4 w-4' />
+            </div>
+            <div className='flex-1 text-sm'>
+              <p className='font-bold text-destructive'>Quotation expired</p>
+              <p className='text-xs opacity-90'>
+                The validity date for this quotation has passed.
+              </p>
+            </div>
+            <Button
+              size='sm'
+              variant='outline'
+              className='h-8 border-destructive/20 bg-white hover:bg-destructive/5'
+              onClick={() =>
+                navigate({ to: `/quotations/${quotation.id}/edit` })
+              }
+            >
+              Extend Date
+            </Button>
+          </div>
+        )}
+
         {/* Quick Info Summary */}
         <div className='grid grid-cols-1 gap-4 lg:grid-cols-3'>
           <div className='flex flex-col gap-4 lg:col-span-2'>
@@ -231,17 +287,8 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
                         </span>
                       </div>
                       <div className='flex justify-between text-sm'>
-                        <span className='text-muted-foreground'>Validity</span>
-                        <Badge
-                          variant={
-                            daysRemaining <= 0 ? 'destructive' : 'secondary'
-                          }
-                          className='h-5 px-1.5 text-[10px]'
-                        >
-                          {daysRemaining > 0
-                            ? `${daysRemaining} days left`
-                            : 'Expired'}
-                        </Badge>
+                        <span className='text-muted-foreground'>Status</span>
+                        <StatusBadge status={quotation.status || 'draft'} />
                       </div>
                     </div>
                   </div>
@@ -255,28 +302,36 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
               Total Amount
             </h3>
             <div className='flex items-baseline gap-2'>
-              <span className='text-3xl font-black tracking-tight'>
-                {formatCurrency(quotation.total, quotation.currency ?? 'USD')}
+              <span className='text-3xl font-black tracking-tight text-primary'>
+                {formatCurrency(
+                  quotation.total ?? 0,
+                  quotation.currency ?? 'USD'
+                )}
               </span>
               <span className='text-xs font-medium text-muted-foreground uppercase'>
                 {quotation.currency}
               </span>
             </div>
-            <div className='mt-4 flex items-center gap-2 border-t pt-4'>
-              <div className='flex flex-col'>
-                <span className='text-[10px] text-muted-foreground uppercase'>
-                  Status
+            <div className='mt-4 flex flex-col gap-2 border-t pt-4'>
+              <div className='flex justify-between text-xs'>
+                <span className='text-muted-foreground uppercase'>
+                  Subtotal
                 </span>
-                <span className='text-xs font-bold capitalize'>
-                  {quotation.status}
+                <span className='font-bold'>
+                  {formatCurrency(
+                    quotation.subtotal ?? 0,
+                    quotation.currency ?? 'USD'
+                  )}
                 </span>
               </div>
-              <Separator orientation='vertical' className='mx-2 h-8' />
-              <div className='flex flex-col'>
-                <span className='text-[10px] text-muted-foreground uppercase'>
-                  Version
+              <div className='flex justify-between text-xs'>
+                <span className='text-muted-foreground uppercase'>Tax</span>
+                <span className='font-bold'>
+                  {formatCurrency(
+                    quotation.tax_amount ?? 0,
+                    quotation.currency ?? 'USD'
+                  )}
                 </span>
-                <span className='text-xs font-bold'>{quotation.version}</span>
               </div>
             </div>
           </Card>
@@ -288,7 +343,7 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
             <div className='flex items-center justify-between'>
               <CardTitle className='text-base font-bold'>Line Items</CardTitle>
               <Badge variant='outline' className='font-mono text-[10px]'>
-                {quotation.line_items.length} Items
+                {((quotation.line_items as any[]) || []).length} Items
               </Badge>
             </div>
           </CardHeader>
@@ -309,58 +364,51 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {quotation.line_items.map(
-                    (item: import('@/lib/types').QuotationItem) => (
-                      <TableRow key={item.id}>
-                        <TableCell className='font-medium'>
-                          {item.description}
-                        </TableCell>
-                        <TableCell className='text-right'>
-                          {item.quantity}
-                        </TableCell>
-                        <TableCell className='text-right'>
-                          {formatCurrency(
-                            item.unit_price,
-                            quotation.currency ?? 'USD'
-                          )}
-                        </TableCell>
-                        <TableCell className='text-right font-bold'>
-                          {formatCurrency(
-                            item.amount,
-                            quotation.currency ?? 'USD'
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    )
-                  )}
+                  {((quotation.line_items as any[]) || []).map((item: any) => (
+                    <TableRow key={item.id}>
+                      <TableCell className='font-medium'>
+                        {item.description}
+                      </TableCell>
+                      <TableCell className='text-right'>
+                        {item.quantity}
+                      </TableCell>
+                      <TableCell className='text-right'>
+                        {formatCurrency(
+                          item.unit_price,
+                          quotation.currency ?? 'USD'
+                        )}
+                      </TableCell>
+                      <TableCell className='text-right font-bold'>
+                        {formatCurrency(
+                          item.amount,
+                          quotation.currency ?? 'USD'
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
                 </TableBody>
               </Table>
             </div>
 
             {/* Mobile List View */}
             <div className='flex flex-col divide-y sm:hidden'>
-              {quotation.line_items.map(
-                (item: import('@/lib/types').QuotationItem) => (
-                  <div key={item.id} className='flex flex-col p-4'>
-                    <p className='text-sm font-bold'>{item.description}</p>
-                    <div className='mt-2 flex items-center justify-between'>
-                      <div className='text-xs text-muted-foreground'>
-                        {item.quantity} &times;{' '}
-                        {formatCurrency(
-                          item.unit_price,
-                          quotation.currency ?? 'USD'
-                        )}
-                      </div>
-                      <div className='font-bold'>
-                        {formatCurrency(
-                          item.amount,
-                          quotation.currency ?? 'USD'
-                        )}
-                      </div>
+              {((quotation.line_items as any[]) || []).map((item: any) => (
+                <div key={item.id} className='flex flex-col p-4'>
+                  <p className='text-sm font-bold'>{item.description}</p>
+                  <div className='mt-2 flex items-center justify-between'>
+                    <div className='text-xs text-muted-foreground'>
+                      {item.quantity} &times;{' '}
+                      {formatCurrency(
+                        item.unit_price,
+                        quotation.currency ?? 'USD'
+                      )}
+                    </div>
+                    <div className='font-bold'>
+                      {formatCurrency(item.amount, quotation.currency ?? 'USD')}
                     </div>
                   </div>
-                )
-              )}
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>
@@ -378,36 +426,31 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
                 <span>Subtotal</span>
                 <span className='font-medium text-foreground'>
                   {formatCurrency(
-                    quotation.subtotal,
+                    quotation.subtotal ?? 0,
                     quotation.currency ?? 'USD'
                   )}
                 </span>
               </div>
-              {quotation.discount_value > 0 && (
+              {(quotation.discount_value ?? 0) > 0 && (
                 <div className='flex justify-between text-sm text-destructive'>
-                  <span>
-                    Discount (
-                    {quotation.discount_type === 'percentage'
-                      ? `${quotation.discount_value}%`
-                      : 'fixed'}
-                    )
-                  </span>
+                  <span>Discount</span>
                   <span className='font-medium'>
                     -
                     {formatCurrency(
                       quotation.discount_type === 'percentage'
-                        ? quotation.subtotal * (quotation.discount_value / 100)
-                        : quotation.discount_value,
+                        ? (quotation.subtotal ?? 0) *
+                            ((quotation.discount_value ?? 0) / 100)
+                        : (quotation.discount_value ?? 0),
                       quotation.currency ?? 'USD'
                     )}
                   </span>
                 </div>
               )}
               <div className='flex justify-between text-sm text-muted-foreground'>
-                <span>Tax ({quotation.tax_rate}%)</span>
+                <span>Tax ({quotation.tax_rate ?? 0}%)</span>
                 <span className='font-medium text-foreground'>
                   {formatCurrency(
-                    quotation.tax_amount,
+                    quotation.tax_amount ?? 0,
                     quotation.currency ?? 'USD'
                   )}
                 </span>
@@ -416,14 +459,16 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
               <div className='flex justify-between text-lg font-black'>
                 <span>Total</span>
                 <span className='text-primary'>
-                  {formatCurrency(quotation.total, quotation.currency ?? 'USD')}
+                  {formatCurrency(
+                    quotation.total ?? 0,
+                    quotation.currency ?? 'USD'
+                  )}
                 </span>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Notes & Terms */}
         {quotation.notes && (
           <Card>
             <CardHeader>
@@ -446,49 +491,29 @@ function QuotationDetail({ id, now }: { id: string; now: number }) {
             </CardContent>
           </Card>
         )}
-
-        {/* Metadata */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Metadata</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className='grid grid-cols-2 gap-2 text-sm md:grid-cols-4'>
-              <div>
-                <p className='text-muted-foreground'>Created</p>
-                <p>{formatDate(quotation.created_at)}</p>
-              </div>
-              <div>
-                <p className='text-muted-foreground'>Updated</p>
-                <p>{formatDate(quotation.updated_at)}</p>
-              </div>
-              <div>
-                <p className='text-muted-foreground'>Sent</p>
-                <p>{quotation.sent_at ? formatDate(quotation.sent_at) : '—'}</p>
-              </div>
-              <div>
-                <p className='text-muted-foreground'>Viewed</p>
-                <p>
-                  {quotation.viewed_at ? formatDate(quotation.viewed_at) : '—'}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
       </Main>
-
-      <DeleteQuotationDialog
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
-        quotation={selectedQuotation as import('@/lib/types').Quotation | null}
-      />
 
       <ShareDialog
         open={shareOpen}
         onOpenChange={setShareOpen}
         entityType='quotation'
         entityId={quotation?.id ?? ''}
-        existingToken={quotation?.share_token ?? undefined}
+        existingToken={
+          (quotation as Record<string, unknown>)?.share_token as
+            | string
+            | undefined
+        }
+      />
+
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title='Delete Quotation'
+        desc='Are you sure you want to delete this quotation? This action cannot be undone.'
+        confirmText='Delete'
+        variant='destructive'
+        isLoading={deleteMutation.isPending}
+        handleConfirm={handleDelete}
       />
     </>
   )
@@ -500,6 +525,5 @@ export const Route = createFileRoute('/_authenticated/quotations/$id/')({
 
 function QuotationDetailPage() {
   const { id } = Route.useParams()
-  // eslint-disable-next-line react-hooks/purity
-  return <QuotationDetail id={id} now={Date.now()} />
+  return <QuotationDetail id={id} />
 }
