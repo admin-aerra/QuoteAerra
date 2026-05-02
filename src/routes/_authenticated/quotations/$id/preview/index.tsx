@@ -3,7 +3,6 @@ import { format, isPast } from 'date-fns'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { ArrowLeft, Printer, Download } from 'lucide-react'
 import { formatDate, formatCurrency } from '@/lib/formatters'
-import { downloadQuotationPDF } from '@/lib/pdf/quotation-pdf'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -40,7 +39,7 @@ function QuotationPreview({ id }: { id: string }) {
   }
 
   const handleDownloadPdf = () => {
-    downloadQuotationPDF(quotation as any)
+    window.open(`/quotations/${id}/export`, '_blank')
   }
 
   return (
@@ -337,7 +336,7 @@ function QuotationPreview({ id }: { id: string }) {
           {/* Footer */}
           <div className='mt-20 border-t border-muted pt-8 text-center'>
             <p className='text-[10px] font-bold tracking-widest text-muted-foreground uppercase'>
-              Generated via QMaker &middot; {format(new Date(), 'dd MMM yyyy')}
+              Generated via Aerra &middot; {format(new Date(), 'dd MMM yyyy')}
             </p>
           </div>
         </div>

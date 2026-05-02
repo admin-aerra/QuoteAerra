@@ -1,6 +1,6 @@
-# Project Overview: QMaker (client-v2)
+# Project Overview: Aerra (client-v2)
 
-QMaker is a comprehensive Quotation & Invoice Management System designed for small-to-medium businesses. It facilitates the creation, management, and tracking of quotations, invoices, recurring invoices, and credit notes.
+Aerra is a comprehensive Quotation & Invoice Management System designed for small-to-medium businesses. It facilitates the creation, management, and tracking of quotations, invoices, recurring invoices, and credit notes.
 
 ## Core Technologies
 - **Frontend Framework:** React 19 (TypeScript)

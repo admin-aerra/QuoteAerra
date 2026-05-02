@@ -344,7 +344,7 @@ function InvoicePreview({ id }: { id: string }) {
           {/* Footer */}
           <div className='mt-20 border-t border-muted pt-8 text-center'>
             <p className='text-[10px] font-bold tracking-widest text-muted-foreground uppercase'>
-              Generated via QMaker &middot; {format(new Date(), 'dd MMM yyyy')}
+              Generated via Aerra &middot; {format(new Date(), 'dd MMM yyyy')}
             </p>
           </div>
         </div>

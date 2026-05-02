@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 
 const BUCKETS = [
   {
@@ -95,15 +96,53 @@ function calculateAgingBuckets(invoices: Invoice[]): AgingSummary {
 
 interface AgingSummaryCardsProps {
   invoices: Invoice[]
+  isLoading?: boolean
 }
 
-export function AgingSummaryCards({ invoices }: AgingSummaryCardsProps) {
+export function AgingSummaryCards({
+  invoices,
+  isLoading,
+}: AgingSummaryCardsProps) {
   const summary = useMemo(() => calculateAgingBuckets(invoices), [invoices])
 
   const totalOutstanding = BUCKETS.reduce(
     (sum, b) => sum + summary[b.key].total,
     0
   )
+
+  if (isLoading) {
+    return (
+      <>
+        {/* Total Outstanding Skeleton */}
+        <Card className='border-2'>
+          <CardHeader className='pb-2'>
+            <Skeleton className='h-4 w-32' />
+            <Skeleton className='mt-1 h-3 w-48' />
+          </CardHeader>
+          <CardContent>
+            <Skeleton className='h-9 w-40' />
+            <Skeleton className='mt-2 h-4 w-32' />
+          </CardContent>
+        </Card>
+
+        {/* Bucket Cards Skeleton */}
+        <div className='grid grid-cols-1 gap-4 max-md:grid-cols-1 sm:grid-cols-2 lg:grid-cols-5'>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Card key={i}>
+              <CardHeader className='pb-2'>
+                <Skeleton className='h-4 w-24' />
+                <Skeleton className='mt-1 h-3 w-32' />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className='h-8 w-28' />
+                <Skeleton className='mt-2 h-4 w-20' />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </>
+    )
+  }
 
   return (
     <>

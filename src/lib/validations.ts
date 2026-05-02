@@ -1,5 +1,5 @@
 // ========================================
-// QMaker Shared Validation Schemas (Zod)
+// Aerra Shared Validation Schemas (Zod)
 // ========================================
 import { z } from 'zod'
 

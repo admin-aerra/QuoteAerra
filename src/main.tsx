@@ -15,6 +15,7 @@ import { supabase } from '@/lib/supabase/client'
 import { DirectionProvider } from './context/direction-provider'
 import { FontProvider } from './context/font-provider'
 import { ThemeProvider } from './context/theme-provider'
+import { SearchProvider } from './context/search-provider'
 // Generated Routes
 import { routeTree } from './routeTree.gen'
 // Styles
@@ -135,7 +136,9 @@ if (!rootElement.innerHTML) {
         <ThemeProvider>
           <FontProvider>
             <DirectionProvider>
-              <RouterProvider router={router} />
+              <SearchProvider>
+                <RouterProvider router={router} />
+              </SearchProvider>
             </DirectionProvider>
           </FontProvider>
         </ThemeProvider>

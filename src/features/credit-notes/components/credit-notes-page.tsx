@@ -20,14 +20,23 @@ export function CreditNotes() {
       </Header>
 
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <div className='flex flex-wrap items-end justify-between gap-2'>
-          <div>
-            <h2 className='text-2xl font-bold tracking-tight'>Credit Notes</h2>
-            <p className='text-muted-foreground'>
-              Manage credit notes for invoices and refunds.
-            </p>
+        <div className='flex items-end justify-between gap-2'>
+          <div className='flex flex-1 flex-col gap-2'>
+            <div className='flex items-center justify-between gap-2'>
+              <div className='flex flex-col gap-1'>
+                <h2 className='text-2xl font-bold tracking-tight'>Credit Notes</h2>
+                <p className='text-muted-foreground'>
+                  Manage credit notes for invoices and refunds.
+                </p>
+              </div>
+              <div className='sm:hidden'>
+                <CreditNotesPrimaryButtons iconOnly />
+              </div>
+            </div>
           </div>
-          <CreditNotesPrimaryButtons />
+          <div className='hidden sm:block'>
+            <CreditNotesPrimaryButtons />
+          </div>
         </div>
         <CreditNotesTable />
       </Main>

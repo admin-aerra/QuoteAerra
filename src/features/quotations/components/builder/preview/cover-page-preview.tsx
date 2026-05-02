@@ -32,7 +32,7 @@ export function CoverPreview({ section }: { section: ProposalSection }) {
 
   return (
     <div
-      className='relative flex min-h-[297mm] w-full flex-col overflow-hidden bg-white font-(family-name:--p-body-font) text-slate-950'
+      className='light relative flex min-h-[297mm] w-full flex-col overflow-hidden bg-white font-(family-name:--p-body-font) text-slate-950'
       aria-label={`Cover page for ${data.projectTitle || 'Project Proposal'}`}
     >
       <header

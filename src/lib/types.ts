@@ -1,5 +1,5 @@
 // ========================================
-// QMaker Shared TypeScript Types
+// Aerra Shared TypeScript Types
 // ========================================
 
 // --- Auth ---

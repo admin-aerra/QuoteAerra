@@ -14,7 +14,6 @@ import {
   Eye,
   Copy,
   Download,
-  Loader2,
 } from 'lucide-react'
 import type { Quotation } from '@/lib/types'
 import { Button } from '@/components/ui/button'
@@ -33,7 +32,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
+import {
+  DataTablePagination,
+  DataTableSkeleton,
+  DataTableToolbar,
+} from '@/components/data-table'
 import { DataTable } from '@/components/data-table/data-table'
 import { createColumns } from '../data/columns'
 import { type QuotationData, useQuotations } from '../hooks/use-quotations'
@@ -147,8 +150,8 @@ export function QuotationsTable() {
     navigate({ to: '/quotations/new' })
   }
 
-  const handleDownloadPdf = (_item: QuotationData) => {
-    // TODO: PDF download
+  const handleDownloadPdf = (item: QuotationData) => {
+    window.open(`/quotations/${item.id}/export`, '_blank')
   }
 
   const columns: ColumnDef<QuotationData>[] = [
@@ -205,14 +208,6 @@ export function QuotationsTable() {
     setStatusFilter(statusFilterValue ?? null)
   }, [table.getState().columnFilters, table])
 
-  if (isLoading) {
-    return (
-      <div className='flex h-[450px] w-full items-center justify-center'>
-        <Loader2 className='h-8 w-8 animate-spin text-primary' />
-      </div>
-    )
-  }
-
   return (
     <div className='flex flex-1 flex-col gap-4'>
       <DataTableToolbar
@@ -245,37 +240,41 @@ export function QuotationsTable() {
               </TableRow>
             ))}
           </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && 'selected'}
-                  onDoubleClick={() =>
-                    navigate({ to: `/quotations/${row.original.id}` })
-                  }
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
-                    </TableCell>
-                  ))}
+          {isLoading ? (
+            <DataTableSkeleton columnCount={columns.length} />
+          ) : (
+            <TableBody>
+              {table.getRowModel().rows?.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && 'selected'}
+                    onDoubleClick={() =>
+                      navigate({ to: `/quotations/${row.original.id}` })
+                    }
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext()
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length}
+                    className='h-24 text-center'
+                  >
+                    No quotations found.
+                  </TableCell>
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className='h-24 text-center'
-                >
-                  No quotations found.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
+              )}
+            </TableBody>
+          )}
         </Table>
       </DataTable>
       <DataTablePagination table={table} />
