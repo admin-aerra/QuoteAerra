@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { format, parseISO, addDays } from 'date-fns'
-import { useForm, FormProvider, type DefaultValues } from 'react-hook-form'
+import { useForm, FormProvider, type DefaultValues, type SubmitHandler, type Resolver } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { Loader2, ArrowLeft } from 'lucide-react'
@@ -131,8 +131,8 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
     }
   }, [initialData, defaultCurrency, defaultCountry])
 
-  const form = useForm<QuotationFormValues>({
-    resolver: zodResolver(quotationFormSchema),
+  const form = useForm<QuotationFormValues, any, QuotationFormValues>({
+    resolver: zodResolver(quotationFormSchema) as Resolver<QuotationFormValues>,
     defaultValues,
     mode: 'onChange',
   })
@@ -178,7 +178,7 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
     form.setValue('client_address', client.address)
   }
 
-  function handleSubmit(data: QuotationFormValues) {
+  const handleSubmit: SubmitHandler<QuotationFormValues> = (data) => {
     const quotationData: QuotationInsertInput = {
       number:
         initialData?.number ||
