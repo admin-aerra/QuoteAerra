@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { logAudit } from '@/lib/audit-logger'
 import { generateDocumentNumber } from '@/lib/document-number'
+import { handleServerError } from '@/lib/handle-server-error'
 import { supabase } from '@/lib/supabase/client'
 import type { Database } from '@/lib/supabase/database.types'
 
@@ -129,7 +130,7 @@ export function useCreateQuotation() {
       toast.success('Quotation created successfully')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to create quotation')
+      handleServerError(error, 'Failed to create quotation')
     },
   })
 }
@@ -169,7 +170,7 @@ export function useUpdateQuotation(id?: string) {
       toast.success('Quotation updated successfully')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to update quotation')
+      handleServerError(error, 'Failed to update quotation')
     },
   })
 }
@@ -194,7 +195,7 @@ export function useDeleteQuotation() {
       toast.success('Quotation deleted successfully')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to delete quotation')
+      handleServerError(error, 'Failed to delete quotation')
     },
   })
 }
@@ -292,7 +293,7 @@ export function useConvertToInvoice() {
       toast.success('Quotation converted to invoice')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to convert quotation')
+      handleServerError(error, 'Failed to convert quotation')
     },
   })
 }

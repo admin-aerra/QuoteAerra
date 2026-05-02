@@ -4,6 +4,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { logAudit } from '@/lib/audit-logger'
+import { handleServerError } from '@/lib/handle-server-error'
 import { supabase } from '@/lib/supabase/client'
 import type { Database } from '@/lib/supabase/database.types'
 
@@ -127,7 +128,7 @@ export function useCreateInvoice() {
       toast.success('Invoice created successfully')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to create invoice')
+      handleServerError(error, 'Failed to create invoice')
     },
   })
 }
@@ -160,7 +161,7 @@ export function useUpdateInvoice(id: string) {
       toast.success('Invoice updated successfully')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to update invoice')
+      handleServerError(error, 'Failed to update invoice')
     },
   })
 }
@@ -185,7 +186,7 @@ export function useDeleteInvoice() {
       toast.success('Invoice deleted successfully')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to delete invoice')
+      handleServerError(error, 'Failed to delete invoice')
     },
   })
 }
@@ -266,7 +267,7 @@ export function useRecordPayment() {
       toast.success('Payment recorded successfully')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to record payment')
+      handleServerError(error, 'Failed to record payment')
     },
   })
 }
@@ -307,7 +308,7 @@ export function useMarkAsPaid() {
       toast.success('Invoice marked as paid')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to mark invoice as paid')
+      handleServerError(error, 'Failed to mark invoice as paid')
     },
   })
 }

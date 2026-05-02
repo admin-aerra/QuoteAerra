@@ -3,6 +3,7 @@
 // ========================================
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { handleServerError } from '@/lib/handle-server-error'
 import { supabase } from '@/lib/supabase/client'
 import type { Database } from '@/lib/supabase/database.types'
 
@@ -57,7 +58,7 @@ export function useUpsertSettings() {
       toast.success('Settings saved successfully')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to save settings')
+      handleServerError(error, 'Failed to save settings')
     },
   })
 }

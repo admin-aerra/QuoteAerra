@@ -3,6 +3,7 @@
 // ========================================
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { handleServerError } from '@/lib/handle-server-error'
 import { supabase } from '@/lib/supabase/client'
 import type { Json } from '@/lib/supabase/database.types'
 
@@ -87,7 +88,7 @@ export function useCreateTemplate() {
       toast.success('Template created')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to create template')
+      handleServerError(error, 'Failed to create template')
     },
   })
 }
@@ -112,7 +113,7 @@ export function useUpdateTemplate(id: string) {
       toast.success('Template updated')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to update template')
+      handleServerError(error, 'Failed to update template')
     },
   })
 }
@@ -131,7 +132,7 @@ export function useDeleteTemplate() {
       toast.success('Template deleted')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to delete template')
+      handleServerError(error, 'Failed to delete template')
     },
   })
 }

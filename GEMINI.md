@@ -53,6 +53,37 @@ The project uses **Bun** as the primary package manager.
 - `src/stores/auth-store.ts`: Global authentication state.
 - `src/styles/theme.css`: Global theme and Tailwind 4 configuration.
 
+## AI Behavioral Guidelines
+
+These guidelines are designed to reduce common AI coding mistakes and ensure high-quality, maintainable code.
+
+### 1. Think Before Coding
+**Don't assume. Don't hide confusion. Surface tradeoffs.**
+- Before implementing, state assumptions explicitly. If uncertain, ask for clarification.
+- Present multiple interpretations if they exist - don't pick silently.
+- Push back if a simpler approach exists or if the request is overcomplicated.
+- Stop and ask if something is unclear.
+
+### 2. Simplicity First
+**Minimum code that solves the problem. Nothing speculative.**
+- No features beyond what was explicitly requested.
+- Avoid abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't asked for.
+- If a senior engineer would say it's overcomplicated, simplify it.
+
+### 3. Surgical Changes
+**Touch only what you must. Clean up only your own mess.**
+- Match existing style and patterns exactly.
+- Don't "improve" adjacent code, comments, or formatting unless directly related to the task.
+- Remove imports/variables/functions that *your* changes made unused.
+- Do not remove pre-existing dead code unless explicitly asked.
+
+### 4. Goal-Driven Execution
+**Define success criteria. Loop until verified.**
+- Transform tasks into verifiable goals (e.g., "Write tests for invalid inputs, then make them pass").
+- For multi-step tasks, follow a clear Plan -> Act -> Validate loop.
+- Every change must be verified through testing or project-specific standards.
+
 ## graphify
 
 This project has a graphify knowledge graph at graphify-out/.
