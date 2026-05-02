@@ -24,7 +24,9 @@ export function Quotations() {
           <div className='flex flex-1 flex-col gap-2'>
             <div className='flex items-center justify-between gap-2'>
               <div className='flex flex-col gap-1'>
-                <h2 className='text-2xl font-bold tracking-tight'>Quotations</h2>
+                <h2 className='text-2xl font-bold tracking-tight'>
+                  Quotations
+                </h2>
                 <p className='text-muted-foreground'>
                   Create, manage, and track business quotations.
                 </p>

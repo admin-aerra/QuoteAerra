@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo, useCallback } from 'react'
 import {
   type ColumnDef,
   type VisibilityState,
@@ -91,35 +91,47 @@ export function ClientsTable() {
   const [statusFilter, setStatusFilter] = useState<string | null>(null)
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 })
 
-  const { data, isLoading, isFetching } = useClients({
+  const { data, isLoading } = useClients({
     page: pagination.pageIndex,
     pageSize: pagination.pageSize,
     search: globalFilter || undefined,
     status: statusFilter,
   })
 
-  const clients = data?.data ?? []
+  const clients = useMemo(() => data?.data ?? [], [data?.data])
   const totalRows = data?.count ?? 0
 
-  const handleView = (item: ClientData) => {
-    setCurrentClient(item as import('@/lib/types').Client)
-    setOpen(true)
-  }
+  const handleView = useCallback(
+    (item: ClientData) => {
+      setCurrentClient(item as import('@/lib/types').Client)
+      setOpen(true)
+    },
+    [setCurrentClient, setOpen]
+  )
 
-  const handleEdit = (item: ClientData) => {
-    setCurrentClient(item as import('@/lib/types').Client)
-    setOpen(true)
-  }
+  const handleEdit = useCallback(
+    (item: ClientData) => {
+      setCurrentClient(item as import('@/lib/types').Client)
+      setOpen(true)
+    },
+    [setCurrentClient, setOpen]
+  )
 
-  const handleDelete = (item: ClientData) => {
-    setCurrentClient(item as import('@/lib/types').Client)
-    setDeleteOpen(true)
-  }
+  const handleDelete = useCallback(
+    (item: ClientData) => {
+      setCurrentClient(item as import('@/lib/types').Client)
+      setDeleteOpen(true)
+    },
+    [setCurrentClient, setDeleteOpen]
+  )
 
-  const columns = [
-    ...getClientColumns<ClientData>(),
-    getActionsColumn<ClientData>(handleView, handleEdit, handleDelete),
-  ]
+  const columns = useMemo(
+    () => [
+      ...getClientColumns<ClientData>(),
+      getActionsColumn<ClientData>(handleView, handleEdit, handleDelete),
+    ],
+    [handleView, handleEdit, handleDelete]
+  )
 
   const table = useReactTable({
     data: clients,
@@ -147,7 +159,7 @@ export function ClientsTable() {
       | string
       | undefined
     setStatusFilter(statusFilterValue ?? null)
-  }, [table.getState().columnFilters, table])
+  }, [table])
 
   return (
     <div className='flex flex-1 flex-col gap-4'>

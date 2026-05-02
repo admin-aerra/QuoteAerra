@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo, useCallback } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import {
   type ColumnDef,
@@ -128,57 +128,79 @@ export function QuotationsTable() {
     status: statusFilter,
   })
 
-  const quotations = data?.data ?? []
+  const quotations = useMemo(() => data?.data ?? [], [data?.data])
   const totalRows = data?.count ?? 0
 
-  const handleView = (item: QuotationData) => {
-    navigate({ to: `/quotations/${item.id}` })
-  }
+  const handleView = useCallback(
+    (item: QuotationData) => {
+      navigate({ to: `/quotations/${item.id}` })
+    },
+    [navigate]
+  )
 
-  const handleEdit = (item: QuotationData) => {
-    if (item.status === 'draft') {
-      navigate({ to: `/quotations/${item.id}/edit` })
-    }
-  }
+  const handleEdit = useCallback(
+    (item: QuotationData) => {
+      if (item.status === 'draft') {
+        navigate({ to: `/quotations/${item.id}/edit` })
+      }
+    },
+    [navigate]
+  )
 
-  const handleDelete = (item: QuotationData) => {
-    setDeleteTarget(item as unknown as Quotation)
-    setDeleteOpen(true)
-  }
+  const handleDelete = useCallback(
+    (item: QuotationData) => {
+      setDeleteTarget(item as unknown as Quotation)
+      setDeleteOpen(true)
+    },
+    [setDeleteTarget, setDeleteOpen]
+  )
 
-  const handleDuplicate = (_item: QuotationData) => {
-    navigate({ to: '/quotations/new' })
-  }
+  const handleDuplicate = useCallback(
+    (_item: QuotationData) => {
+      navigate({ to: '/quotations/new' })
+    },
+    [navigate]
+  )
 
-  const handleDownloadPdf = (item: QuotationData) => {
+  const handleDownloadPdf = useCallback((item: QuotationData) => {
     window.open(`/quotations/${item.id}/export`, '_blank')
-  }
+  }, [])
 
-  const columns: ColumnDef<QuotationData>[] = [
-    ...(createColumns({
-      onEdit: (q) => {
-        const item = quotations.find((i) => i.id === (q as { id: string }).id)
-        if (item) handleEdit(item as QuotationData)
-      },
-      onDelete: (q) => {
-        const item = quotations.find((i) => i.id === (q as { id: string }).id)
-        if (item) handleDelete(item as QuotationData)
-      },
-      onView: (q) => {
-        const item = quotations.find((i) => i.id === (q as { id: string }).id)
-        if (item) handleView(item as QuotationData)
-      },
-      onDuplicate: () => handleDuplicate({} as QuotationData),
-      onDownloadPdf: () => handleDownloadPdf({} as QuotationData),
-    }) as ColumnDef<QuotationData>[]),
-    getActionsColumn<QuotationData>(
+  const columns = useMemo<ColumnDef<QuotationData>[]>(
+    () => [
+      ...(createColumns({
+        onEdit: (q) => {
+          const item = quotations.find((i) => i.id === (q as { id: string }).id)
+          if (item) handleEdit(item as QuotationData)
+        },
+        onDelete: (q) => {
+          const item = quotations.find((i) => i.id === (q as { id: string }).id)
+          if (item) handleDelete(item as QuotationData)
+        },
+        onView: (q) => {
+          const item = quotations.find((i) => i.id === (q as { id: string }).id)
+          if (item) handleView(item as QuotationData)
+        },
+        onDuplicate: () => handleDuplicate({} as QuotationData),
+        onDownloadPdf: () => handleDownloadPdf({} as QuotationData),
+      }) as ColumnDef<QuotationData>[]),
+      getActionsColumn<QuotationData>(
+        handleView,
+        handleEdit,
+        handleDelete,
+        handleDuplicate,
+        handleDownloadPdf
+      ),
+    ],
+    [
+      quotations,
       handleView,
       handleEdit,
       handleDelete,
       handleDuplicate,
-      handleDownloadPdf
-    ),
-  ]
+      handleDownloadPdf,
+    ]
+  )
 
   const table = useReactTable({
     data: quotations,
@@ -206,7 +228,7 @@ export function QuotationsTable() {
       | string
       | undefined
     setStatusFilter(statusFilterValue ?? null)
-  }, [table.getState().columnFilters, table])
+  }, [table])
 
   return (
     <div className='flex flex-1 flex-col gap-4'>

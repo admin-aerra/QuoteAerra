@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo, useCallback } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import {
   type ColumnDef,
@@ -132,59 +132,82 @@ export function InvoicesTable() {
     status: statusFilter,
   })
 
-  const invoices = data?.data ?? []
+  const invoices = useMemo(() => data?.data ?? [], [data?.data])
   const totalRows = data?.count ?? 0
 
-  const handleView = (item: InvoiceData) => {
-    navigate({ to: `/invoices/${item.id}` })
-  }
+  const handleView = useCallback(
+    (item: InvoiceData) => {
+      navigate({ to: `/invoices/${item.id}` })
+    },
+    [navigate]
+  )
 
-  const handleEdit = (item: InvoiceData) => {
-    if (item.status === 'draft') {
-      navigate({ to: `/invoices/${item.id}/edit` })
-    }
-  }
+  const handleEdit = useCallback(
+    (item: InvoiceData) => {
+      if (item.status === 'draft') {
+        navigate({ to: `/invoices/${item.id}/edit` })
+      }
+    },
+    [navigate]
+  )
 
-  const handleDelete = (_item: InvoiceData) => {
+  const handleDelete = useCallback((_item: InvoiceData) => {
     // TODO: Open delete dialog
-  }
+  }, [])
 
-  const handleDuplicate = (_item: InvoiceData) => {
-    navigate({ to: '/invoices/new' })
-  }
+  const handleDuplicate = useCallback(
+    (_item: InvoiceData) => {
+      navigate({ to: '/invoices/new' })
+    },
+    [navigate]
+  )
 
-  const handleRecordPayment = (item: InvoiceData) => {
-    navigate({ to: `/invoices/${item.id}/payment` })
-  }
+  const handleRecordPayment = useCallback(
+    (item: InvoiceData) => {
+      navigate({ to: `/invoices/${item.id}/payment` })
+    },
+    [navigate]
+  )
 
-  const handleDownloadPdf = (_item: InvoiceData) => {
+  const handleDownloadPdf = useCallback((_item: InvoiceData) => {
     // TODO: PDF download
-  }
+  }, [])
 
-  const columns: ColumnDef<InvoiceData>[] = [
-    ...(createColumns({
-      onEdit: (q) => {
-        const item = invoices.find((i) => i.id === (q as { id: string }).id)
-        if (item) handleEdit(item)
-      },
-      onDelete: () => handleDelete({} as InvoiceData),
-      onView: (q) => {
-        const item = invoices.find((i) => i.id === (q as { id: string }).id)
-        if (item) handleView(item)
-      },
-      onDuplicate: () => handleDuplicate({} as InvoiceData),
-      onRecordPayment: () => handleRecordPayment({} as InvoiceData),
-      onDownloadPdf: () => handleDownloadPdf({} as InvoiceData),
-    }) as ColumnDef<InvoiceData>[]),
-    getActionsColumn<InvoiceData>(
+  const columns = useMemo<ColumnDef<InvoiceData>[]>(
+    () => [
+      ...(createColumns({
+        onEdit: (q) => {
+          const item = invoices.find((i) => i.id === (q as { id: string }).id)
+          if (item) handleEdit(item)
+        },
+        onDelete: () => handleDelete({} as InvoiceData),
+        onView: (q) => {
+          const item = invoices.find((i) => i.id === (q as { id: string }).id)
+          if (item) handleView(item)
+        },
+        onDuplicate: () => handleDuplicate({} as InvoiceData),
+        onRecordPayment: () => handleRecordPayment({} as InvoiceData),
+        onDownloadPdf: () => handleDownloadPdf({} as InvoiceData),
+      }) as ColumnDef<InvoiceData>[]),
+      getActionsColumn<InvoiceData>(
+        handleView,
+        handleEdit,
+        handleDelete,
+        handleDuplicate,
+        handleRecordPayment,
+        handleDownloadPdf
+      ),
+    ],
+    [
+      invoices,
       handleView,
       handleEdit,
       handleDelete,
       handleDuplicate,
       handleRecordPayment,
-      handleDownloadPdf
-    ),
-  ]
+      handleDownloadPdf,
+    ]
+  )
 
   const table = useReactTable({
     data: invoices,
@@ -211,7 +234,7 @@ export function InvoicesTable() {
       | string
       | undefined
     setStatusFilter(statusFilterValue ?? null)
-  }, [table.getState().columnFilters, table])
+  }, [table])
 
   return (
     <div className='flex flex-1 flex-col gap-4'>

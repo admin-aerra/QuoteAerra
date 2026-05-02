@@ -80,7 +80,7 @@ export function useCreateClient() {
       } = await supabase.auth.getUser()
       if (!user) throw new Error('Not authenticated')
 
-      const { data: result, error } = await (supabase as any)
+      const { data: result, error } = await supabase
         .from('clients')
         .insert({ ...data, user_id: user.id })
         .select()
@@ -111,7 +111,7 @@ export function useUpdateClient(id: string) {
 
   return useMutation({
     mutationFn: async (data: ClientUpdate) => {
-      const { data: result, error } = await (supabase as any)
+      const { data: result, error } = await supabase
         .from('clients')
         .update(data)
         .eq('id', id)

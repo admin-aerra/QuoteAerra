@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Download, Minus, Plus } from 'lucide-react'
 import { supabase } from '@/lib/supabase/client'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
@@ -13,9 +14,8 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { type QuotationData } from '@/features/quotations/hooks/use-quotations'
-import { useIsMobile } from '@/hooks/use-mobile'
-import { ProposalViewer } from './builder/preview/proposal-viewer'
 import { convertQuotationToProposal } from '../lib/proposal-converter'
+import { ProposalViewer } from './builder/preview/proposal-viewer'
 
 interface PublicQuotationViewProps {
   token: string
@@ -25,7 +25,11 @@ export function PublicQuotationView({ token }: PublicQuotationViewProps) {
   const isMobile = useIsMobile()
   const [previewZoom, setPreviewZoom] = useState(isMobile ? 50 : 100)
 
-  const { data: quotation, isLoading, error } = useQuery({
+  const {
+    data: quotation,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['public-quotation', token],
     queryFn: async () => {
       // Look up the share token first (public RLS policy allows this)
@@ -87,7 +91,8 @@ export function PublicQuotationView({ token }: PublicQuotationViewProps) {
           <CardContent className='pt-6 text-center'>
             <h2 className='text-xl font-bold'>Quotation Unavailable</h2>
             <p className='mt-2 text-muted-foreground'>
-              This quotation is no longer available or has expired. Please contact the sender for more information.
+              This quotation is no longer available or has expired. Please
+              contact the sender for more information.
             </p>
           </CardContent>
         </Card>
@@ -101,7 +106,7 @@ export function PublicQuotationView({ token }: PublicQuotationViewProps) {
         <div className='mx-auto flex max-w-5xl items-center justify-between'>
           <div className='flex flex-col'>
             <h1 className='text-sm font-bold sm:text-lg'>{quotation.number}</h1>
-            <p className='text-[10px] text-muted-foreground uppercase tracking-wider sm:text-xs'>
+            <p className='text-[10px] tracking-wider text-muted-foreground uppercase sm:text-xs'>
               {quotation.client_name}
             </p>
           </div>

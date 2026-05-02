@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import {
   type ColumnDef,
   type VisibilityState,
@@ -67,12 +67,17 @@ export function AuditLogsTable({ onViewDetails }: AuditLogsTableProps) {
     action: actionFilter,
   })
 
-  const logs = data?.data ?? []
+  const logs = useMemo(() => data?.data ?? [], [data?.data])
   const totalRows = data?.count ?? 0
 
-  const columns: ColumnDef<AuditLogEntry>[] = [
-    ...(createColumns({ onView: onViewDetails }) as ColumnDef<AuditLogEntry>[]),
-  ]
+  const columns = useMemo<ColumnDef<AuditLogEntry>[]>(
+    () => [
+      ...(createColumns({
+        onView: onViewDetails,
+      }) as ColumnDef<AuditLogEntry>[]),
+    ],
+    [onViewDetails]
+  )
 
   const table = useReactTable({
     data: logs,
@@ -98,13 +103,15 @@ export function AuditLogsTable({ onViewDetails }: AuditLogsTableProps) {
     const entityVal = table.getColumn('entity_type')?.getFilterValue() as
       | string
       | undefined
+    setEntityFilter(entityVal || null)
+  }, [columnFilters, table])
+
+  useEffect(() => {
     const actionVal = table.getColumn('action')?.getFilterValue() as
       | string
       | undefined
-    setEntityFilter(entityVal ?? null)
-    setActionFilter(actionVal ?? null)
-  }, [columnFilters])
-
+    setActionFilter(actionVal || null)
+  }, [columnFilters, table])
   if (error) {
     return (
       <div className='flex flex-1 items-center justify-center'>

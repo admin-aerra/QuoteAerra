@@ -106,7 +106,7 @@ export function useCreateInvoice() {
       } = await supabase.auth.getUser()
       if (!user) throw new Error('Not authenticated')
 
-      const { data: result, error } = await (supabase as unknown as any)
+      const { data: result, error } = await supabase
         .from('invoices')
         .insert({ ...data, user_id: user.id })
         .select()
@@ -137,7 +137,7 @@ export function useUpdateInvoice(id: string) {
 
   return useMutation({
     mutationFn: async (data: InvoiceUpdate) => {
-      const { data: result, error } = await (supabase as unknown as any)
+      const { data: result, error } = await supabase
         .from('invoices')
         .update(data)
         .eq('id', id)
@@ -170,10 +170,7 @@ export function useDeleteInvoice() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await (supabase as unknown as any)
-        .from('invoices')
-        .delete()
-        .eq('id', id)
+      const { error } = await supabase.from('invoices').delete().eq('id', id)
       if (error) throw error
       return id
     },
@@ -212,9 +209,7 @@ export function useRecordPayment() {
       const { invoice_id, amount, payment_date, method, notes } = data
 
       // Insert payment
-      const { data: payment, error: paymentError } = await (
-        supabase as unknown as any
-      )
+      const { data: payment, error: paymentError } = await supabase
         .from('payments')
         .insert({
           invoice_id,
@@ -230,9 +225,7 @@ export function useRecordPayment() {
       if (paymentError) throw paymentError
 
       // Update invoice amount_paid and status
-      const { data: invoice, error: invoiceError } = await (
-        supabase as unknown as any
-      )
+      const { data: invoice, error: invoiceError } = await supabase
         .from('invoices')
         .select('total, amount_paid')
         .eq('id', invoice_id)
@@ -243,7 +236,7 @@ export function useRecordPayment() {
       const newAmountPaid = (invoice.amount_paid ?? 0) + amount
       const newStatus = newAmountPaid >= invoice.total ? 'paid' : 'partial'
 
-      const { error: updateError } = await (supabase as unknown as any)
+      const { error: updateError } = await supabase
         .from('invoices')
         .update({
           amount_paid: newAmountPaid,

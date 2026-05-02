@@ -45,7 +45,7 @@ export function useUpsertSettings() {
       // Upsert: insert if not exists, update if exists
       const { data: result, error } = await supabase
         .from('settings')
-        .upsert({ ...data, user_id: user.id } as any, { onConflict: 'user_id' })
+        .upsert({ ...data, user_id: user.id }, { onConflict: 'user_id' })
         .select()
         .single()
 

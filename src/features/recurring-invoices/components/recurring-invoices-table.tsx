@@ -144,7 +144,7 @@ export function RecurringInvoicesTable() {
   const toggleStatusMutation = useToggleRecurringInvoiceStatus()
   const deleteMutation = useDeleteRecurringInvoice()
 
-  const items = data?.data ?? []
+  const items = useMemo(() => data?.data ?? [], [data?.data])
   const totalRows = data?.count ?? 0
 
   const handleView = useCallback(

@@ -25,20 +25,28 @@ const LineHeight = TextStyleKit.extend({
     }
   },
   addCommands() {
+    interface TiptapCommands {
+      updateAttributes: (
+        type: string,
+        attrs: Record<string, unknown>
+      ) => boolean
+    }
     return {
       setLineHeight:
         (lineHeight: string) =>
-        ({ commands }: { commands: any }) => {
-          // @ts-ignore - Tiptap complex types
-          return commands.updateAttributes('textStyle', { lineHeight })
+        ({ commands }: { commands: unknown }) => {
+          return (commands as TiptapCommands).updateAttributes('textStyle', {
+            lineHeight,
+          })
         },
       unsetLineHeight:
         () =>
-        ({ commands }: { commands: any }) => {
-          // @ts-ignore - Tiptap complex types
-          return commands.updateAttributes('textStyle', { lineHeight: null })
+        ({ commands }: { commands: unknown }) => {
+          return (commands as TiptapCommands).updateAttributes('textStyle', {
+            lineHeight: null,
+          })
         },
-    } as any
+    } as unknown as Record<string, unknown>
   },
 })
 

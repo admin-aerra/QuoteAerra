@@ -141,7 +141,8 @@ export function InvoiceForm({
     mode: 'onChange',
   })
 
-  const lineItems = form.watch('line_items') ?? []
+  const watchedLineItems = form.watch('line_items')
+  const lineItems = useMemo(() => watchedLineItems ?? [], [watchedLineItems])
   const discountType = form.watch('discount_type')
   const discountValue = form.watch('discount_value') ?? 0
   const taxRate = form.watch('tax_rate') ?? 0
@@ -149,7 +150,7 @@ export function InvoiceForm({
 
   const calculations = useMemo(() => {
     return calculateQuotation({
-      lineItems: (lineItems ?? []).map((item) => ({
+      lineItems: lineItems.map((item) => ({
         quantity: Number(item.quantity) || 0,
         unitPrice: Number(item.unit_price) || 0,
         taxRate: Number(item.tax_rate) || 0,
@@ -220,12 +221,11 @@ export function InvoiceForm({
       updated_at: new Date().toISOString(),
     }
 
-    const invoiceData = {
+    const invoiceData: InvoiceFormValues = {
       ...data,
       client_name: invoice.client_name,
-      number: invoice.number,
     }
-    onSubmit(invoiceData as any)
+    onSubmit(invoiceData)
     form.reset(data)
 
     toast.success(

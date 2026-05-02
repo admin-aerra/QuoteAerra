@@ -14,8 +14,8 @@ import { handleServerError } from '@/lib/handle-server-error'
 import { supabase } from '@/lib/supabase/client'
 import { DirectionProvider } from './context/direction-provider'
 import { FontProvider } from './context/font-provider'
-import { ThemeProvider } from './context/theme-provider'
 import { SearchProvider } from './context/search-provider'
+import { ThemeProvider } from './context/theme-provider'
 // Generated Routes
 import { routeTree } from './routeTree.gen'
 // Styles
@@ -66,7 +66,7 @@ const queryClient = new QueryClient({
         toast.error('Session expired!')
         useAuthStore.getState().reset()
         const redirect = `${router.history.location.href}`
-        router.navigate({ to: '/sign-in', search: { redirect } } as any)
+        router.navigate({ to: '/sign-in', search: { redirect } })
       }
 
       // Check for HTTP error status codes (from Supabase REST responses)
@@ -75,7 +75,7 @@ const queryClient = new QueryClient({
         toast.error('Session expired!')
         useAuthStore.getState().reset()
         const redirect = `${router.history.location.href}`
-        router.navigate({ to: '/sign-in', search: { redirect } } as any)
+        router.navigate({ to: '/sign-in', search: { redirect } })
       }
       if (status === 500) {
         toast.error('Internal Server Error!')

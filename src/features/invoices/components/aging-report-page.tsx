@@ -1,17 +1,12 @@
 import type { Invoice } from '@/lib/types'
+import { Table, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ConfigDrawer } from '@/components/config-drawer'
+import { DataTableSkeleton } from '@/components/data-table'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
-import {
-  Table,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import { DataTableSkeleton } from '@/components/data-table'
 import { useInvoices } from '@/features/invoices/hooks/use-invoices'
 import { AgingReportTable } from './aging-report-table'
 import { AgingSummaryCards } from './aging-summary-cards'
@@ -43,7 +38,9 @@ export function AgingReport() {
         {isLoading ? (
           <div className='space-y-2'>
             <div className='flex items-center justify-between'>
-              <h3 className='text-lg font-semibold text-transparent animate-pulse bg-accent rounded w-32'>Loading</h3>
+              <h3 className='w-32 animate-pulse rounded bg-accent text-lg font-semibold text-transparent'>
+                Loading
+              </h3>
             </div>
             <div className='overflow-x-auto rounded-md border'>
               <Table>
