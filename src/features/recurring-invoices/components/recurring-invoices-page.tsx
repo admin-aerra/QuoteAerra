@@ -20,16 +20,25 @@ export function RecurringInvoices() {
       </Header>
 
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <div className='flex flex-wrap items-end justify-between gap-2'>
-          <div>
-            <h2 className='text-2xl font-bold tracking-tight'>
-              Recurring Invoices
-            </h2>
-            <p className='text-muted-foreground'>
-              Automate invoice generation with recurring schedules.
-            </p>
+        <div className='flex items-end justify-between gap-2'>
+          <div className='flex flex-1 flex-col gap-2'>
+            <div className='flex items-center justify-between gap-2'>
+              <div className='flex flex-col gap-1'>
+                <h2 className='text-2xl font-bold tracking-tight'>
+                  Recurring Invoices
+                </h2>
+                <p className='text-muted-foreground'>
+                  Automate invoice generation with recurring schedules.
+                </p>
+              </div>
+              <div className='sm:hidden'>
+                <RecurringInvoicesPrimaryButtons iconOnly />
+              </div>
+            </div>
           </div>
-          <RecurringInvoicesPrimaryButtons />
+          <div className='hidden sm:block'>
+            <RecurringInvoicesPrimaryButtons />
+          </div>
         </div>
         <RecurringInvoicesTable />
       </Main>

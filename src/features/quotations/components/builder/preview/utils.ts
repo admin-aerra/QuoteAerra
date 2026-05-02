@@ -117,7 +117,8 @@ export function mapQuotationToProposal(
     clientId: quotation.client_id ?? '',
     clientName: quotation.client_name ?? '',
     currency: quotation.currency || 'USD',
-    countryCode: (quotation as any).country_code || 'US',
+    countryCode:
+      (quotation as Record<string, unknown>).country_code?.toString() || 'US',
     tax_rate: quotation.tax_rate || 0,
     theme,
     sections,

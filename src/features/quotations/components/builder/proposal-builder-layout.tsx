@@ -76,11 +76,10 @@ export function ProposalBuilderLayout({
   }, [setOpen])
 
   // Auto-close section editor when both app sidebar and left panel are open
-  useEffect(() => {
-    if (isAppSidebarOpen && leftCollapsibleOpen && rightCollapsibleOpen) {
-      setRightCollapsibleOpen(false)
-    }
-  }, [isAppSidebarOpen, leftCollapsibleOpen, rightCollapsibleOpen])
+  // Adjusted during rendering to avoid Effect warnings and cascading renders
+  if (isAppSidebarOpen && leftCollapsibleOpen && rightCollapsibleOpen) {
+    setRightCollapsibleOpen(false)
+  }
 
   // Wrapper to prevent opening right panel when app sidebar + left panel are open
   const handleRightPanelChange = (open: boolean) => {

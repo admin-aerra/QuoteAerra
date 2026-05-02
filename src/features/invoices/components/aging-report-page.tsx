@@ -1,6 +1,7 @@
-import { Loader2 } from 'lucide-react'
 import type { Invoice } from '@/lib/types'
+import { Table, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ConfigDrawer } from '@/components/config-drawer'
+import { DataTableSkeleton } from '@/components/data-table'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
@@ -33,15 +34,32 @@ export function AgingReport() {
           </p>
         </div>
 
+        <AgingSummaryCards invoices={invoices} isLoading={isLoading} />
         {isLoading ? (
-          <div className='flex h-[450px] w-full items-center justify-center'>
-            <Loader2 className='h-8 w-8 animate-spin text-primary' />
+          <div className='space-y-2'>
+            <div className='flex items-center justify-between'>
+              <h3 className='w-32 animate-pulse rounded bg-accent text-lg font-semibold text-transparent'>
+                Loading
+              </h3>
+            </div>
+            <div className='overflow-x-auto rounded-md border'>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Invoice #</TableHead>
+                    <TableHead>Client</TableHead>
+                    <TableHead className='text-right'>Amount Due</TableHead>
+                    <TableHead className='text-right'>Due Date</TableHead>
+                    <TableHead className='text-right'>Days Overdue</TableHead>
+                    <TableHead>Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <DataTableSkeleton columnCount={6} />
+              </Table>
+            </div>
           </div>
         ) : (
-          <>
-            <AgingSummaryCards invoices={invoices} />
-            <AgingReportTable invoices={invoices} />
-          </>
+          <AgingReportTable invoices={invoices} />
         )}
       </Main>
     </>

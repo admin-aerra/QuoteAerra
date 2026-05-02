@@ -20,7 +20,7 @@ export function ProfileDropdown() {
   const user = useAuthStore((state) => state.user)
 
   const displayName = user?.email?.split('@')[0] ?? 'User'
-  const displayEmail = user?.email ?? 'user@qmaker.app'
+  const displayEmail = user?.email ?? 'user@aerra.app'
   const initials = displayEmail.split('').slice(0, 2).join('').toUpperCase()
 
   return (

@@ -33,7 +33,7 @@ export function AuditLogs() {
         <div>
           <h2 className='text-2xl font-bold tracking-tight'>Audit Logs</h2>
           <p className='text-muted-foreground'>
-            Track all activity across your QMaker account.
+            Track all activity across your Aerra account.
           </p>
         </div>
 

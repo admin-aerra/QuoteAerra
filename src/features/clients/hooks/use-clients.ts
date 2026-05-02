@@ -4,6 +4,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { logAudit } from '@/lib/audit-logger'
+import { handleServerError } from '@/lib/handle-server-error'
 import { supabase } from '@/lib/supabase/client'
 import type { Database } from '@/lib/supabase/database.types'
 
@@ -80,7 +81,7 @@ export function useCreateClient() {
       } = await supabase.auth.getUser()
       if (!user) throw new Error('Not authenticated')
 
-      const { data: result, error } = await (supabase as any)
+      const { data: result, error } = await supabase
         .from('clients')
         .insert({ ...data, user_id: user.id })
         .select()
@@ -101,7 +102,7 @@ export function useCreateClient() {
       toast.success('Client created successfully')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to create client')
+      handleServerError(error, 'Failed to create client')
     },
   })
 }
@@ -111,7 +112,7 @@ export function useUpdateClient(id: string) {
 
   return useMutation({
     mutationFn: async (data: ClientUpdate) => {
-      const { data: result, error } = await (supabase as any)
+      const { data: result, error } = await supabase
         .from('clients')
         .update(data)
         .eq('id', id)
@@ -133,7 +134,7 @@ export function useUpdateClient(id: string) {
       toast.success('Client updated successfully')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to update client')
+      handleServerError(error, 'Failed to update client')
     },
   })
 }
@@ -158,7 +159,7 @@ export function useDeleteClient() {
       toast.success('Client deleted successfully')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to delete client')
+      handleServerError(error, 'Failed to delete client')
     },
   })
 }

@@ -1,6 +1,6 @@
-# Project Overview: QMaker (client-v2)
+# Project Overview: Aerra (client-v2)
 
-QMaker is a comprehensive Quotation & Invoice Management System designed for small-to-medium businesses. It facilitates the creation, management, and tracking of quotations, invoices, recurring invoices, and credit notes.
+Aerra is a comprehensive Quotation & Invoice Management System designed for small-to-medium businesses. It facilitates the creation, management, and tracking of quotations, invoices, recurring invoices, and credit notes.
 
 ## Core Technologies
 - **Frontend Framework:** React 19 (TypeScript)
@@ -52,3 +52,44 @@ The project uses **Bun** as the primary package manager.
 - `src/lib/supabase/client.ts`: Supabase client configuration.
 - `src/stores/auth-store.ts`: Global authentication state.
 - `src/styles/theme.css`: Global theme and Tailwind 4 configuration.
+
+## AI Behavioral Guidelines
+
+These guidelines are designed to reduce common AI coding mistakes and ensure high-quality, maintainable code.
+
+### 1. Think Before Coding
+**Don't assume. Don't hide confusion. Surface tradeoffs.**
+- Before implementing, state assumptions explicitly. If uncertain, ask for clarification.
+- Present multiple interpretations if they exist - don't pick silently.
+- Push back if a simpler approach exists or if the request is overcomplicated.
+- Stop and ask if something is unclear.
+
+### 2. Simplicity First
+**Minimum code that solves the problem. Nothing speculative.**
+- No features beyond what was explicitly requested.
+- Avoid abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't asked for.
+- If a senior engineer would say it's overcomplicated, simplify it.
+
+### 3. Surgical Changes
+**Touch only what you must. Clean up only your own mess.**
+- Match existing style and patterns exactly.
+- Don't "improve" adjacent code, comments, or formatting unless directly related to the task.
+- Remove imports/variables/functions that *your* changes made unused.
+- Do not remove pre-existing dead code unless explicitly asked.
+
+### 4. Goal-Driven Execution
+**Define success criteria. Loop until verified.**
+- Transform tasks into verifiable goals (e.g., "Write tests for invalid inputs, then make them pass").
+- For multi-step tasks, follow a clear Plan -> Act -> Validate loop.
+- Every change must be verified through testing or project-specific standards.
+
+## graphify
+
+This project has a graphify knowledge graph at graphify-out/.
+
+Rules:
+- Before answering architecture or codebase questions, read graphify-out/GRAPH_REPORT.md for god nodes and community structure
+- If graphify-out/wiki/index.md exists, navigate it instead of reading raw files
+- For cross-module "how does X relate to Y" questions, prefer `graphify query "<question>"`, `graphify path "<A>" "<B>"`, or `graphify explain "<concept>"` over grep — these traverse the graph's EXTRACTED + INFERRED edges instead of scanning files
+- After modifying code files in this session, run `graphify update .` to keep the graph current (AST-only, no API cost)

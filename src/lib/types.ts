@@ -1,5 +1,5 @@
 // ========================================
-// QMaker Shared TypeScript Types
+// Aerra Shared TypeScript Types
 // ========================================
 
 // --- Auth ---
@@ -66,6 +66,7 @@ export interface Quotation {
   country_code: string
   status: QuotationStatus
   line_items: QuotationItem[]
+  sections?: unknown[]
   notes?: string
   terms_and_conditions?: string
   share_token?: string

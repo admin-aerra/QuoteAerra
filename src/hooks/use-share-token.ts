@@ -1,9 +1,10 @@
 // ========================================
 // Share Token Hooks — Supabase + React Query
 // ========================================
+import { addDays } from 'date-fns'
 import { useMutation } from '@tanstack/react-query'
-import { toast } from 'sonner'
 import { logAudit } from '@/lib/audit-logger'
+import { handleServerError } from '@/lib/handle-server-error'
 import { supabase } from '@/lib/supabase/client'
 
 /**
@@ -29,9 +30,7 @@ export function useGenerateShareToken() {
       if (!user) throw new Error('Not authenticated')
 
       const token = crypto.randomUUID()
-      const expiresAt = new Date(
-        Date.now() + expiresInDays * 24 * 60 * 60 * 1000
-      ).toISOString()
+      const expiresAt = addDays(new Date(), expiresInDays).toISOString()
 
       // Upsert — replaces existing token if one already exists for this entity
       const { data: _data, error } = await supabase
@@ -63,7 +62,7 @@ export function useGenerateShareToken() {
       })
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to generate share link')
+      handleServerError(error, 'Failed to generate share link')
     },
   })
 }
@@ -89,7 +88,7 @@ export function useDeleteShareToken() {
       if (error) throw error
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to revoke share link')
+      handleServerError(error, 'Failed to revoke share link')
     },
   })
 }

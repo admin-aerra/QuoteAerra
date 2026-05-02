@@ -20,14 +20,25 @@ export function Quotations() {
       </Header>
 
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <div className='flex flex-wrap items-end justify-between gap-2'>
-          <div>
-            <h2 className='text-2xl font-bold tracking-tight'>Quotations</h2>
-            <p className='text-muted-foreground'>
-              Create, manage, and track business quotations.
-            </p>
+        <div className='flex items-end justify-between gap-2'>
+          <div className='flex flex-1 flex-col gap-2'>
+            <div className='flex items-center justify-between gap-2'>
+              <div className='flex flex-col gap-1'>
+                <h2 className='text-2xl font-bold tracking-tight'>
+                  Quotations
+                </h2>
+                <p className='text-muted-foreground'>
+                  Create, manage, and track business quotations.
+                </p>
+              </div>
+              <div className='sm:hidden'>
+                <QuotationsPrimaryButtons iconOnly />
+              </div>
+            </div>
           </div>
-          <QuotationsPrimaryButtons />
+          <div className='hidden sm:block'>
+            <QuotationsPrimaryButtons />
+          </div>
         </div>
         <QuotationsTable />
       </Main>

@@ -1,5 +1,5 @@
 // ========================================
-// QMaker Formatters
+// Aerra Formatters
 // ========================================
 import { format, type DateArg } from 'date-fns'
 import { getCurrencyLocale, getCurrencySymbol } from '@/lib/currency'

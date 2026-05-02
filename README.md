@@ -1,4 +1,4 @@
-# QMaker — Quotation & Invoice Management System
+# Aerra — Quotation & Invoice Management System
 
 A comprehensive web application for creating, managing, and tracking business quotations and invoices. Built with React, Vite, TanStack Router, and shadcn/ui.
 

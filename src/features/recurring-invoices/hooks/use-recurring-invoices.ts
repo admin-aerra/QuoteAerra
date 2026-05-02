@@ -4,6 +4,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { logAudit } from '@/lib/audit-logger'
+import { handleServerError } from '@/lib/handle-server-error'
 import { supabase } from '@/lib/supabase/client'
 import type { Json } from '@/lib/supabase/database.types'
 
@@ -46,6 +47,38 @@ export type RecurringUpdate = Partial<{
 
 export type RecurringInsertInput = Omit<RecurringInsert, 'user_id'>
 
+function flattenRecurringInvoice(item: unknown): RecurringInvoiceData {
+  const typedItem = item as Record<string, unknown> & {
+    id: string
+    template_data: Json
+  }
+  const templateData =
+    (typedItem.template_data as Record<string, unknown>) ?? {}
+  const total = (templateData.total as number) ?? 0
+  const subtotal = (templateData.subtotal as number) ?? 0
+  const taxRate = (templateData.tax_rate as number) ?? 0
+  const taxAmount = (templateData.tax_amount as number) ?? 0
+  const currency = (templateData.currency as string) ?? 'USD'
+  const notes = (templateData.notes as string) ?? ''
+  const lineItems =
+    (templateData.line_items as Array<Record<string, unknown>>) ?? []
+
+  return {
+    ...typedItem,
+    number: `RI-${typedItem.id.slice(0, 8).toUpperCase()}`,
+    client_name:
+      (typedItem as unknown as { clients: { name: string } }).clients?.name ??
+      '',
+    total,
+    subtotal,
+    tax_rate: taxRate,
+    tax_amount: taxAmount,
+    currency,
+    notes,
+    line_items: lineItems,
+  } as unknown as RecurringInvoiceData
+}
+
 export function useRecurringInvoices(options?: {
   page?: number
   pageSize?: number
@@ -76,34 +109,7 @@ export function useRecurringInvoices(options?: {
 
       if (error) throw error
 
-      // Flatten nested client name and extract fields from template_data
-      const flattened = (data ?? []).map((item) => {
-        const templateData =
-          (item.template_data as Record<string, unknown>) ?? {}
-        const total = (templateData.total as number) ?? 0
-        const subtotal = (templateData.subtotal as number) ?? 0
-        const taxRate = (templateData.tax_rate as number) ?? 0
-        const taxAmount = (templateData.tax_amount as number) ?? 0
-        const currency = (templateData.currency as string) ?? 'USD'
-        const notes = (templateData.notes as string) ?? ''
-        const lineItems =
-          (templateData.line_items as Array<Record<string, unknown>>) ?? []
-
-        return {
-          ...item,
-          number: `RI-${item.id.slice(0, 8).toUpperCase()}`,
-          client_name:
-            (item as unknown as { clients: { name: string } }).clients?.name ??
-            '',
-          total,
-          subtotal,
-          tax_rate: taxRate,
-          tax_amount: taxAmount,
-          currency,
-          notes,
-          line_items: lineItems,
-        }
-      }) as unknown as RecurringInvoiceData[]
+      const flattened = (data ?? []).map(flattenRecurringInvoice)
 
       return { data: flattened, count: count ?? 0 }
     },
@@ -124,51 +130,7 @@ export function useRecurringInvoice(id: string) {
 
       if (error) throw error
 
-      // Extract data from template_data
-      const templateData = (data.template_data as Record<string, unknown>) ?? {}
-      const lineItems =
-        (templateData.line_items as Array<{
-          id: string
-          description: string
-          quantity: number
-          unit_price: number
-          tax_rate: number
-          amount: number
-        }>) ?? []
-      const taxRate = (templateData.tax_rate as number) ?? 0
-      const subtotal = (templateData.subtotal as number) ?? 0
-      const taxAmount = (templateData.tax_amount as number) ?? 0
-      const total = (templateData.total as number) ?? 0
-      const currency = (templateData.currency as string) ?? 'USD'
-      const notes = (templateData.notes as string) ?? ''
-
-      // Flatten and map to RecurringInvoice shape
-      const flattened = {
-        id: data.id,
-        user_id: data.user_id,
-        number: `RI-${data.id.slice(0, 8).toUpperCase()}`,
-        client_id: data.client_id,
-        client_name:
-          (data as unknown as { clients: { name: string } }).clients?.name ??
-          '',
-        subtotal,
-        tax_rate: taxRate,
-        tax_amount: taxAmount,
-        total,
-        currency,
-        frequency: data.frequency,
-        start_date: data.start_date,
-        end_date: data.end_date,
-        next_due_date: data.next_due_date,
-        status: data.status,
-        line_items: lineItems,
-        notes,
-        template_data: data.template_data,
-        created_at: data.created_at,
-        updated_at: data.updated_at,
-      } as unknown as RecurringInvoiceData
-
-      return flattened
+      return flattenRecurringInvoice(data)
     },
     enabled: !!id,
   })
@@ -211,7 +173,7 @@ export function useCreateRecurringInvoice() {
       toast.success('Recurring invoice created')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to create recurring invoice')
+      handleServerError(error, 'Failed to create recurring invoice')
     },
   })
 }
@@ -252,7 +214,7 @@ export function useUpdateRecurringInvoice(id: string) {
       toast.success('Recurring invoice updated')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to update recurring invoice')
+      handleServerError(error, 'Failed to update recurring invoice')
     },
   })
 }
@@ -281,7 +243,7 @@ export function useDeleteRecurringInvoice() {
       toast.success('Recurring invoice deleted')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to delete recurring invoice')
+      handleServerError(error, 'Failed to delete recurring invoice')
     },
   })
 }
@@ -327,7 +289,7 @@ export function useToggleRecurringInvoiceStatus() {
       )
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to toggle status')
+      handleServerError(error, 'Failed to toggle status')
     },
   })
 }

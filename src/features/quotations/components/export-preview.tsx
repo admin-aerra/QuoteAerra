@@ -4,8 +4,8 @@ import { Download, Loader2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { ProposalViewer } from '@/features/quotations/components/builder/preview/proposal-viewer'
-import { mapQuotationToProposal } from '@/features/quotations/components/builder/preview/utils'
 import { useQuotation } from '@/features/quotations/hooks/use-quotations'
+import { convertQuotationToProposal } from '../lib/proposal-converter'
 
 export function ExportPreviewPage() {
   const { id } = useParams({ from: '/_authenticated/quotations/$id/export/' })
@@ -13,7 +13,7 @@ export function ExportPreviewPage() {
 
   const proposal = useMemo(() => {
     if (!quotation) return null
-    return mapQuotationToProposal(quotation)
+    return convertQuotationToProposal(quotation)
   }, [quotation])
 
   if (isLoading) {
