@@ -220,7 +220,7 @@ export const ProposalViewer = forwardRef<
         ref={(el) => registerPageRef(startPage, el)}
         data-page-section={section.id}
         data-page-type={section.type}
-        className='relative mx-auto a4-page bg-white shadow-[0_30px_70px_rgba(0,0,0,0.12)] transition-all duration-300 ease-out selection:bg-primary/20 print:h-auto print:min-h-0 print:shadow-none'
+        className='light relative mx-auto a4-page bg-white text-slate-950 shadow-[0_30px_70px_rgba(0,0,0,0.12)] transition-all duration-300 ease-out selection:bg-primary/20 print:h-auto print:min-h-0 print:shadow-none'
         style={{
           width: `${A4_WIDTH_MM}mm`,
           minHeight: `${A4_HEIGHT_MM}mm`,
@@ -335,7 +335,7 @@ export const ProposalViewer = forwardRef<
       </style>
       <div
         ref={containerRef}
-        className='pages-container flex flex-col gap-8 pb-20'
+        className='pages-container light flex flex-col gap-8 pb-20 text-slate-950'
         style={containerStyle}
       >
         {visibleSections.map((section) => renderSection(section))}

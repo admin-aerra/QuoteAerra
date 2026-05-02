@@ -4,6 +4,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { logAudit } from '@/lib/audit-logger'
+import { handleServerError } from '@/lib/handle-server-error'
 import { supabase } from '@/lib/supabase/client'
 import type { Database, Json } from '@/lib/supabase/database.types'
 
@@ -126,7 +127,7 @@ export function useCreateCreditNote() {
       toast.success('Credit note created successfully')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to create credit note')
+      handleServerError(error, 'Failed to create credit note')
     },
   })
 }
@@ -157,7 +158,7 @@ export function useUpdateCreditNote(id: string) {
       toast.success('Credit note updated successfully')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to update credit note')
+      handleServerError(error, 'Failed to update credit note')
     },
   })
 }
@@ -185,7 +186,7 @@ export function useDeleteCreditNote() {
       toast.success('Credit note deleted successfully')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to delete credit note')
+      handleServerError(error, 'Failed to delete credit note')
     },
   })
 }

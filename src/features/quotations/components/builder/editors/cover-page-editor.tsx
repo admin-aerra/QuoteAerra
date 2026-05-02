@@ -52,7 +52,7 @@ export const CoverPageEditor = ({ section }: CoverPageEditorProps) => {
             id='projectTitle'
             value={data.projectTitle}
             onChange={(e) => handleChange({ projectTitle: e.target.value })}
-            placeholder='e.g., QMaker Client V2'
+            placeholder='e.g., Aerra Client V2'
           />
         </div>
 

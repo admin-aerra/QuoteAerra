@@ -153,7 +153,7 @@ export function Dashboard() {
             </CardHeader>
             <CardContent>
               <RecentActivity
-                activities={((recentActivity as any[]) || []).map((a: any) => ({
+                activities={(recentActivity || []).map((a) => ({
                   id: a.id,
                   type: a.type,
                   number: a.number,

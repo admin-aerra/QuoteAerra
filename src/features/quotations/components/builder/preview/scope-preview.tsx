@@ -7,13 +7,18 @@ export function ScopePreview({ section }: { section: ProposalSection }) {
   const data = section.data as ProposalSection<'scope'>['data']
 
   // Legacy Fallback
+  interface LegacyScopeData {
+    items: string[]
+  }
+
   if ('items' in data && !('categories' in data)) {
+    const legacyData = data as unknown as LegacyScopeData
     const items =
-      data &&
-      (data as any).items &&
-      (data as any).items.length > 0 &&
-      (data as any).items[0] !== ''
-        ? ((data as any).items as string[])
+      legacyData &&
+      legacyData.items &&
+      legacyData.items.length > 0 &&
+      legacyData.items[0] !== ''
+        ? legacyData.items
         : [
             'Strategic Planning & Discovery',
             'High-Fidelity Interface Design',

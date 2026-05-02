@@ -1,5 +1,7 @@
 // ========================================
-// QMaker Quotation Calculations
+/**
+ * Aerra Quotation Calculations
+ */
 // ========================================
 
 export interface PricingItem {

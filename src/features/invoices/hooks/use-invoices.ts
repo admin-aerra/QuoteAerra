@@ -4,6 +4,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { logAudit } from '@/lib/audit-logger'
+import { handleServerError } from '@/lib/handle-server-error'
 import { supabase } from '@/lib/supabase/client'
 import type { Database } from '@/lib/supabase/database.types'
 
@@ -106,7 +107,7 @@ export function useCreateInvoice() {
       } = await supabase.auth.getUser()
       if (!user) throw new Error('Not authenticated')
 
-      const { data: result, error } = await (supabase as unknown as any)
+      const { data: result, error } = await supabase
         .from('invoices')
         .insert({ ...data, user_id: user.id })
         .select()
@@ -127,7 +128,7 @@ export function useCreateInvoice() {
       toast.success('Invoice created successfully')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to create invoice')
+      handleServerError(error, 'Failed to create invoice')
     },
   })
 }
@@ -137,7 +138,7 @@ export function useUpdateInvoice(id: string) {
 
   return useMutation({
     mutationFn: async (data: InvoiceUpdate) => {
-      const { data: result, error } = await (supabase as unknown as any)
+      const { data: result, error } = await supabase
         .from('invoices')
         .update(data)
         .eq('id', id)
@@ -160,7 +161,7 @@ export function useUpdateInvoice(id: string) {
       toast.success('Invoice updated successfully')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to update invoice')
+      handleServerError(error, 'Failed to update invoice')
     },
   })
 }
@@ -170,10 +171,7 @@ export function useDeleteInvoice() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await (supabase as unknown as any)
-        .from('invoices')
-        .delete()
-        .eq('id', id)
+      const { error } = await supabase.from('invoices').delete().eq('id', id)
       if (error) throw error
       return id
     },
@@ -188,7 +186,7 @@ export function useDeleteInvoice() {
       toast.success('Invoice deleted successfully')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to delete invoice')
+      handleServerError(error, 'Failed to delete invoice')
     },
   })
 }
@@ -212,9 +210,7 @@ export function useRecordPayment() {
       const { invoice_id, amount, payment_date, method, notes } = data
 
       // Insert payment
-      const { data: payment, error: paymentError } = await (
-        supabase as unknown as any
-      )
+      const { data: payment, error: paymentError } = await supabase
         .from('payments')
         .insert({
           invoice_id,
@@ -230,9 +226,7 @@ export function useRecordPayment() {
       if (paymentError) throw paymentError
 
       // Update invoice amount_paid and status
-      const { data: invoice, error: invoiceError } = await (
-        supabase as unknown as any
-      )
+      const { data: invoice, error: invoiceError } = await supabase
         .from('invoices')
         .select('total, amount_paid')
         .eq('id', invoice_id)
@@ -243,7 +237,7 @@ export function useRecordPayment() {
       const newAmountPaid = (invoice.amount_paid ?? 0) + amount
       const newStatus = newAmountPaid >= invoice.total ? 'paid' : 'partial'
 
-      const { error: updateError } = await (supabase as unknown as any)
+      const { error: updateError } = await supabase
         .from('invoices')
         .update({
           amount_paid: newAmountPaid,
@@ -273,7 +267,7 @@ export function useRecordPayment() {
       toast.success('Payment recorded successfully')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to record payment')
+      handleServerError(error, 'Failed to record payment')
     },
   })
 }
@@ -314,7 +308,7 @@ export function useMarkAsPaid() {
       toast.success('Invoice marked as paid')
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to mark invoice as paid')
+      handleServerError(error, 'Failed to mark invoice as paid')
     },
   })
 }

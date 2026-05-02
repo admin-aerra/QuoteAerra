@@ -1,6 +1,5 @@
 import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
-import { AxiosError } from 'axios'
 import {
   QueryCache,
   QueryClient,
@@ -14,6 +13,7 @@ import { handleServerError } from '@/lib/handle-server-error'
 import { supabase } from '@/lib/supabase/client'
 import { DirectionProvider } from './context/direction-provider'
 import { FontProvider } from './context/font-provider'
+import { SearchProvider } from './context/search-provider'
 import { ThemeProvider } from './context/theme-provider'
 // Generated Routes
 import { routeTree } from './routeTree.gen'
@@ -50,12 +50,6 @@ const queryClient = new QueryClient({
     mutations: {
       onError: (error) => {
         handleServerError(error)
-
-        if (error instanceof AxiosError) {
-          if (error.response?.status === 304) {
-            toast.error('Content not modified!')
-          }
-        }
       },
     },
   },
@@ -65,7 +59,7 @@ const queryClient = new QueryClient({
         toast.error('Session expired!')
         useAuthStore.getState().reset()
         const redirect = `${router.history.location.href}`
-        router.navigate({ to: '/sign-in', search: { redirect } } as any)
+        router.navigate({ to: '/sign-in', search: { redirect } })
       }
 
       // Check for HTTP error status codes (from Supabase REST responses)
@@ -74,7 +68,7 @@ const queryClient = new QueryClient({
         toast.error('Session expired!')
         useAuthStore.getState().reset()
         const redirect = `${router.history.location.href}`
-        router.navigate({ to: '/sign-in', search: { redirect } } as any)
+        router.navigate({ to: '/sign-in', search: { redirect } })
       }
       if (status === 500) {
         toast.error('Internal Server Error!')
@@ -135,7 +129,9 @@ if (!rootElement.innerHTML) {
         <ThemeProvider>
           <FontProvider>
             <DirectionProvider>
-              <RouterProvider router={router} />
+              <SearchProvider>
+                <RouterProvider router={router} />
+              </SearchProvider>
             </DirectionProvider>
           </FontProvider>
         </ThemeProvider>

@@ -5,9 +5,11 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export function sleep(ms: number = 1000) {
+export function delay(ms: number = 1000) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
+
+const MAX_VISIBLE_PAGES = 5
 
 /**
  * Generates page numbers for pagination with ellipsis
@@ -16,10 +18,9 @@ export function sleep(ms: number = 1000) {
  * @returns Array of page numbers and ellipsis strings
  */
 export function getPageNumbers(currentPage: number, totalPages: number) {
-  const maxVisiblePages = 5 // Maximum number of page buttons to show
   const rangeWithDots = []
 
-  if (totalPages <= maxVisiblePages) {
+  if (totalPages <= MAX_VISIBLE_PAGES) {
     // If total pages is 5 or less, show all pages
     for (let i = 1; i <= totalPages; i++) {
       rangeWithDots.push(i)

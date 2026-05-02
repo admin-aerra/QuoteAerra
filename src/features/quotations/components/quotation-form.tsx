@@ -1,7 +1,6 @@
-/* eslint-disable react-hooks/incompatible-library */
 import { useMemo, useState } from 'react'
-import { format, parseISO } from 'date-fns'
-import { useForm, FormProvider, type DefaultValues } from 'react-hook-form'
+import { format, parseISO, addDays } from 'date-fns'
+import { useForm, FormProvider, type DefaultValues, type SubmitHandler, type Resolver } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { Loader2, ArrowLeft } from 'lucide-react'
@@ -56,6 +55,8 @@ interface QuotationFormProps {
   mode: 'create' | 'edit'
 }
 
+const DEFAULT_VALIDITY_DAYS = 30
+
 export function QuotationForm({ initialData, mode }: QuotationFormProps) {
   const navigate = useNavigate()
   const isEdit = mode === 'edit'
@@ -81,16 +82,15 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
           : format(new Date(), 'yyyy-MM-dd'),
         valid_until: initialData.valid_until
           ? format(new Date(initialData.valid_until), 'yyyy-MM-dd')
-          : format(
-              new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-              'yyyy-MM-dd'
-            ),
+          : format(addDays(new Date(), DEFAULT_VALIDITY_DAYS), 'yyyy-MM-dd'),
         discount_type: initialData.discount_type,
         discount_value: initialData.discount_value,
         tax_rate: initialData.tax_rate,
         notes: initialData.notes ?? '',
         terms_and_conditions: initialData.terms_and_conditions ?? '',
         line_items: initialData.line_items as QuotationFormValues['line_items'],
+        sections: (initialData.sections ??
+          []) as QuotationFormValues['sections'],
         status: initialData.status,
         currency: initialData.currency,
         country_code: initialData.country_code || defaultCountry,
@@ -103,7 +103,7 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
       client_address: '',
       issue_date: format(new Date(), 'yyyy-MM-dd'),
       valid_until: format(
-        new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        addDays(new Date(), DEFAULT_VALIDITY_DAYS),
         'yyyy-MM-dd'
       ),
       discount_type: null,
@@ -124,14 +124,15 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
           billing_type: 'one-time',
         },
       ],
+      sections: [],
       status: 'draft',
       currency: defaultCurrency,
       country_code: defaultCountry,
     }
   }, [initialData, defaultCurrency, defaultCountry])
 
-  const form = useForm<QuotationFormValues>({
-    resolver: zodResolver(quotationFormSchema) as never,
+  const form = useForm<QuotationFormValues, any, QuotationFormValues>({
+    resolver: zodResolver(quotationFormSchema) as Resolver<QuotationFormValues>,
     defaultValues,
     mode: 'onChange',
   })
@@ -177,7 +178,7 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
     form.setValue('client_address', client.address)
   }
 
-  function handleSubmit(data: QuotationFormValues) {
+  const handleSubmit: SubmitHandler<QuotationFormValues> = (data) => {
     const quotationData: QuotationInsertInput = {
       number:
         initialData?.number ||
@@ -199,25 +200,23 @@ export function QuotationForm({ initialData, mode }: QuotationFormProps) {
       country_code: data.country_code,
       status: data.status,
       line_items: data.line_items as Json,
+      sections: data.sections as Json,
       notes: data.notes || null,
       terms_and_conditions: data.terms_and_conditions || null,
       version: (initialData?.version ?? 0) + 1,
     }
 
+    const mutationOptions = {
+      onSuccess: () => {
+        form.reset(data)
+        navigate({ to: '/quotations', replace: true })
+      },
+    }
+
     if (isEdit && initialData) {
-      updateMutation.mutate(quotationData, {
-        onSuccess: () => {
-          form.reset(data)
-          navigate({ to: '/quotations', replace: true })
-        },
-      })
+      updateMutation.mutate(quotationData, mutationOptions)
     } else {
-      createMutation.mutate(quotationData, {
-        onSuccess: () => {
-          form.reset(data)
-          navigate({ to: '/quotations', replace: true })
-        },
-      })
+      createMutation.mutate(quotationData, mutationOptions)
     }
   }
 

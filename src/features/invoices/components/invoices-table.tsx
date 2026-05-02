@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo, useCallback } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import {
   type ColumnDef,
@@ -33,7 +33,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
+import {
+  DataTablePagination,
+  DataTableSkeleton,
+  DataTableToolbar,
+} from '@/components/data-table'
 import { DataTable } from '@/components/data-table/data-table'
 import { createColumns } from '../data/columns'
 import { type InvoiceData, useInvoices } from '../hooks/use-invoices'
@@ -128,59 +132,82 @@ export function InvoicesTable() {
     status: statusFilter,
   })
 
-  const invoices = data?.data ?? []
+  const invoices = useMemo(() => data?.data ?? [], [data?.data])
   const totalRows = data?.count ?? 0
 
-  const handleView = (item: InvoiceData) => {
-    navigate({ to: `/invoices/${item.id}` })
-  }
+  const handleView = useCallback(
+    (item: InvoiceData) => {
+      navigate({ to: `/invoices/${item.id}` })
+    },
+    [navigate]
+  )
 
-  const handleEdit = (item: InvoiceData) => {
-    if (item.status === 'draft') {
-      navigate({ to: `/invoices/${item.id}/edit` })
-    }
-  }
+  const handleEdit = useCallback(
+    (item: InvoiceData) => {
+      if (item.status === 'draft') {
+        navigate({ to: `/invoices/${item.id}/edit` })
+      }
+    },
+    [navigate]
+  )
 
-  const handleDelete = (_item: InvoiceData) => {
+  const handleDelete = useCallback((_item: InvoiceData) => {
     // TODO: Open delete dialog
-  }
+  }, [])
 
-  const handleDuplicate = (_item: InvoiceData) => {
-    navigate({ to: '/invoices/new' })
-  }
+  const handleDuplicate = useCallback(
+    (_item: InvoiceData) => {
+      navigate({ to: '/invoices/new' })
+    },
+    [navigate]
+  )
 
-  const handleRecordPayment = (item: InvoiceData) => {
-    navigate({ to: `/invoices/${item.id}/payment` })
-  }
+  const handleRecordPayment = useCallback(
+    (item: InvoiceData) => {
+      navigate({ to: `/invoices/${item.id}/payment` })
+    },
+    [navigate]
+  )
 
-  const handleDownloadPdf = (_item: InvoiceData) => {
+  const handleDownloadPdf = useCallback((_item: InvoiceData) => {
     // TODO: PDF download
-  }
+  }, [])
 
-  const columns: ColumnDef<InvoiceData>[] = [
-    ...(createColumns({
-      onEdit: (q) => {
-        const item = invoices.find((i) => i.id === (q as { id: string }).id)
-        if (item) handleEdit(item)
-      },
-      onDelete: () => handleDelete({} as InvoiceData),
-      onView: (q) => {
-        const item = invoices.find((i) => i.id === (q as { id: string }).id)
-        if (item) handleView(item)
-      },
-      onDuplicate: () => handleDuplicate({} as InvoiceData),
-      onRecordPayment: () => handleRecordPayment({} as InvoiceData),
-      onDownloadPdf: () => handleDownloadPdf({} as InvoiceData),
-    }) as ColumnDef<InvoiceData>[]),
-    getActionsColumn<InvoiceData>(
+  const columns = useMemo<ColumnDef<InvoiceData>[]>(
+    () => [
+      ...(createColumns({
+        onEdit: (q) => {
+          const item = invoices.find((i) => i.id === (q as { id: string }).id)
+          if (item) handleEdit(item)
+        },
+        onDelete: () => handleDelete({} as InvoiceData),
+        onView: (q) => {
+          const item = invoices.find((i) => i.id === (q as { id: string }).id)
+          if (item) handleView(item)
+        },
+        onDuplicate: () => handleDuplicate({} as InvoiceData),
+        onRecordPayment: () => handleRecordPayment({} as InvoiceData),
+        onDownloadPdf: () => handleDownloadPdf({} as InvoiceData),
+      }) as ColumnDef<InvoiceData>[]),
+      getActionsColumn<InvoiceData>(
+        handleView,
+        handleEdit,
+        handleDelete,
+        handleDuplicate,
+        handleRecordPayment,
+        handleDownloadPdf
+      ),
+    ],
+    [
+      invoices,
       handleView,
       handleEdit,
       handleDelete,
       handleDuplicate,
       handleRecordPayment,
-      handleDownloadPdf
-    ),
-  ]
+      handleDownloadPdf,
+    ]
+  )
 
   const table = useReactTable({
     data: invoices,
@@ -207,15 +234,7 @@ export function InvoicesTable() {
       | string
       | undefined
     setStatusFilter(statusFilterValue ?? null)
-  }, [table.getState().columnFilters, table])
-
-  if (isLoading) {
-    return (
-      <div className='flex h-[450px] w-full items-center justify-center'>
-        <Loader2 className='h-8 w-8 animate-spin text-primary' />
-      </div>
-    )
-  }
+  }, [table])
 
   return (
     <div className='flex flex-1 flex-col gap-4'>
@@ -231,7 +250,7 @@ export function InvoicesTable() {
         ]}
       />
 
-      {isFetching && (
+      {isFetching && !isLoading && (
         <div className='flex items-center justify-center gap-2 text-sm text-muted-foreground'>
           <Loader2 className='h-4 w-4 animate-spin' />
           Refreshing...
@@ -256,37 +275,41 @@ export function InvoicesTable() {
               </TableRow>
             ))}
           </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && 'selected'}
-                  onDoubleClick={() =>
-                    navigate({ to: `/invoices/${row.original.id}` })
-                  }
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
-                    </TableCell>
-                  ))}
+          {isLoading ? (
+            <DataTableSkeleton columnCount={columns.length} />
+          ) : (
+            <TableBody>
+              {table.getRowModel().rows?.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && 'selected'}
+                    onDoubleClick={() =>
+                      navigate({ to: `/invoices/${row.original.id}` })
+                    }
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext()
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length}
+                    className='h-24 text-center'
+                  >
+                    No invoices found.
+                  </TableCell>
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className='h-24 text-center'
-                >
-                  No invoices found.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
+              )}
+            </TableBody>
+          )}
         </Table>
       </DataTable>
       <DataTablePagination table={table} />
