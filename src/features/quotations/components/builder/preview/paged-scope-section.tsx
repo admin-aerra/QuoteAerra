@@ -144,34 +144,40 @@ export function PagedScopeSection({
           )
         )
 
-        category.items?.forEach((item, index) => {
+        const items = category.items ?? []
+        for (let i = 0; i < items.length; i += 2) {
+          const rowItems = items.slice(i, i + 2)
           blocks.push(
             renderToStaticMarkup(
-              <div className={cn('flex items-baseline gap-4', s.mb_sm)}>
-                <div
-                  className='flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary'
-                  style={{
-                    backgroundColor:
-                      'color-mix(in srgb, var(--p-primary) 10%, transparent)',
-                    color: 'var(--p-primary)',
-                  }}
-                >
-                  {index + 1}
-                </div>
-                <div className='flex flex-col'>
-                  <span className='text-sm leading-tight font-bold'>
-                    {item.task.trim()}
-                  </span>
-                  {item.description && (
-                    <span className='mt-1 text-xs font-normal text-muted-foreground'>
-                      {item.description.trim()}
-                    </span>
-                  )}
-                </div>
+              <div className={cn('grid grid-cols-2', s.gap, s.mb_sm)}>
+                {rowItems.map((item, idx) => (
+                  <div key={item.id} className='flex items-baseline gap-4'>
+                    <div
+                      className='flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold'
+                      style={{
+                        backgroundColor:
+                          'color-mix(in srgb, var(--p-primary) 10%, transparent)',
+                        color: 'var(--p-primary)',
+                      }}
+                    >
+                      {i + idx + 1}
+                    </div>
+                    <div className='flex flex-col'>
+                      <span className='text-sm leading-tight font-bold'>
+                        {item.task.trim()}
+                      </span>
+                      {item.description && (
+                        <span className='mt-1 text-xs font-normal text-muted-foreground'>
+                          {item.description.trim()}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
               </div>
             )
           )
-        })
+        }
       })
     }
 

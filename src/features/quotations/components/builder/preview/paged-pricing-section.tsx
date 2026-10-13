@@ -2,8 +2,15 @@ import { useEffect, useMemo } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { getCurrencySymbol } from '@/lib/currency'
 import { cn } from '@/lib/utils'
-import { calculatePricingSummary } from '../../../lib/calculations'
-import type { ProposalDocument, ProposalSection } from '../types'
+import {
+  calculatePaymentSchedule,
+  calculatePricingSummary,
+} from '../../../lib/calculations'
+import {
+  BILLING_TYPE_LABELS,
+  type ProposalDocument,
+  type ProposalSection,
+} from '../types'
 import {
   A4_HEIGHT_MM,
   A4_WIDTH_MM,
@@ -98,6 +105,13 @@ export function PagedPricingSection({
   const currencySymbol = useMemo(() => {
     return getCurrencySymbol(document.currency || 'USD')
   }, [document.currency])
+
+  const billing = data.billing
+  const schedule = useMemo(
+    () =>
+      calculatePaymentSchedule(billing?.milestones || [], summary.grandTotal),
+    [billing?.milestones, summary.grandTotal]
+  )
 
   const pricingHtml = useMemo(() => {
     const blocks: string[] = []
@@ -415,8 +429,107 @@ export function PagedPricingSection({
       )
     )
 
+    // BILLING block (payment schedule)
+    if (billing?.enabled !== false) {
+      const billingLabel =
+        BILLING_TYPE_LABELS[billing?.type || 'one-time'] || 'One-Time Project'
+
+      blocks.push(
+        renderToStaticMarkup(
+          <div className={cn('flex flex-col', s.mt_lg, s.mb_lg)}>
+            <h3 className='mb-4 font-(family-name:--p-heading-font) text-sm font-black tracking-widest text-black uppercase'>
+              Billing
+            </h3>
+
+            <p className='mb-4 text-sm text-foreground'>
+              <span className='font-bold'>Billing Type:</span> {billingLabel}
+            </p>
+
+            <div className='mb-4 flex items-center gap-3'>
+              <h4 className='font-(family-name:--p-heading-font) text-xs font-black tracking-widest text-muted-foreground uppercase'>
+                Payment Schedule
+              </h4>
+            </div>
+
+            <div className='overflow-hidden rounded-2xl'>
+              <table className='m-0! w-full border-collapse'>
+                <thead className='border-none! bg-black'>
+                  <tr className='border-none! bg-black'>
+                    <th className='px-4 py-3 text-left text-[9px] font-black tracking-widest text-white uppercase'>
+                      Milestone
+                    </th>
+                    <th className='max-w-24 min-w-18 px-4 py-3 text-right text-[9px] font-black tracking-widest text-white uppercase'>
+                      Percentage
+                    </th>
+                    <th className='max-w-28 min-w-22 px-4 py-3 text-right text-[9px] font-black tracking-widest text-white uppercase'>
+                      Amount
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {schedule.rows.map((row, idx) => (
+                    <tr
+                      key={row.id || idx}
+                      className='border-b border-card-foreground/10'
+                    >
+                      <td className='px-4 py-3'>
+                        <div className='font-(family-name:--p-heading-font) text-base font-normal tracking-tight text-foreground'>
+                          {row.label || 'Untitled Milestone'}
+                        </div>
+                      </td>
+                      <td className='px-4 py-3 text-right'>
+                        <div className='font-mono text-base font-bold text-foreground'>
+                          {row.percentage}%
+                        </div>
+                      </td>
+                      <td className='px-4 py-3 text-right'>
+                        <div
+                          className='font-mono text-base font-bold'
+                          style={{ color: 'var(--p-primary)' }}
+                        >
+                          {currencySymbol}
+                          {row.amount.toLocaleString()}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  <tr className='border-t border-card-foreground/30 bg-card-foreground/2'>
+                    <td className='px-4 py-3'>
+                      <div className='font-(family-name:--p-heading-font) text-base font-black tracking-widest text-black uppercase'>
+                        Total
+                      </div>
+                    </td>
+                    <td className='px-4 py-3 text-right'>
+                      <div className='font-mono text-base font-black text-black'>
+                        {schedule.totalPercentage}%
+                      </div>
+                    </td>
+                    <td className='px-4 py-3 text-right'>
+                      <div
+                        className='font-mono text-base font-black tracking-widest text-black'
+                        style={{ color: 'var(--p-primary)' }}
+                      >
+                        {currencySymbol}
+                        {schedule.totalAmount.toLocaleString()}
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            {billing?.note && (
+              <p className='mt-4 text-sm text-muted-foreground italic'>
+                {billing.note}
+              </p>
+            )}
+          </div>
+        )
+      )
+    }
+
     return blocks.join('\n')
-  }, [data, document, summary, s, currencySymbol])
+  }, [data, document, summary, schedule, billing, s, currencySymbol])
 
   const themeStyles = useMemo(
     () => ({

@@ -62,6 +62,24 @@ export const narrativeSectionSchema = proposalSectionBaseSchema.extend({
   }),
 })
 
+export const billingMilestoneSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1, 'Milestone label is required').max(100),
+  percentage: z.coerce.number().min(0).max(100),
+  amountOverride: z.coerce.number().min(0).nullable().default(null),
+})
+
+export const billingConfigSchema = z.object({
+  enabled: z.boolean().default(true),
+  type: z
+    .enum(['one-time', 'milestone', 'monthly', 'quarterly', 'annual'])
+    .default('one-time'),
+  milestones: z.array(billingMilestoneSchema).default([]),
+  note: z.string().max(500).default(''),
+})
+
+export type BillingConfigValues = z.infer<typeof billingConfigSchema>
+
 export const pricingSectionSchema = proposalSectionBaseSchema.extend({
   type: z.literal('pricing'),
   content: z.object({
@@ -69,6 +87,13 @@ export const pricingSectionSchema = proposalSectionBaseSchema.extend({
     show_tax: z.boolean().default(true),
     show_discount: z.boolean().default(true),
     show_optional: z.boolean().default(false),
+    // Defaulted so legacy pricing sections (saved before billing existed) validate
+    billing: billingConfigSchema.default({
+      enabled: true,
+      type: 'one-time',
+      milestones: [],
+      note: '',
+    }),
   }),
 })
 

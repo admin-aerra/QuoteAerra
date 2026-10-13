@@ -1,6 +1,7 @@
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
+import { ContactEditor } from './editors/contact-editor'
 import { CoverPageEditor } from './editors/cover-page-editor'
 import { NarrativeEditor } from './editors/narrative-editor'
 import { PricingEditor } from './editors/pricing-editor'
@@ -60,6 +61,12 @@ export function EditorPanel() {
         return (
           <TimelineEditor
             section={activeSection as ProposalSection<'timeline'>}
+          />
+        )
+      case 'contact':
+        return (
+          <ContactEditor
+            section={activeSection as ProposalSection<'contact'>}
           />
         )
       default:

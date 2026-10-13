@@ -449,7 +449,7 @@ export function ProposalBuilderLayout({
                 <CollapsibleContent
                   className={cn(
                     'flex-1 overflow-hidden transition-all duration-300',
-                    leftCollapsibleOpen ? 'w-60' : 'w-12'
+                    leftCollapsibleOpen ? 'w-60 max-w-60' : 'w-12'
                   )}
                 >
                   <div className='flex h-full w-full flex-col border-r bg-background'>

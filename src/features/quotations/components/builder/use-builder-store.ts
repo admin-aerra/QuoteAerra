@@ -7,6 +7,7 @@ import {
   type SectionType,
   type SectionData,
   createDefaultSection,
+  normalizeBilling,
 } from './types'
 
 interface BuilderState {
@@ -116,6 +117,7 @@ const migrateSectionData = (
 
   if (type === 'pricing') {
     const pricingData = data as SectionData['pricing']
+    const billing = normalizeBilling(pricingData?.billing)
     // Ensure items exist and have all required fields
     if (pricingData && Array.isArray(pricingData.items)) {
       return {
@@ -143,8 +145,10 @@ const migrateSectionData = (
         }),
         discountType: pricingData.discountType || 'percentage',
         discountValue: pricingData.discountValue || 0,
+        billing,
       }
     }
+    return { ...pricingData, billing }
   }
 
   return data as ProposalSection['data']
@@ -218,6 +222,7 @@ export const useBuilderStore = create<BuilderState>()(
                   (quotation.discount_type as 'percentage' | 'fixed') ||
                   'percentage',
                 discountValue: (quotation.discount_value as number) || 0,
+                billing: normalizeBilling(undefined),
               },
               isVisible: true,
               order: 0,
@@ -473,8 +478,6 @@ export const useBuilderStore = create<BuilderState>()(
     {
       name: STORAGE_KEY,
       partialize: (state) => ({
-        document: state.document,
-        activeSectionId: state.activeSectionId,
         leftPanelCollapsed: state.leftPanelCollapsed,
         rightPanelCollapsed: state.rightPanelCollapsed,
         previewZoom: state.previewZoom,
