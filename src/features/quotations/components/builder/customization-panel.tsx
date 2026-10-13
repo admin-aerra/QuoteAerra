@@ -55,7 +55,7 @@ export function CustomizationPanel() {
   const { theme } = document
 
   return (
-    <div className='space-y-8 p-6'>
+    <div className='max-w-60 space-y-8 p-6'>
       {/* Regional Settings */}
       <section className='space-y-4'>
         <div className='flex items-center gap-2 text-xs font-bold tracking-wider text-muted-foreground uppercase'>
@@ -78,7 +78,7 @@ export function CustomizationPanel() {
                 })
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger className='w-full max-w-50'>
                 <SelectValue placeholder='Select Country' />
               </SelectTrigger>
               <SelectContent>
@@ -98,7 +98,7 @@ export function CustomizationPanel() {
               value={document.currency}
               onValueChange={(v) => setDocument({ ...document, currency: v })}
             >
-              <SelectTrigger>
+              <SelectTrigger className='w-full max-w-50'>
                 <SelectValue placeholder='Select Currency' />
               </SelectTrigger>
               <SelectContent>
@@ -231,7 +231,7 @@ export function CustomizationPanel() {
               value={theme.headingFont}
               onValueChange={(v) => updateTheme({ headingFont: v })}
             >
-              <SelectTrigger>
+              <SelectTrigger className='w-full max-w-50'>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -251,7 +251,7 @@ export function CustomizationPanel() {
               value={theme.bodyFont}
               onValueChange={(v) => updateTheme({ bodyFont: v })}
             >
-              <SelectTrigger>
+              <SelectTrigger className='w-full max-w-50'>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

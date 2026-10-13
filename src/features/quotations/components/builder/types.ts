@@ -8,6 +8,101 @@ export type SectionType =
   | 'terms'
   | 'contact'
 
+export type BillingType =
+  | 'one-time'
+  | 'milestone'
+  | 'monthly'
+  | 'quarterly'
+  | 'annual'
+
+export interface BillingMilestone {
+  id: string
+  label: string
+  percentage: number
+  /** null = auto-derived (percentage × grand total); number = manual override */
+  amountOverride: number | null
+}
+
+export interface BillingConfig {
+  enabled: boolean
+  type: BillingType
+  milestones: BillingMilestone[]
+  note: string
+}
+
+export const BILLING_TYPE_LABELS: Record<BillingType, string> = {
+  'one-time': 'One-Time Project',
+  milestone: 'Milestone-Based',
+  monthly: 'Monthly Retainer',
+  quarterly: 'Quarterly Retainer',
+  annual: 'Annual Retainer',
+}
+
+export const BILLING_LIMITS = {
+  milestoneLabel: 100,
+  note: 500,
+} as const
+
+export function createDefaultBilling(): BillingConfig {
+  return {
+    enabled: true,
+    type: 'one-time',
+    milestones: [
+      {
+        id: crypto.randomUUID(),
+        label: 'Project Confirmation',
+        percentage: 30,
+        amountOverride: null,
+      },
+      {
+        id: crypto.randomUUID(),
+        label: 'Core Development Completion',
+        percentage: 40,
+        amountOverride: null,
+      },
+      {
+        id: crypto.randomUUID(),
+        label: 'Final Testing & Delivery',
+        percentage: 30,
+        amountOverride: null,
+      },
+    ],
+    note: 'Development work begins after receipt of the initial payment.',
+  }
+}
+
+/**
+ * Normalizes possibly-partial/legacy billing data into a complete BillingConfig.
+ * Injects defaults when the billing object is missing entirely (old quotations).
+ */
+export function normalizeBilling(
+  raw: unknown,
+  fallback: BillingConfig = createDefaultBilling()
+): BillingConfig {
+  if (!raw || typeof raw !== 'object') return fallback
+  const b = raw as Partial<BillingConfig>
+  return {
+    enabled: typeof b.enabled === 'boolean' ? b.enabled : fallback.enabled,
+    type: b.type && b.type in BILLING_TYPE_LABELS ? b.type : fallback.type,
+    milestones: Array.isArray(b.milestones)
+      ? b.milestones.map((m) => ({
+          id: m?.id || crypto.randomUUID(),
+          label: typeof m?.label === 'string' ? m.label : '',
+          percentage:
+            typeof m?.percentage === 'number' && Number.isFinite(m.percentage)
+              ? m.percentage
+              : 0,
+          amountOverride:
+            typeof m?.amountOverride === 'number' &&
+            Number.isFinite(m.amountOverride)
+              ? m.amountOverride
+              : null,
+        }))
+      : fallback.milestones,
+    note: typeof b.note === 'string' ? b.note : fallback.note,
+  }
+}
+
 export interface SectionData {
   cover: {
     projectTitle: string
@@ -80,6 +175,7 @@ export interface SectionData {
     }>
     discountType: 'percentage' | 'fixed'
     discountValue: number
+    billing: BillingConfig
   }
   team: {
     members: Array<{
@@ -214,6 +310,7 @@ export const createDefaultSection = (
       items: [],
       discountType: 'percentage',
       discountValue: 0,
+      billing: createDefaultBilling(),
     },
     team: {
       members: [],

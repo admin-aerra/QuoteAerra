@@ -154,6 +154,82 @@ export function calculateLineItemAmount(
   return roundTo(quantity * unitPrice, 4)
 }
 
+// ========================================
+// Payment Schedule (Billing block)
+// ========================================
+
+export interface PaymentMilestone {
+  id: string
+  label: string
+  percentage: number
+  /** null = auto-derived from percentage × base total */
+  amountOverride: number | null
+}
+
+export interface PaymentScheduleRow extends PaymentMilestone {
+  amount: number
+  isOverride: boolean
+}
+
+export interface PaymentScheduleSummary {
+  rows: PaymentScheduleRow[]
+  totalPercentage: number
+  totalAmount: number
+  isBalanced: boolean
+}
+
+/**
+ * Resolves a milestone amount: manual override wins, otherwise
+ * percentage × grand total (incl. tax), rounded to 2 decimals.
+ */
+export function resolveMilestoneAmount(
+  milestone: Pick<PaymentMilestone, 'percentage' | 'amountOverride'>,
+  baseTotal: number
+): { amount: number; isOverride: boolean } {
+  if (
+    milestone.amountOverride !== null &&
+    milestone.amountOverride !== undefined &&
+    !Number.isNaN(milestone.amountOverride)
+  ) {
+    return { amount: roundTo(milestone.amountOverride, 2), isOverride: true }
+  }
+  const pct = Number.isFinite(milestone.percentage) ? milestone.percentage : 0
+  return { amount: roundTo((pct / 100) * baseTotal, 2), isOverride: false }
+}
+
+/**
+ * Computes the full payment schedule table against a base total
+ * (pricing grand total including tax).
+ */
+export function calculatePaymentSchedule(
+  milestones: PaymentMilestone[],
+  baseTotal: number
+): PaymentScheduleSummary {
+  const rows: PaymentScheduleRow[] = milestones.map((m) => {
+    const { amount, isOverride } = resolveMilestoneAmount(m, baseTotal)
+    return { ...m, amount, isOverride }
+  })
+
+  const totalPercentage = roundTo(
+    rows.reduce(
+      (sum, r) => sum + (Number.isFinite(r.percentage) ? r.percentage : 0),
+      0
+    ),
+    2
+  )
+  const totalAmount = roundTo(
+    rows.reduce((sum, r) => sum + r.amount, 0),
+    2
+  )
+
+  return {
+    rows,
+    totalPercentage,
+    totalAmount,
+    isBalanced: Math.abs(totalPercentage - 100) < 0.01,
+  }
+}
+
 /**
  * Robust rounding function
  */

@@ -170,6 +170,13 @@ export function useUpdateQuotation(id?: string) {
       toast.success('Quotation updated successfully')
     },
     onError: (error) => {
+      console.error('[useUpdateQuotation] Full error:', {
+        message: (error as { message?: string })?.message,
+        details: (error as { details?: string })?.details,
+        hint: (error as { hint?: string })?.hint,
+        code: (error as { code?: string })?.code,
+        error,
+      })
       handleServerError(error, 'Failed to update quotation')
     },
   })

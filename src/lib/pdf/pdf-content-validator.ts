@@ -98,6 +98,21 @@ function getCoverData(section: ProposalSection): {
   }
 }
 
+function getBillingConfig(section: ProposalSection): {
+  enabled?: boolean
+  milestones?: Array<{ label?: string; percentage?: number }>
+  note?: string
+} | null {
+  const data = section.data as {
+    billing?: {
+      enabled?: boolean
+      milestones?: Array<{ label?: string; percentage?: number }>
+      note?: string
+    }
+  }
+  return data?.billing ?? null
+}
+
 export function validateSectionContent(
   section: ProposalSection
 ): ContentValidationResult {
@@ -224,6 +239,61 @@ export function validateSectionContent(
             field: 'items',
             message: `${zeroPriceItems.length} item(s) have zero price`,
             suggestion: 'Verify pricing items with zero price are intentional',
+          })
+        }
+      }
+
+      // Billing block checks (payment schedule)
+      const billing = getBillingConfig(section)
+      if (billing && billing.enabled !== false) {
+        const milestones = billing.milestones || []
+        if (milestones.length === 0) {
+          warnings.push({
+            type: 'warning',
+            sectionId: section.id,
+            sectionType: 'pricing',
+            field: 'billing.milestones',
+            message: 'Billing block is visible but has no payment milestones',
+            suggestion: 'Add payment schedule milestones or hide the block',
+          })
+        } else {
+          const totalPct = milestones.reduce(
+            (sum, m) => sum + (Number(m.percentage) || 0),
+            0
+          )
+          if (Math.abs(totalPct - 100) > 0.01) {
+            warnings.push({
+              type: 'warning',
+              sectionId: section.id,
+              sectionType: 'pricing',
+              field: 'billing.milestones',
+              message: `Payment schedule percentages total ${totalPct}% (expected 100%)`,
+              suggestion: 'Adjust milestone percentages so they total 100%',
+            })
+          }
+
+          const emptyLabels = milestones.filter((m) => !m.label?.trim()).length
+          if (emptyLabels > 0) {
+            warnings.push({
+              type: 'warning',
+              sectionId: section.id,
+              sectionType: 'pricing',
+              field: 'billing.milestones',
+              message: `${emptyLabels} milestone(s) have empty labels`,
+              suggestion: 'Name every milestone in the payment schedule',
+            })
+          }
+        }
+
+        if (!billing.note?.trim()) {
+          suggestions.push({
+            type: 'info',
+            sectionId: section.id,
+            sectionType: 'pricing',
+            field: 'billing.note',
+            message: 'No billing note provided',
+            suggestion:
+              'Add a payment terms note (e.g. "Development work begins after receipt of the initial payment.")',
           })
         }
       }

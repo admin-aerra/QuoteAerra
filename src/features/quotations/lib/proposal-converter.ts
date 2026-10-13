@@ -5,6 +5,7 @@ import {
   type SectionType,
   type SectionData,
   createDefaultSection,
+  normalizeBilling,
 } from '../components/builder/types'
 
 interface OldTimelineData {
@@ -54,6 +55,7 @@ const migrateSectionData = (
 
   if (type === 'pricing') {
     const pricingData = data as SectionData['pricing']
+    const billing = normalizeBilling(pricingData?.billing)
     // Ensure items exist and have all required fields
     if (pricingData && Array.isArray(pricingData.items)) {
       return {
@@ -81,8 +83,10 @@ const migrateSectionData = (
         }),
         discountType: pricingData.discountType || 'percentage',
         discountValue: pricingData.discountValue || 0,
+        billing,
       }
     }
+    return { ...pricingData, billing }
   }
 
   return data as ProposalSection['data']
@@ -136,6 +140,7 @@ export function convertQuotationToProposal(
           discountType:
             (quotation.discount_type as 'percentage' | 'fixed') || 'percentage',
           discountValue: (quotation.discount_value as number) || 0,
+          billing: normalizeBilling(undefined),
         },
         isVisible: true,
         order: 0,

@@ -15,6 +15,7 @@ import {
   PAGE_PADDING_MM,
   USABLE_HEIGHT_PX,
 } from './constants'
+import { ContactPreview } from './contact-preview'
 import { CoverPreview } from './cover-page-preview'
 import { PagedNarrativeSection } from './paged-narrative-section'
 import { PagedPricingSection } from './paged-pricing-section'
@@ -113,12 +114,12 @@ export const ProposalViewer = forwardRef<
     return {
       transform: `scale(${scale})`,
       transformOrigin: 'top center',
-      '--p-primary': theme.primaryColor,
-      '--p-primary-rgb': hexToRgb(theme.primaryColor),
-      '--p-secondary': theme.secondaryColor,
-      '--p-heading-font': theme.headingFont,
-      '--p-body-font': theme.bodyFont,
-      '--p-spacing': spacingMap[theme.spacing],
+      '--p-primary': theme?.primaryColor ?? '#3b82f6',
+      '--p-primary-rgb': hexToRgb(theme?.primaryColor),
+      '--p-secondary': theme?.secondaryColor ?? '#64748b',
+      '--p-heading-font': theme?.headingFont ?? 'Inter',
+      '--p-body-font': theme?.bodyFont ?? 'Inter',
+      '--p-spacing': spacingMap[theme?.spacing ?? 'standard'],
     }
   }, [theme, previewZoom])
 
@@ -237,6 +238,10 @@ export const ProposalViewer = forwardRef<
             switch (section.type) {
               case 'cover':
                 return <CoverPreview section={section} />
+              case 'contact':
+                return (
+                  <ContactPreview section={section} document={document} />
+                )
               default:
                 return (
                   <div className='p-4'>

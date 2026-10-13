@@ -57,12 +57,32 @@ export function useBuilderSave() {
       // Only save if content has actually changed since last save, unless status is being updated
       if (lastSavedRef.current === stateJson && !status) return
 
+      console.log('[useBuilderSave] Saving quotation:', {
+        quotationId: document.quotationId,
+        sectionCount: sections.length,
+        sectionTypes: sections.map((s) => s.type),
+        currency,
+        countryCode,
+        taxRate,
+        status,
+      })
+
       setIsSaving(true)
 
       try {
         await updateQuotationAsync(payload)
         lastSavedRef.current = stateJson
         setIsDirty(false)
+      } catch (err) {
+        console.error('[useBuilderSave] Save failed:', {
+          error: err,
+          message: (err as { message?: string })?.message,
+          details: (err as { details?: string })?.details,
+          hint: (err as { hint?: string })?.hint,
+          code: (err as { code?: string })?.code,
+          payload: JSON.stringify(payload, null, 2),
+        })
+        throw err
       } finally {
         setIsSaving(false)
       }

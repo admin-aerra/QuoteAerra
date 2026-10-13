@@ -1,9 +1,10 @@
 import type { QuotationData } from '@/features/quotations/hooks/use-quotations'
-import type {
-  ProposalDocument,
-  ProposalSection,
-  SectionData,
-  SectionType,
+import {
+  normalizeBilling,
+  type ProposalDocument,
+  type ProposalSection,
+  type SectionData,
+  type SectionType,
 } from '../types'
 
 /**
@@ -53,7 +54,15 @@ export function mapQuotationToProposal(
       id: s.id || crypto.randomUUID(),
       type: s.type,
       label: s.title,
-      data: s.content,
+      data:
+        s.type === 'pricing'
+          ? {
+              ...(s.content as SectionData['pricing']),
+              billing: normalizeBilling(
+                (s.content as SectionData['pricing'])?.billing
+              ),
+            }
+          : s.content,
       isVisible: s.is_active !== false,
       order: index,
     }))
@@ -82,6 +91,7 @@ export function mapQuotationToProposal(
           discountType:
             (quotation.discount_type as 'percentage' | 'fixed') || 'percentage',
           discountValue: quotation.discount_value || 0,
+          billing: normalizeBilling(undefined),
         },
         isVisible: true,
         order: 0,

@@ -58,7 +58,8 @@ export function getPageNumbers(currentPage: number, totalPages: number) {
  * Converts a HEX color string to an RGB string (r, g, b)
  * Useful for CSS variables used with rgba()
  */
-export function hexToRgb(hex: string): string {
+export function hexToRgb(hex: string | undefined | null): string {
+  if (!hex) return '0, 0, 0'
   hex = hex.replace('#', '')
   if (hex.length === 3) {
     hex = hex
