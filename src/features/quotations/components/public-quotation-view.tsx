@@ -107,7 +107,10 @@ export function PublicQuotationView({ token }: PublicQuotationViewProps) {
           <div className='flex flex-col'>
             <h1 className='text-sm font-bold sm:text-lg'>{quotation.number}</h1>
             <p className='text-[10px] tracking-wider text-muted-foreground uppercase sm:text-xs'>
-              {quotation.client_name}
+              {quotation.client_name?.trim() === 'Untitled Client' ||
+              !quotation.client_name?.trim()
+                ? 'No client selected'
+                : quotation.client_name}
             </p>
           </div>
           <div className='flex items-center gap-2'>

@@ -154,7 +154,10 @@ export function QuotationPreviewView({ id }: QuotationPreviewViewProps) {
               </h3>
               <div className='flex flex-col gap-1'>
                 <p className='text-xl leading-tight font-black text-foreground'>
-                  {quotation.client_name}
+                  {quotation.client_name?.trim() === 'Untitled Client' ||
+                  !quotation.client_name?.trim()
+                    ? '—'
+                    : quotation.client_name}
                 </p>
                 <p className='text-sm font-medium text-muted-foreground'>
                   {quotation.client_email}

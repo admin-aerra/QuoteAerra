@@ -150,7 +150,12 @@ export function ConvertQuotationView({ id }: ConvertQuotationViewProps) {
                   </div>
                   <div className='flex justify-between'>
                     <span className='text-muted-foreground'>Client</span>
-                    <span>{quotation.client_name}</span>
+                    <span>
+                      {quotation.client_name?.trim() === 'Untitled Client' ||
+                      !quotation.client_name?.trim()
+                        ? '—'
+                        : quotation.client_name}
+                    </span>
                   </div>
                   <div className='flex justify-between'>
                     <span className='text-muted-foreground'>Status</span>

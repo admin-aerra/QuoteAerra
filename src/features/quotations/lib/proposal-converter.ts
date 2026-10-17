@@ -183,7 +183,10 @@ export function convertQuotationToProposal(
     quotationId: quotation.id,
     title: quotation.number,
     clientId: quotation.client_id ?? '',
-    clientName: quotation.client_name ?? '',
+    clientName:
+      quotation.client_name?.trim() === 'Untitled Client'
+        ? ''
+        : (quotation.client_name ?? ''),
     currency: quotation.currency || 'USD',
     countryCode: quotation.country_code || 'US',
     tax_rate: quotation.tax_rate || 0,

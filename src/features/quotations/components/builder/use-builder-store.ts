@@ -260,22 +260,63 @@ export const useBuilderStore = create<BuilderState>()(
           preset: 'corporate',
         }
 
+        // Preserve the user's current section when reloading the same
+        // document (e.g. switching back and forth) so the preview doesn't
+        // jump to the first page; fall back to the first section otherwise.
+        const currentActiveId = get().activeSectionId
+        const preservedActiveId =
+          currentActiveId && sections.some((s) => s.id === currentActiveId)
+            ? currentActiveId
+            : (sections[0]?.id ?? null)
+
+        // Heal stale 'Untitled Client' rows: if the DB column is a placeholder
+        // but the cover section already links a real client, prefer the cover.
+        const rawClientName = (quotation.client_name ?? '').trim()
+        const isPlaceholderName =
+          rawClientName === '' || rawClientName === 'Untitled Client'
+        const coverSection = sections.find((s) => s.type === 'cover')
+        const coverClientId =
+          (coverSection?.data as { clientId?: string } | undefined)?.clientId ??
+          ''
+        const coverClientName =
+          (coverSection?.data as { clientName?: string } | undefined)
+            ?.clientName ?? ''
+        const resolvedClientId = quotation.client_id ?? coverClientId ?? ''
+        const resolvedClientName = isPlaceholderName
+          ? coverClientName || ''
+          : rawClientName
+
+        // Keep the cover section in sync with the resolved client so the
+        // editor (Client * dropdown) shows the fetched client immediately.
+        const syncedSections = sections.map((s) =>
+          s.type === 'cover'
+            ? {
+                ...s,
+                data: {
+                  ...s.data,
+                  clientId: resolvedClientId || coverClientId || '',
+                  clientName: resolvedClientName,
+                },
+              }
+            : s
+        )
+
         set({
           document: {
             id: quotation.id,
             quotationId: quotation.id,
             title: quotation.number,
-            clientId: quotation.client_id ?? '',
-            clientName: quotation.client_name ?? '',
+            clientId: resolvedClientId,
+            clientName: resolvedClientName,
             currency: quotation.currency || 'USD',
             countryCode: quotation.country_code || 'US',
             tax_rate: quotation.tax_rate || 0,
             theme,
-            sections,
+            sections: syncedSections,
             createdAt: quotation.created_at || '',
             updatedAt: quotation.updated_at || '',
           },
-          activeSectionId: sections[0]?.id ?? null,
+          activeSectionId: preservedActiveId,
           isDirty: false,
         })
       },

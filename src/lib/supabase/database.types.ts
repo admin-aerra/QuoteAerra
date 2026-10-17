@@ -305,7 +305,6 @@ export type Database = {
           user_id: string
         }
         Insert: {
-          amount_due?: number | null
           amount_paid?: number | null
           attachments?: Json | null
           client_address?: string | null
@@ -351,7 +350,6 @@ export type Database = {
           user_id: string
         }
         Update: {
-          amount_due?: number | null
           amount_paid?: number | null
           attachments?: Json | null
           client_address?: string | null

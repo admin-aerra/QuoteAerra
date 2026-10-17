@@ -33,10 +33,14 @@ export function createColumns(_actions: ColumnActions): ColumnDef<Invoice>[] {
       ),
       cell: ({ row }) => (
         <div className='flex flex-col gap-0.5'>
-          <span className='font-medium'>{row.original.client_name}</span>
-          <span className='text-sm text-muted-foreground'>
-            {row.original.client_email}
+          <span className='font-medium'>
+            {row.original.client_name || '—'}
           </span>
+          {row.original.client_email ? (
+            <span className='text-sm text-muted-foreground'>
+              {row.original.client_email}
+            </span>
+          ) : null}
         </div>
       ),
       enableSorting: true,
@@ -48,7 +52,14 @@ export function createColumns(_actions: ColumnActions): ColumnDef<Invoice>[] {
       ),
       cell: ({ row }) => {
         const currency = row.original.currency ?? 'USD'
-        return formatCurrency(row.getValue('total'), currency)
+        const raw = row.getValue('total') as number | null | undefined
+        const amount =
+          typeof raw === 'number' && Number.isFinite(raw) ? raw : 0
+        try {
+          return formatCurrency(amount, currency || 'USD')
+        } catch {
+          return formatCurrency(amount, 'USD')
+        }
       },
       enableSorting: true,
     },
@@ -59,14 +70,23 @@ export function createColumns(_actions: ColumnActions): ColumnDef<Invoice>[] {
       ),
       cell: ({ row }) => {
         const currency = row.original.currency ?? 'USD'
-        const due = row.original.amount_due
+        const rawDue = row.original.amount_due
+        const due =
+          typeof rawDue === 'number' && Number.isFinite(rawDue) ? rawDue : 0
+        const formatDue = (value: number) => {
+          try {
+            return formatCurrency(value, currency || 'USD')
+          } catch {
+            return formatCurrency(value, 'USD')
+          }
+        }
         return (
           <span
             className={
               due > 0 ? 'font-medium text-destructive' : 'text-muted-foreground'
             }
           >
-            {due > 0 ? formatCurrency(due, currency) : 'Paid'}
+            {due > 0 ? formatDue(due) : 'Paid'}
           </span>
         )
       },

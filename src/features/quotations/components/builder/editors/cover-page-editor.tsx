@@ -1,5 +1,7 @@
+import { useEffect } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useClient } from '@/features/clients/hooks/use-clients'
 import {
   ClientCombobox,
   type ClientSuggestion,
@@ -19,14 +21,20 @@ export const CoverPageEditor = ({ section }: CoverPageEditorProps) => {
     updateSection(section.id, newData)
   }
 
+  // Single source of truth is the clients table (via Client * selector).
+  // If a client is linked, resolve its canonical name and keep the cover
+  // section + document in sync. This heals rows where quotations.client_name
+  // is stale ('Untitled Client') but the cover section already has a client.
+  const { data: linkedClient } = useClient(data.clientId ?? '')
+
   const selectedClient: ClientSuggestion | null = data.clientId
     ? {
         id: data.clientId,
-        name: data.clientName,
+        name: linkedClient?.name?.trim() || data.clientName,
         company: '',
-        email: '',
-        phone: '',
-        address: '',
+        email: linkedClient?.email ?? '',
+        phone: linkedClient?.phone ?? '',
+        address: linkedClient?.address ?? '',
       }
     : null
 
@@ -38,11 +46,23 @@ export const CoverPageEditor = ({ section }: CoverPageEditorProps) => {
     updateClient(client.id, client.name)
   }
 
+  useEffect(() => {
+    if (!data.clientId) return
+    const canonicalName = linkedClient?.name?.trim()
+    if (!canonicalName) return
+    if (data.clientName !== canonicalName) {
+      handleChange({ clientId: data.clientId, clientName: canonicalName })
+      updateClient(data.clientId, canonicalName)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.clientId, linkedClient?.name])
+
   return (
     <div className='space-y-6'>
       <ClientCombobox
         selectedClient={selectedClient}
         onSelect={handleClientSelect}
+        showCompanyBadge={false}
       />
 
       <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>

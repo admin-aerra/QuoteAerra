@@ -32,11 +32,13 @@ export interface ClientSuggestion {
 interface ClientComboboxProps {
   selectedClient: ClientSuggestion | null
   onSelect: (client: ClientSuggestion) => void
+  showCompanyBadge?: boolean
 }
 
 export function ClientCombobox({
   selectedClient,
   onSelect,
+  showCompanyBadge = true,
 }: ClientComboboxProps) {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -78,7 +80,7 @@ export function ClientCombobox({
             {selectedClient ? (
               <div className='flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2'>
                 <span className='font-medium'>{selectedClient.name}</span>
-                {selectedClient.company && (
+                {showCompanyBadge && selectedClient.company && (
                   <Badge variant='secondary' className='text-xs'>
                     {selectedClient.company}
                   </Badge>

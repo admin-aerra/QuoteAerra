@@ -135,8 +135,9 @@ export function useCreateQuotation() {
   })
 }
 
-export function useUpdateQuotation(id?: string) {
+export function useUpdateQuotation(id?: string, options?: { silent?: boolean }) {
   const queryClient = useQueryClient()
+  const silent = options?.silent ?? false
 
   return useMutation({
     mutationFn: async ({
@@ -160,6 +161,7 @@ export function useUpdateQuotation(id?: string) {
       const targetId = data.id
       await queryClient.invalidateQueries({ queryKey: ['quotations'] })
       await queryClient.invalidateQueries({ queryKey: ['quotation', targetId] })
+      if (silent) return
       await logAudit({
         entityType: 'quotation',
         entityId: data.id,
@@ -170,6 +172,7 @@ export function useUpdateQuotation(id?: string) {
       toast.success('Quotation updated successfully')
     },
     onError: (error) => {
+      // eslint-disable-next-line no-console
       console.error('[useUpdateQuotation] Full error:', {
         message: (error as { message?: string })?.message,
         details: (error as { details?: string })?.details,

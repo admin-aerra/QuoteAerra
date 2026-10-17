@@ -107,9 +107,15 @@ export function useCreateInvoice() {
       } = await supabase.auth.getUser()
       if (!user) throw new Error('Not authenticated')
 
+      // amount_due is GENERATED ALWAYS AS (total - amount_paid) STORED
+      // (migration 027) — Postgres rejects explicit writes to it.
+      // Stripped in a type-regen-proof way (works whether or not the
+      // generated column is present in database.types.ts).
+      const writable = { ...data }
+      delete (writable as Record<string, unknown>).amount_due
       const { data: result, error } = await supabase
         .from('invoices')
-        .insert({ ...data, user_id: user.id })
+        .insert({ ...writable, user_id: user.id })
         .select()
         .single()
 
@@ -138,9 +144,15 @@ export function useUpdateInvoice(id: string) {
 
   return useMutation({
     mutationFn: async (data: InvoiceUpdate) => {
+      // amount_due is GENERATED ALWAYS AS (total - amount_paid) STORED
+      // (migration 027) — Postgres rejects explicit writes to it.
+      // Stripped in a type-regen-proof way (works whether or not the
+      // generated column is present in database.types.ts).
+      const writable = { ...data }
+      delete (writable as Record<string, unknown>).amount_due
       const { data: result, error } = await supabase
         .from('invoices')
-        .update(data)
+        .update(writable)
         .eq('id', id)
         .select()
         .single()

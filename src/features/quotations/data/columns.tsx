@@ -66,6 +66,45 @@ export function QuotationActions({
   )
 }
 
+// Fallback for rows saved before the builder synced client names:
+// reads the cover section's clientName out of the sections JSON.
+// 'Untitled Client' is a legacy placeholder — treat it as empty so the
+// linked client (sections JSON) is shown instead.
+function isPlaceholderName(name: unknown): boolean {
+  return (
+    typeof name !== 'string' ||
+    name.trim() === '' ||
+    name.trim() === 'Untitled Client'
+  )
+}
+
+function getDisplayClientName(
+  clientName: unknown,
+  sections: unknown
+): string {
+  if (!isPlaceholderName(clientName)) return (clientName as string).trim()
+  return getCoverClientName(sections) || '—'
+}
+
+// Fallback for rows saved before the builder synced client names:
+function getCoverClientName(sections: unknown): string | null {
+  if (!Array.isArray(sections)) return null
+  for (const section of sections) {
+    if (
+      typeof section === 'object' &&
+      section !== null &&
+      (section as { type?: unknown }).type === 'cover'
+    ) {
+      const content = (section as { content?: unknown }).content
+      if (typeof content === 'object' && content !== null) {
+        const name = (content as { clientName?: unknown }).clientName
+        if (typeof name === 'string' && name.trim() !== '') return name.trim()
+      }
+    }
+  }
+  return null
+}
+
 // eslint-disable-next-line react-refresh/only-export-components
 export function createColumns(_p0: {
   onEdit: (q: unknown) => void
@@ -93,10 +132,17 @@ export function createColumns(_p0: {
       ),
       cell: ({ row }) => (
         <div className='flex flex-col gap-0.5'>
-          <span className='font-medium'>{row.original.client_name}</span>
-          <span className='text-sm text-muted-foreground'>
-            {row.original.client_email}
+          <span className='font-medium'>
+            {getDisplayClientName(
+              row.original.client_name,
+              row.original.sections
+            )}
           </span>
+          {row.original.client_email ? (
+            <span className='text-sm text-muted-foreground'>
+              {row.original.client_email}
+            </span>
+          ) : null}
         </div>
       ),
       enableSorting: true,
@@ -108,7 +154,14 @@ export function createColumns(_p0: {
       ),
       cell: ({ row }) => {
         const currency = row.original.currency ?? 'USD'
-        return formatCurrency(row.getValue('total'), currency)
+        const raw = row.getValue('total') as number | null | undefined
+        const amount =
+          typeof raw === 'number' && Number.isFinite(raw) ? raw : 0
+        try {
+          return formatCurrency(amount, currency || 'USD')
+        } catch {
+          return formatCurrency(amount, 'USD')
+        }
       },
       enableSorting: true,
     },

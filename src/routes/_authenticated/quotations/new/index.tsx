@@ -22,7 +22,7 @@ function NewQuotation() {
         {
           number: nextNumber,
           client_id: null,
-          client_name: 'Untitled Client',
+          client_name: '',
           valid_until: new Date(
             Date.now() + 30 * 24 * 60 * 60 * 1000
           ).toISOString(),

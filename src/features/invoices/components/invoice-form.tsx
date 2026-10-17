@@ -62,8 +62,35 @@ const PAYMENT_TERMS = [
 interface InvoiceFormProps {
   initialData?: Invoice
   mode: 'create' | 'edit'
-  onSubmit: (data: InvoiceFormValues) => void
+  onSubmit: (data: InvoiceSubmitPayload) => void | Promise<void>
   isSubmitting: boolean
+}
+
+/**
+ * Full computed payload sent to create/update views.
+ * Includes number, client, totals and line items — everything the
+ * invoices list table (client/amount columns) and preview read.
+ */
+export interface InvoiceSubmitPayload {
+  number: string
+  client_id: string
+  client_name: string
+  client_email: string
+  client_address: string
+  issue_date: string
+  due_date: string
+  subtotal: number
+  discount_type: 'percentage' | 'fixed' | null
+  discount_value: number
+  tax_rate: number
+  tax_amount: number
+  total: number
+  amount_due: number
+  currency: string
+  status: InvoiceFormValues['status']
+  line_items: InvoiceFormValues['line_items']
+  notes?: string
+  terms_and_conditions?: string
 }
 
 export function InvoiceForm({
@@ -191,7 +218,7 @@ export function InvoiceForm({
     }
   }
 
-  function handleSubmit(data: InvoiceFormValues) {
+  async function handleSubmit(data: InvoiceFormValues) {
     const invoice: Invoice = {
       id: initialData?.id || crypto.randomUUID(),
       number:
@@ -221,11 +248,35 @@ export function InvoiceForm({
       updated_at: new Date().toISOString(),
     }
 
-    const invoiceData: InvoiceFormValues = {
-      ...data,
+    const invoiceData: InvoiceSubmitPayload = {
+      number: invoice.number,
+      client_id: invoice.client_id,
       client_name: invoice.client_name,
+      client_email: invoice.client_email,
+      client_address: invoice.client_address ?? '',
+      issue_date: invoice.issue_date,
+      due_date: invoice.due_date,
+      subtotal: invoice.subtotal,
+      discount_type: invoice.discount_type,
+      discount_value: invoice.discount_value,
+      tax_rate: invoice.tax_rate,
+      tax_amount: invoice.tax_amount,
+      total: invoice.total,
+      amount_due: invoice.amount_due,
+      currency: invoice.currency,
+      status: invoice.status,
+      line_items: data.line_items,
+      notes: data.notes,
+      terms_and_conditions: data.terms_and_conditions,
     }
-    onSubmit(invoiceData)
+    // Await the mutation before celebrating: a failed save must keep the
+    // user on the form with data intact instead of a false success + leave.
+    // The mutation's own error toast already reports the failure.
+    try {
+      await onSubmit(invoiceData)
+    } catch {
+      return
+    }
     form.reset(data)
 
     toast.success(

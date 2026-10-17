@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from '@tanstack/react-router'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useBlocker, useNavigate } from '@tanstack/react-router'
+import { toast } from 'sonner'
 import {
   ChevronLeft,
   ChevronRight,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import {
   Collapsible,
   CollapsibleContent,
@@ -29,6 +31,7 @@ import { DocumentPreview } from './document-preview'
 import { EditorPanel } from './editor-panel'
 import { SectionNavigator } from './section-navigator'
 import { useBuilderSave } from './use-builder-save'
+import { useBuilderAutosave } from './use-builder-autosave'
 import { useBuilderStore } from './use-builder-store'
 
 const BREAKPOINT = 1024
@@ -48,18 +51,98 @@ export function ProposalBuilderLayout({
     leftPanelCollapsed,
     rightPanelCollapsed,
     isMobileView,
+    isDirty,
     setIsMobileView,
     loadQuotation,
   } = useBuilderStore()
 
   const [leftTab, setLeftTab] = useState<'structure' | 'design'>('structure')
-  const { isSaving, saveDocument } = useBuilderSave()
+  const { isSaving, lastSavedAt, saveDocument } = useBuilderSave()
   const [mobileTab, setMobileTab] = useState<'editor' | 'preview'>('editor')
+  const [isLeaving, setIsLeaving] = useState(false)
+  const [leaveDialogOpen, setLeaveDialogOpen] = useState(false)
+  const blockerFlushRef = useRef(false)
+  // Deferred navigation after user confirms "Save and leave".
+  const pendingNavRef = useRef<null | (() => void)>(null)
+
+  // Silent flush (no status change) shared by autosave / Cmd+S fallback / leave.
+  const flushSilent = useCallback(() => saveDocument(), [saveDocument])
+
+  // Autosave every 10s when dirty. Covers create + edit (same layout).
+  useBuilderAutosave(flushSilent, !!quotation)
+
+  // Cmd+S / Ctrl+S → draft save everywhere inside the builder.
+  // Success/error toasts come from the update mutation itself.
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault()
+        saveDocument('draft').catch(() => {
+          // Error already surfaced via mutation's handleServerError toast.
+        })
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [saveDocument])
+
+  // In-app navigation (sidebar links, browser back): prompt Save / Stay.
+  const blocker = useBlocker({
+    shouldBlockFn: () => {
+      const { isDirty: dirty, document: doc } =
+        useBuilderStore.getState()
+      return dirty && !!doc?.quotationId && !blockerFlushRef.current
+    },
+    withResolver: true,
+  }) as unknown as
+    | { status: string; proceed: () => void; reset: () => void }
+    | undefined
 
   useEffect(() => {
-    if (quotation) {
-      loadQuotation(quotation)
+    if (blocker?.status !== 'blocked') return
+    // Defer the navigation until the user confirms "Save and leave".
+    // Ref-only update inside the effect (no setState cascade);
+    // dialog visibility derives from blocker status below.
+    pendingNavRef.current = () => {
+      blockerFlushRef.current = true
+      blocker.proceed()
+      // Reset flag after navigation settles so future visits block again.
+      window.setTimeout(() => {
+        blockerFlushRef.current = false
+      }, 500)
     }
+  }, [blocker?.status, blocker])
+
+  const isBlockerBlocked = blocker?.status === 'blocked'
+  const leavePromptOpen = leaveDialogOpen || isBlockerBlocked
+
+  // Tab close / refresh: can't complete async Supabase write, so warn only.
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (useBuilderStore.getState().isDirty) {
+        e.preventDefault()
+        e.returnValue = ''
+      }
+    }
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
+  }, [])
+
+  // Load the quotation only when opening a different one. Same-id refetches
+  // (autosave echo, background refocus) must NOT replace the document —
+  // that resets activeSectionId and yanks the preview back to page 1,
+  // and can clobber edits typed between save and refetch.
+  const loadedQuotationIdRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (!quotation) return
+    if (
+      loadedQuotationIdRef.current === quotation.id &&
+      useBuilderStore.getState().document?.quotationId === quotation.id
+    ) {
+      return
+    }
+    loadedQuotationIdRef.current = quotation.id
+    loadQuotation(quotation)
   }, [quotation, loadQuotation])
 
   const [leftCollapsibleOpen, setLeftCollapsibleOpen] =
@@ -116,7 +199,42 @@ export function ProposalBuilderLayout({
   }, [setIsMobileView])
 
   const handleCancel = () => {
-    navigate({ to: '/quotations' })
+    // Clean → leave immediately. Dirty → ask Save / Stay.
+    const { isDirty: dirty, document: doc } = useBuilderStore.getState()
+    if (!dirty || !doc?.quotationId) {
+      navigate({ to: '/quotations' })
+      return
+    }
+    pendingNavRef.current = () => {
+      blockerFlushRef.current = true
+      navigate({ to: '/quotations' })
+      window.setTimeout(() => {
+        blockerFlushRef.current = false
+      }, 500)
+    }
+    setLeaveDialogOpen(true)
+  }
+
+  const handleConfirmSaveAndLeave = async () => {
+    setIsLeaving(true)
+    try {
+      await flushSilent()
+    } catch {
+      toast.error('Save failed. Please try again.')
+      setIsLeaving(false)
+      return
+    }
+    setIsLeaving(false)
+    setLeaveDialogOpen(false)
+    const nav = pendingNavRef.current
+    pendingNavRef.current = null
+    nav?.()
+  }
+
+  const handleStay = () => {
+    setLeaveDialogOpen(false)
+    pendingNavRef.current = null
+    if (blocker?.status === 'blocked') blocker.reset()
   }
 
   const handleSaveDraft = async () => {
@@ -125,8 +243,20 @@ export function ProposalBuilderLayout({
 
   const handleSend = async () => {
     await saveDocument('sent')
+    blockerFlushRef.current = true
     navigate({ to: '/quotations' })
+    window.setTimeout(() => {
+      blockerFlushRef.current = false
+    }, 500)
   }
+
+  const saveStatusText = isSaving
+    ? 'Saving...'
+    : lastSavedAt
+      ? `Saved ${lastSavedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`
+      : isDirty
+        ? 'Unsaved changes'
+        : 'All changes saved'
 
   if (!document) {
     return (
@@ -257,10 +387,17 @@ export function ProposalBuilderLayout({
                 variant='ghost'
                 size='sm'
                 onClick={handleCancel}
+                disabled={isLeaving}
                 className='h-8'
               >
                 <X className='size-4' />
               </Button>
+              <span
+                className='hidden text-[10px] font-medium text-muted-foreground sm:inline'
+                title='Autosaves every 10 seconds. Cmd/Ctrl+S saves a draft.'
+              >
+                {isLeaving ? 'Saving...' : saveStatusText}
+              </span>
             </div>
             <div className='flex items-center gap-2'>
               <Button
@@ -326,7 +463,26 @@ export function ProposalBuilderLayout({
                 <span className='text-xs font-bold tracking-widest text-muted-foreground uppercase'>
                   Editing Quotation
                 </span>
-                <span className='text-sm font-semibold'>{document.title}</span>
+                <span className='text-sm font-semibold'>
+                  {document.title}
+                  {(() => {
+                    const raw = document.clientName?.trim() ?? ''
+                    const isPlaceholder =
+                      raw === '' || raw === 'Untitled Client'
+                    const coverName = document.sections
+                      .find((s) => s.type === 'cover')
+                      ?.data as { clientName?: string } | undefined
+                    const display = isPlaceholder
+                      ? coverName?.clientName?.trim() || ''
+                      : raw
+                    return display ? (
+                      <span className='font-normal text-muted-foreground'>
+                        {' '}
+                        · {display}
+                      </span>
+                    ) : null
+                  })()}
+                </span>
               </div>
 
               <Separator orientation='vertical' className='h-6' />
@@ -334,14 +490,21 @@ export function ProposalBuilderLayout({
                 variant='ghost'
                 size='sm'
                 onClick={handleCancel}
+                disabled={isLeaving}
                 className='gap-2'
               >
                 <X className='size-4' />
-                Cancel
+                {isLeaving ? 'Saving...' : 'Cancel'}
               </Button>
             </div>
 
             <div className='flex items-center gap-3'>
+              <div
+                className='hidden text-[11px] font-medium text-muted-foreground md:block'
+                title='Autosaves every 10 seconds. Cmd/Ctrl+S saves a draft.'
+              >
+                {saveStatusText}
+              </div>
               {isSaving && (
                 <div className='flex items-center gap-2 rounded-full bg-blue-50/50 px-3 py-1 text-[10px] font-bold tracking-widest text-blue-600 uppercase dark:bg-blue-950/30 dark:text-blue-400'>
                   <div className='size-1.5 animate-pulse rounded-full bg-current' />
@@ -517,6 +680,18 @@ export function ProposalBuilderLayout({
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={leavePromptOpen}
+        onOpenChange={(isOpen) => {
+          if (!isOpen && !isLeaving) handleStay()
+        }}
+        title='Unsaved changes?'
+        desc='Save your quotation changes before leaving?'
+        cancelBtnText='Stay'
+        confirmText='Save and leave'
+        handleConfirm={handleConfirmSaveAndLeave}
+        isLoading={isSaving || isLeaving}
+      />
     </>
   )
 }

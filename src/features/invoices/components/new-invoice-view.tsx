@@ -1,8 +1,10 @@
 import { useNavigate } from '@tanstack/react-router'
-import { type InvoiceFormValues } from '@/lib/validations'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
-import { InvoiceForm } from '@/features/invoices/components/invoice-form'
+import {
+  InvoiceForm,
+  type InvoiceSubmitPayload,
+} from '@/features/invoices/components/invoice-form'
 import {
   useCreateInvoice,
   type InvoiceInsertInput,
@@ -12,10 +14,9 @@ export function NewInvoiceView() {
   const navigate = useNavigate()
   const createInvoice = useCreateInvoice()
 
-  const handleSubmit = async (values: InvoiceFormValues) => {
-    const { line_items, ...invoiceData } = values
+  const handleSubmit = async (values: InvoiceSubmitPayload) => {
     await createInvoice.mutateAsync(
-      invoiceData as unknown as InvoiceInsertInput
+      values as unknown as InvoiceInsertInput
     )
     navigate({ to: '/invoices' })
   }
